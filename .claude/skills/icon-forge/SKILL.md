@@ -1,6 +1,6 @@
 ---
 name: icon-forge
-description: "Prepare and composite AoE3 DE icons and portraits using the appropriate visual recipe and frame. Use before generating icon art or adding borders and disabled variants."
+description: "Prepare and composite AoE3 DE icons and portraits using the appropriate visual recipe and frame. Includes ship portraits: fixed camera position on the stock water background. Use before generating icon art, unit or ship portraits, or adding borders and disabled variants."
 ---
 
 # Icons: art direction, border, set review
@@ -139,6 +139,45 @@ One paid call per portrait, everything after it free and scripted:
 Tried and dropped the same day: gpt-image-1 from a prompt (cartoon-like, the magenta drifted to purple and missed the
 key), restyling an existing picture with Gemini (good, but two calls per portrait), a semi-transparent background that
 lets the player colour glow (owner: "background must be consistent" - vanilla shares one backdrop).
+
+## Ship portraits: fixed position on the stock water (owner 2026-12-24)
+
+Every vanilla ship portrait shows the same water, the bow to the lower right, a high camera, a thin ink outline and a
+shadow to the left. The owner's `backdrops/water_ship_portrait.png` is that water: use it for every ship, never paint a new sea.
+
+1. **Position** (free, about 3 minutes): render the model's own .blend. `--bow` is the axis the bow points along.
+
+   ```bash
+   blender -b SHIP.blend --python .claude/skills/icon-forge/scripts/ship_render.py -- <scratchpad>/ship --bow=-y
+   ```
+
+   The defaults are the vanilla position (`--az 38 --el 42`). Only `--fill` and `--shift` change per ship: the bow and its
+   figurehead stay inside the picture, tall masts may leave it. Try framings with `--size 512`.
+   Objects named `FLAG` are hidden. A node group named `PLAYER COLOUR` with an RGB node gives the player-colour mask.
+2. **Guide** (free): `python .claude/skills/icon-forge/scripts/ship_portrait.py guide <scratchpad>/ship guide.jpg`.
+3. **Paint** (one paid call, 8 Studio credits on 2026-12-24): GPT image (`gpt-image-2`, edit, medium, 1024x1024) through the
+   blendif.ai image tool. References in this order: the guide, then two vanilla ship portraits of the same culture.
+
+   > Edit the FIRST image: repaint this <ship> as an official Age of Empires III Definitive Edition ship portrait, in exactly
+   > the rendering style of the second and third images (style references only, copy nothing from them): crisp game render,
+   > thin black ink outline around the ship and its parts, bright rim highlights on wood and metal edges, strong contrast,
+   > clean readable shapes at small size. Keep the FIRST image's layout pixel for pixel: same camera, same position, size and
+   > outline of the hull, <count the masts, sails, oars, guns>, same water and shadow. Do not move, add, remove or resize
+   > anything. Improve only the surface: <materials>. The light grey-white <player-colour parts> stay plain light grey-white.
+   > No text, no border, no people, no flags.
+
+4. **Finish** (free): puts the painted ship back on the exact water, cuts the player-colour parts and frames the icon.
+
+   ```bash
+   python .claude/skills/icon-forge/scripts/ship_portrait.py finish <scratchpad>/ship painted.png OUT_portrait.png --icon OUT_icon.png --icon-crop X,Y,W
+   ```
+
+   It stops when the painting moved off the render (more than 3 px, or edge match under 0.45): generate again, do not
+   force it. The guide itself may stand in for the painting: a complete portrait without a paid call.
+   Crop the icon so that the bow fills it: a whole long ship turns to texture at 64 px.
+
+First use: the Korean Turtle Ship (shift 0 px, edge match 0.92; record in age-of-pirates-koreans
+`tools/provenance/portraits_2026-12-24/`).
 
 ## Checking a result
 
