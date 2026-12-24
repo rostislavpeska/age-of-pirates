@@ -3,7 +3,9 @@
   "files": [
     "SKILL.md",
     "scripts/inspect_wav.py",
-    "scripts/test_inspect_wav.py"
+    "scripts/mix_ship_voice.py",
+    "scripts/test_inspect_wav.py",
+    "scripts/test_mix_ship_voice.py"
   ],
   "skills": [
     "aoe-xml",
@@ -16,9 +18,16 @@
       "id": "ffmpeg",
       "kind": "executable",
       "commands": ["ffmpeg"],
-      "requiredFor": ["import-audio"],
+      "requiredFor": ["import-audio", "mix-ship-voice"],
       "optional": true,
       "note": "Converts downloaded .ogg voice lines to PCM 16-bit mono 22050 Hz WAV. Only needed to import new audio."
+    },
+    {
+      "id": "numpy",
+      "kind": "python-package",
+      "requiredFor": ["mix-ship-voice"],
+      "optional": true,
+      "note": "Used by scripts/mix_ship_voice.py and its test."
     },
     {
       "id": "aop-project-tools",

@@ -1,6 +1,6 @@
 ---
 name: aoe3de-soundsets
-description: "Wire and diagnose AoE3 DE soundsets, per-unit sounds and civilization voices. Use for silent units, wrong voices or importing and checking new sound assets."
+description: "Wire and diagnose AoE3 DE soundsets, per-unit sounds and civilization voices. Use for silent units, wrong voices, ship voices (a soldier line mixed with the ship sound) or importing and checking new sound assets."
 ---
 
 # AoE3DE soundsets and unit sounds
@@ -153,6 +153,22 @@ The Korean monk KnockOut 1 line (2026-10-13) was a different failure. The long t
 | Soldier Select / Move / Attack | `<Civ>_Soldier_Select` ... | Select / Acknowledge / enemy |
 
 Provenance: AoE2 DE and AoE3 DE are Microsoft titles; record the source page in the commit message.
+
+## Ship voices
+
+A ship speaks with the civ's soldier voice; the owner puts the ship-move sound behind it. Select lines stay plain; only
+the order lines (Acknowledge, enemy) carry the ship sound. No Audacity needed:
+
+```
+python .claude/skills/aoe3de-soundsets/scripts/mix_ship_voice.py sound/<folder> <Civ>_Ship_Move <three soldier move lines>
+```
+
+- The ship sound comes out of the owner's earlier mixes in this mod (Blackjack, Irish, Cyprus, Berber, Greek): vanilla
+  WAVs are locked in Sound.bar. `--ship-db -3` makes the ship quieter.
+- Output is 44100 Hz mono like those mixes. An agent cannot hear it: send the owner a listening file before wiring.
+- A new ship copied from a European or Japanese one is silent for a new civ: its `civlogic` does not list the civ. Copy the
+  form of vanilla `ypatakabune_snds.xml` (no civlogic) for a ship only one civ builds.
+- First use: Korean Turtle Ship, 2026-12-24, sample approved by the owner before the install.
 
 ## Checks
 
