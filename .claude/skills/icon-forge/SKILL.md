@@ -154,6 +154,10 @@ shadow to the left. The owner's `backdrops/water_ship_portrait.png` is that wate
    The defaults are the vanilla position (`--az 38 --el 42`). Only `--fill` and `--shift` change per ship: the bow and its
    figurehead stay inside the picture, tall masts may leave it. Try framings with `--size 512`.
    Objects named `FLAG` are hidden. A node group named `PLAYER COLOUR` with an RGB node gives the player-colour mask.
+   An RGB node named `PLAYER COLOUR` directly in a material works too. `--action walk` plays that clip (first frame), so a
+   rigged ship shows its open sails.
+   **Without a paid picture:** give `guide.png` from step 2 to `finish` as the painting. The clean render on the stock water was
+   used for two ships on 2026-12-25; the owner has not judged it yet.
 2. **Guide** (free): `python .claude/skills/icon-forge/scripts/ship_portrait.py guide <scratchpad>/ship guide.jpg`.
 3. **Paint** (one paid call, 8 Studio credits on 2026-12-24): GPT image (`gpt-image-2`, edit, medium, 1024x1024) through the
    blendif.ai image tool. References in this order: the guide, then two vanilla ship portraits of the same culture.
