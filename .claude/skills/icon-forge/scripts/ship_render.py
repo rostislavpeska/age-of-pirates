@@ -1,12 +1,12 @@
 """Render a ship in the fixed position of the vanilla AoE3 DE ship portraits (owner 2026-12-24). Runs inside Blender.
 
     blender -b SHIP.blend --python .claude/skills/icon-forge/scripts/ship_render.py -- OUT_DIR [--bow=-y] [--az 38]
-        [--el 42] [--fill 1.0] [--frame-height 0.62] [--shift X,Y] [--hide FLAG] [--pc-group "PLAYER COLOUR"] [--frame N]
+        [--el 42] [--fill 1.0] [--frame-height 0.62] [--shift X,Y] [--hide FLAG] [--pc-group "PLAYER COLOUR"] [--action walk] [--frame N]
 
 Vanilla position, read from 18 portraits: camera high above the ship (about 42 degrees), bow to the lower right, long
 lens, light from the upper right, shadow on the water to the left. Tall masts may leave the picture; the hull may not.
 Writes 1024 px RGBA files: ship.png (transparent background), shadow.png (black, alpha = shadow on the water) and, when
-the file has the player-colour node group, ship_pc.png (player colour white) and pc_mask.png. The .blend is not saved.
+the file has the player-colour node (an RGB node in the group, or in a material under that name), ship_pc.png (player colour white) and pc_mask.png. The .blend is not saved.
 """
 import argparse
 import math
@@ -27,11 +27,19 @@ p.add_argument('--frame-height', type=float, default=.62, help='share of the shi
 p.add_argument('--shift', default='-0.03,0.01', help='move the ship in the picture, share of its width')
 p.add_argument('--hide', default='FLAG', help='hide objects whose name contains this')
 p.add_argument('--pc-group', default='PLAYER COLOUR')
+p.add_argument('--action', help='play this clip on every armature first, e.g. walk = sails open')
 p.add_argument('--frame', type=int)
 p.add_argument('--size', type=int, default=1024)
 a = p.parse_args(sys.argv[sys.argv.index('--') + 1:])
 os.makedirs(a.out, exist_ok=True)
 sc = bpy.context.scene
+if a.action:
+    act = bpy.data.actions[a.action]
+    for o in sc.objects:
+        if o.type == 'ARMATURE':
+            o.animation_data_create()
+            o.animation_data.action, o.animation_data.action_slot = act, act.slots[0]
+    a.frame = int(act.frame_range[0]) if a.frame is None else a.frame
 if a.frame is not None:
     sc.frame_set(a.frame)
 for o in sc.objects:
@@ -118,11 +126,19 @@ def save(name, rgba):
 
 shot('ship.png')
 g = bpy.data.node_groups.get(a.pc_group)
-rgb = next((n for n in g.nodes if n.type == 'RGB'), None) if g else None
+rgb = [n for n in g.nodes if n.type == 'RGB'] if g else []
+rgb += [n for m in bpy.data.materials if m.node_tree for n in m.node_tree.nodes if n.type == 'RGB' and n.name == a.pc_group]
+
+
+def colour(v):
+    for n in rgb:
+        n.outputs[0].default_value = v
+
+
 if rgb:
-    rgb.outputs[0].default_value = (1, 1, 1, 1)
+    colour((1, 1, 1, 1))
     white = shot('ship_pc.png')
-    rgb.outputs[0].default_value = (0, 0, 0, 1)
+    colour((0, 0, 0, 1))
     black = shot('_black.png')
     os.remove(os.path.join(a.out, '_black.png'))
     diff = (white - black)[..., :3].max(-1)

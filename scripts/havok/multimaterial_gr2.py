@@ -130,16 +130,19 @@ def replace(donor, parts, out, materials, *, damaged=False, max_vertices=65535, 
     if len(set(names)) != len(names):
         raise ValueError('runtime material names must be distinct')
     batches = partition(parts, materials, bones, damaged, max_vertices, max_bones)
-    template, _ = refs(g, root['Meshes'])[0]
-    vd = template['PrimaryVertexData']; vr = g.read(*vd[2], *vd[1]); va = vr['Vertices']
-    vtype, vsec = va[1], va[3][0]
-    top = g.read(*template['PrimaryTopology'][2], *template['PrimaryTopology'][1])
-    idx = top['Indices'] if top['Indices'][1] else top['Indices16']; isec = idx[2][0]
     expected = [('Position', 0), ('Normal', 12), ('BoneIndices' if damaged else 'BasicStaticPackedData0', 15),
                 ('Tangent', 16), ('BasicSkinnedPackedData1' if damaged else 'BasicStaticPackedData1', 19),
                 ('TextureCoordinates0', 20)]
-    if g.struct_size(*vtype) != 24 or [(m['name'], o) for m, o in g.layout(*vtype)[0]] != expected:
+    # The first mesh with the proven 24-byte layout is the pattern: a vanilla damaged ship can start with a 40-byte
+    # skinned mesh (War Junk, 2026-12-25) while its other meshes have the proven one.
+    for template, _ in refs(g, root['Meshes']):
+        vd = template['PrimaryVertexData']; vr = g.read(*vd[2], *vd[1]); va = vr['Vertices']
+        vtype, vsec = va[1], va[3][0]
+        if g.struct_size(*vtype) == 24 and [(m['name'], o) for m, o in g.layout(*vtype)[0]] == expected: break
+    else:
         raise ValueError('unproven donor vertex layout/stage')
+    top = g.read(*template['PrimaryTopology'][2], *template['PrimaryTopology'][1])
+    idx = top['Indices'] if top['Indices'][1] else top['Indices16']; isec = idx[2][0]
     # Native stress: the r03 section-5 shortcut crashes 64->32 conversion once
     # damaged Barracks is split to eight meshes. Section 0 is the donor metadata
     # section and passes both small and full-size native conversion fixtures.
