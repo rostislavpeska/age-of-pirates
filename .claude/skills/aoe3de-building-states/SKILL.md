@@ -78,16 +78,21 @@ test; record the asset's export frame next to its recipe.
 - Remove: props and furnishings (weapons, racks, pots, barrels, hay, mangers, hitching posts, mounting blocks),
   timber fences and yard enclosures, flags/masts/finials, finished roofing. Declared exclusion list by part
   prefix; a renamed part must fail the build.
-- Add: a connected fresh-timber frame (contact graph; ridge on rafters/posts), an unfinished upper part, at
-  most one temporary ladder seated on a measured wall (both stiles touch, feet on the declared contact plane,
+- **The site has the shape of its own building.** Every roof and every storey has its own frame at its real place and
+  height, made from the finished model of the same age, never taken from another age or another building. Unfinished
+  means uncovered, never missing. The full rule and gate 0 (the shape check that comes before any export) are written
+  once, in the Korean modelling repository: `docs/methods/construction_models.md`, "The site has the shape of its own
+  building".
+- Add: a connected fresh-timber frame (contact graph; ridge on rafters/posts) for every roof, and
+  at most one temporary ladder seated on a measured wall (both stiles touch, feet on the declared contact plane,
   z = 0 for land buildings, docks need their own contract). New members use the shared parts atlas only.
 - Flags: no `bone_flag_civ` / `bone_garrisonflag` in the construction skeleton (**aoe3de-model-attachments**
   `attachment_check.py` enforces it); removing a mast mesh alone does not remove a flag.
-- **A p66 filtered from the intact payload** (no new members) is valid when the kept parts read as a structure. The
-  Korean Market kept masonry, posts, girders, sills, lintels, floor bands, rafters and gallery decks, and dropped roofs,
-  walls, attics, gables, brackets, opening frames, lattice, rails, bins, goods, thatch, signs, the mast and props. In the
-  float check, every part touching the ground plane is a root, not only named plinths: the stall posts stand directly on
-  the ground. Market: 190 parts, all grounded.
+- **A p66 filtered from the intact payload** (no new members) is valid only when the kept parts still show every roof
+  and storey of the building and gate 0 passes. The older Korean Market kept masonry, posts, girders, sills, lintels,
+  floor bands, rafters and gallery decks, and dropped roofs, walls, attics, gables, brackets, opening frames, lattice,
+  rails, bins, goods, thatch, signs, the mast and props. In the float check, every part touching the ground plane is a
+  root, not only named plinths: the stall posts stand directly on the ground. Market: 190 parts, all grounded.
 - `BONE_HITPOINTBAR` at the finished model's position on every stage. A donor skeleton brings the donor's:
   the Korean TC stage had the Barracks bar at 9.05 m instead of the TC's (2.3284, 11.6993, -0.3933) until r73.
 - Count textures and material groups in the serialized model, not Blender slots.
@@ -153,7 +158,7 @@ correspondence; a tolerance-qualified interior pass is not exact edge proof.
 | Gate | Evidence |
 |---|---|
 | Before geometry | state/attachment table, donor hashes, exclusion list, source revision |
-| Authoring | saved/reopened rest comparison, `logic_qa.py` (floating = 0, exit code), ground probes, UV sheets, front/back/interior views with non-model geometry (scaffold, donor, reference) in a labelled colour |
+| Authoring | gate 0 for a construction model: site and finished building compared in both directions, every roof and storey by name; saved/reopened rest comparison, `logic_qa.py` (floating = 0, exit code), ground probes, UV sheets, front/back/interior views with non-model geometry (scaffold, donor, reference) in a labelled colour |
 | Export | DLL read, `gr2_lint` (bindings, UV contract, budget), `state_frame_check.py` for every state, `attachment_check.py` |
 | Game | slow construction through every stage boundary and completion, flags/horses/props, first damage to final debris |
 | Handoff | per-state files and hashes; candidate / installed / owner-accepted kept separate |
