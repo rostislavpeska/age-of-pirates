@@ -4,8 +4,11 @@ The Koreans add-on is a separate mod and repository, ../age-of-pirates-koreans, 
 every Korean civ record, tool and test (owner 2026-10-08: "One source of truth", "NEVER TWO"). AoP keeps no copy,
 no source folder and no export of it. TEMPORARY rule (owner 2026-10-09, AGENTS.md 15): ALL Korean content lives
 there, the Korean building models, the shared Korean atlas, the 3D test benches, their sounds and test maps
-included, until the owner orders the merge. Exception: zpKoreanBombard and the Korean soldier voices it uses.
+included, until the owner orders the merge. Exceptions: zpKoreanBombard and the Korean soldier voices it uses, and the
+Hongyipao cannon's art, which both mods show from here.
 """
+import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
@@ -62,3 +65,37 @@ def test_the_bombard_exception_stays_in_aop():
     """owner 2026-10-09: zpKoreanBombard is AoP gameplay, with the Korean soldier voices it uses"""
     assert 'name="zpKoreanBombard"' in (REPO / 'data/protomods.xml').read_text(encoding='utf-8')
     assert (REPO / 'sound/korean').is_dir()
+
+
+HONGYIPAO = 'units/korean_hongyipao/korean_hongyipao'
+
+
+def test_the_hongyipao_art_lives_here_for_both_mods():
+    """One set of files for both mods: the native cannon shows it, and the add-on's own cannon names the same paths."""
+    path = lambda text: text.strip().replace(chr(92), '/')
+    unit = next(u for u in ET.parse(REPO / 'data/protomods.xml').getroot().findall('unit') if u.get('name') == 'zpKoreanBombard')
+    assert path(unit.findtext('animfile')) == HONGYIPAO + '.xml'
+    for tag, kind in (('icon', 'icon'), ('portraiticon', 'portrait')):
+        assert path(unit.findtext(tag)) == 'resources/art/%s_%s.png' % (HONGYIPAO, kind)
+        assert (REPO / 'data/wpfg' / path(unit.findtext(tag))).is_file()
+    art = REPO / 'art'
+    models = {path(f.text) for f in ET.parse(art / (HONGYIPAO + '.xml')).getroot().iter('file') if 'revolution' in f.text or 'korean' in f.text}
+    assert models == {HONGYIPAO, 'units/revolution/cetbang/invisible_cetbang'}
+    assert all((art / (m + '.gr2')).is_file() for m in models)
+    own = [path(t.get('override')) for t in ET.parse(art / (HONGYIPAO + '.material')).getroot().iter('texture') if 'hongyipao' in t.get('override')]
+    assert len(own) == 7 and all((art / (t + '.ddt')).is_file() for t in own)
+
+
+def test_the_hongyipao_moves_and_shoots_as_the_cannon_before_it():
+    """Clips, tags, click zone and ground decals are the earlier animation file's, line for line. The model differs, and the straw hat
+    and match stick, which nothing attached, are gone. The earlier files stay: putting them back is one line in the unit."""
+    def lines(rel, model):
+        text = (REPO / 'art' / rel).read_text(encoding='utf-8')
+        text = re.sub(r'<attachment>(hat|stick)\b.*?</attachment>', '', text, flags=re.S)
+        assert text.count('<file>%s</file>' % model.replace('/', chr(92))) == 1
+        text = text.replace(model.replace('/', chr(92)), 'MODEL')
+        assert 'a="hat"' not in text and 'a="stick"' not in text
+        return re.sub(r'\s+', '', text)
+    old = 'units/revolution/cetbang/korean_bombard'
+    assert lines(HONGYIPAO + '.xml', HONGYIPAO) == lines(old + '.xml', old)
+    assert all((REPO / 'art' / (old + e)).is_file() for e in ('.gr2', '.material'))

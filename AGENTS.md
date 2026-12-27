@@ -157,6 +157,10 @@ This folder IS the live mod: the game loads it directly. Every byte here ships i
    orders the merge, new Korean work goes there; AoP keeps only the generic skills and tools.
    Exception (owner 2026-10-09): `zpKoreanBombard` is AoP gameplay and stays in AoP, with the Korean soldier voices it
    uses (`sound/korean/`, the `Korean_Soldier_*` soundsets).
+   Exception (owner 2026-12-27): the Hongyipao cannon's art lives here once, in `art/units/korean_hongyipao/` and
+   `data/wpfg/resources/art/units/korean_hongyipao/`. `zpKoreanBombard` and the add-on's own cannon both show these files:
+   never copy, move or delete them without changing the add-on in the same delivery. The cannon's earlier look,
+   `art/units/revolution/cetbang/korean_bombard.*`, stays as the way back.
    Exception (owner 2026-10-10 castle, 2026-10-11 "follow pattern" for every building): an animfile AoP overrides
    (today `art/buildings/asian_civs/castle/castle.xml` and `consulate/consulate.xml`) carries the Korean branch itself,
    because AoP has mod priority 1 and an add-on copy would never show (inert without the add-on; models in the add-on,
