@@ -22,7 +22,7 @@ Every `data/*.xml` here has a `.xml.xmb` twin (22/22); `data/abilities/*.xml` to
 - Protos: mod ids start at 20000 (`zp*`), real sequence ends at the last record above the TEST block (21175 today).
   Vanilla protoy ids are 0-~5000 (`scripts/source/protoy.xml`); re-declaring one needs `mergeMode='replace'`.
 - Strings: vanilla tops out at 300366; mod NEW STRINGS 400001-400290 (legacy) and 500001+ (503439 today). Display
-  name, editor name (`ZP ...` prefix by convention), long rollover, short rollover are separate ids.
+  name, editor name (`ZP Unit Name`, `ZP WON - ...`, `ZP TEST - ...`: `docs/editor_naming_convention.md`), long rollover, short rollover are separate ids.
 - Techs, commands, abilities, soundsets: names, prefixed `zp`.
 - Test content: 90001+ / 990001+ live in `playground/`, never in the shipped files.
 
