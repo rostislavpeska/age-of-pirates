@@ -8,6 +8,7 @@
     "tests/test_runtime_reader_census.py"
   ],
   "skills": [
+    "aoe3de-construction-scaffold",
     "aoe3de-model-attachments",
     "aoe-building-pipeline",
     "aoe3de-destructible-building",

@@ -24,16 +24,18 @@ thresholds per building:
 
 ```xml
 <component>korean_tc<logic type="BuildingCompletion">
-    <p0><submodelref ref="..._construction_stage_01" /></p0>     <!-- asi_4x4_stage1 (vanilla) -->
-    <p33><submodelref ref="..._construction_stage_02" /></p33>   <!-- asi_4x4_stage2 + asi_4x4_frame at ATTACHPOINT -->
-    <p66><submodelref ref="..._construction_stage_03" /></p66>   <!-- OUR last construction model + asi_4x4_stage2 at ATTACHPOINT -->
+    <p0><submodelref ref="..._construction_stage_01" /></p0>     <!-- asi_NxN_stage1 (vanilla) -->
+    <p33><submodelref ref="..._construction_stage_02" /></p33>   <!-- asi_NxN_stage2 + asi_NxN_frame at ATTACHPOINT -->
+    <p66><submodelref ref="..._construction_stage_03" /></p66>   <!-- OUR last construction model + asi_NxN_stage2 at ATTACHPOINT -->
     <p100><submodelref ref="..._built" /></p100>                 <!-- the existing intact/destruction content -->
 </logic></component>
 ```
 
 - Project policy: author **only the last construction stage**; reuse the vanilla p0/p33 stages of the matching
   Japanese building (owner: "use the previous with scaffolding from Japanese"). No new scaffold or texture set.
-- The p66 stage also shows the vanilla scaffold base, exactly as every Japanese p66 stage does: `asi_4x4_stage2`
+- The p66 stage also shows the vanilla scaffold base of the same size as p0 and p33. **The size follows the walls** (2x2 to 4x4 for
+  buildings, 5x5 to 7x7 for wonders, own sets for docks): choose and check it with **aoe3de-construction-scaffold**. Earlier text here
+  said that every Japanese p66 stage uses `asi_4x4_stage2`; that is wrong (27 December 2026). It hangs
   as an `<attachment>` of the stage submodel, `<attach frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0">`
   after the stage component's decal (owner 2026-10-08: "attach the scaffold too"; Korean TC/Barracks/Stable,
   recipe `scaffold_p66_r73.py`). Some of its material piles always end up inside the building - vanilla too
@@ -170,7 +172,7 @@ Do not launch the game without authorization; offline gates never prove physics 
 | Claim (method docs) | Status | Evidence |
 |---|---|---|
 | Vanilla last construction at p66, intact at p100 | verified: 697 of 721 vanilla logics (24 use other sets) | census of 551 vanilla building animfiles, 2026-10-08 |
-| Vanilla p66 = own `*_con_stage3` + `asi_4x4_stage2` at ATTACHPOINT | verified (every Japanese p66) | same census; Korean p66 follows it since r73 |
+| Vanilla p66 = own `*_con_stage3` + `asi_NxN_stage2` at ATTACHPOINT | **corrected** 2026-12-27: the size differs (2x2 to 4x4); docks use `dock_stage2`; all 17 wonders attach `_con` to the scaffold instead | **aoe3de-construction-scaffold**, `references/measured.md` |
 | Scaffold parts use cutout materials | verified | `asi_4x4_stage2` mata and `japan_towncenter_age2_con_stage3` matb: `default_doublesided_cutout` |
 | Reference last-stage triangles (Bansho 696, Japan Stable 1,131, War Academy 2,944, Japan TC 1,198, `asi_4x4_stage2` 507) | verified, 5 of 5 exact | bound render triangles of the archive GR2s |
 | "Stable construction retains its fences" (2026-10-07 study) | **superseded** | owner 2026-10-08: props, furnishings and fences are removed |
@@ -189,6 +191,6 @@ Do not launch the game without authorization; offline gates never prove physics 
 
 Tests: `tests/test_state_frame.py` (synthetic + the TC regression, marked `local`: needs this repo's history;
 the DLL route or the raw damaged twin as reference).
-Related: **aoe3de-model-attachments**, **aoe-building-pipeline**, **aoe3de-destructible-building**,
+Related: **aoe3de-construction-scaffold** (which scaffold, which size), **aoe3de-model-attachments**, **aoe-building-pipeline**, **aoe3de-destructible-building**,
 **havok-destruction**, **unit-bones**, **aoe-xml**, **rm-unit-bench**, **blender-overlap-cleanup** (logic QA),
 **aoe3de-model-test-unit** (every state ships with its bench).
