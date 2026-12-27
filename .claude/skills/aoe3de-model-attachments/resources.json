@@ -12,6 +12,7 @@
     "scripts/move_bones.py"
   ],
   "skills": [
+    "aoe3de-construction-scaffold",
     "unit-bones",
     "aoe3de-building-states",
     "havok-destruction",

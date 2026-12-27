@@ -79,7 +79,7 @@ out through the open stall front. The Korean stable follows that (mangers behind
 | State | Attachments | Rule |
 |---|---|---|
 | Intact (BuildingCompletion p100) | civ/garrison flags, horses, smoke, props per the building's contract | bones in intact AND damaged/simskeleton models |
-| Last construction stage (p66, project policy) | no flags, horses or props; the vanilla scaffold base `asi_4x4_stage2` at `ATTACHPOINT`, as every Japanese p66 stage (owner 2026-10-08: "attach the scaffold too") | the construction GR2 must not carry `bone_flag_civ` / `bone_garrisonflag`: the engine hangs the player flag on those names even without an `<attach>` line. A donor skeleton passes them on silently - audit and rename/remove. Its `BONE_HITPOINTBAR` sits where the finished model's does (a donor skeleton brings the donor's) |
+| Last construction stage (p66, project policy) | no flags, horses or props; the vanilla scaffold base `asi_NxN_stage2` at `ATTACHPOINT`, in the size that fits the walls (**aoe3de-construction-scaffold**; owner 2026-10-08: "attach the scaffold too") | the construction GR2 must not carry `bone_flag_civ` / `bone_garrisonflag`: the engine hangs the player flag on those names even without an `<attach>` line. A donor skeleton passes them on silently - audit and rename/remove. Its `BONE_HITPOINTBAR` sits where the finished model's does (a donor skeleton brings the donor's) |
 | Earlier vanilla stages (p0/p33) | vanilla scaffold attached at `ATTACHPOINT` | keep the vanilla routing |
 | Damaged / destruction | as intact while assembled; a flag follows its surviving support | **havok-destruction** animtrans rules; never root-parent everything blindly |
 | Death | debris/smoke events | anim-level `<attach>` |
