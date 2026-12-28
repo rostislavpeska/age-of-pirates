@@ -37447,9 +37447,15 @@
       </effect>
     </effects>
   </tech>
-  <!-- Faster deployment: every building carrying the deCommanderyDeploy ability (Maltese Commandery, Istanbul
-       ferry harbour, both railway stations, the armoured-train barracks, both Paris citadel bastions) recharges
-       30% quicker. Shadow - a map setup activates it where harbours/bastions sit in tight spots. -->
+  <!-- Travel buildings share their soldiers (flag SharedGarrison) and send them out by the one power deCommanderyDeploy.
+       Every one of ours carries the unit type zpAbstractTravelBuilding (Istanbul ferry harbour, both railway stations,
+       the armoured-train barracks, both Paris citadel bastions), and the three techs that change them aim at that type:
+       this one, DEHCAdvancedCommanderies and zpIstanbulFerrySystemShadow. A new travel building only needs the type; it
+       is never named here as well, or it would count twice. The vanilla deCommandery does NOT carry the type and keeps
+       its own lines, because the vanilla card already names it. zpArmoredTrainBarracksStatic is the parked wagon before
+       it becomes zpArmoredTrainBarracksBuilding: it holds nobody, so it has no type, and its lines stay as they were.
+       zpFastDeployBuildings: recharge 30% quicker. Shadow - a map setup activates it where harbours/bastions sit in
+       tight spots. Checked by scripts/tools/tests/test_travel_buildings.py. -->
   <tech name="zpFastDeployBuildings" type="Normal">
     <dbid>41518</dbid>
     <researchpoints>0.0000</researchpoints>
@@ -37460,22 +37466,10 @@
         <target type="ProtoUnit">deCommandery</target>
       </effect>
       <effect type="Data" amount="0.70" subtype="RechargeTime" relativity="BasePercent">
-        <target type="ProtoUnit">zpOrientalFerry</target>
-      </effect>
-      <effect type="Data" amount="0.70" subtype="RechargeTime" relativity="BasePercent">
-        <target type="ProtoUnit">zpTrainStationA</target>
-      </effect>
-      <effect type="Data" amount="0.70" subtype="RechargeTime" relativity="BasePercent">
-        <target type="ProtoUnit">zpTrainStationB</target>
+        <target type="ProtoUnit">zpAbstractTravelBuilding</target>
       </effect>
       <effect type="Data" amount="0.70" subtype="RechargeTime" relativity="BasePercent">
         <target type="ProtoUnit">zpArmoredTrainBarracksStatic</target>
-      </effect>
-      <effect type="Data" amount="0.70" subtype="RechargeTime" relativity="BasePercent">
-        <target type="ProtoUnit">zpParisCitadel</target>
-      </effect>
-      <effect type="Data" amount="0.70" subtype="RechargeTime" relativity="BasePercent">
-        <target type="ProtoUnit">zpParisCitadelPassage</target>
       </effect>
     </effects>
   </tech>
@@ -37484,22 +37478,10 @@
   <tech name="DEHCAdvancedCommanderies">
     <effects>
       <effect mergemode="add" type="Data" amount="55.00" subtype="MaximumContained" relativity="Absolute">
-        <target type="ProtoUnit">zpOrientalFerry</target>
-      </effect>
-      <effect mergemode="add" type="Data" amount="55.00" subtype="MaximumContained" relativity="Absolute">
-        <target type="ProtoUnit">zpTrainStationA</target>
-      </effect>
-      <effect mergemode="add" type="Data" amount="55.00" subtype="MaximumContained" relativity="Absolute">
-        <target type="ProtoUnit">zpTrainStationB</target>
+        <target type="ProtoUnit">zpAbstractTravelBuilding</target>
       </effect>
       <effect mergemode="add" type="Data" amount="55.00" subtype="MaximumContained" relativity="Absolute">
         <target type="ProtoUnit">zpArmoredTrainBarracksStatic</target>
-      </effect>
-      <effect mergemode="add" type="Data" amount="55.00" subtype="MaximumContained" relativity="Absolute">
-        <target type="ProtoUnit">zpParisCitadel</target>
-      </effect>
-      <effect mergemode="add" type="Data" amount="55.00" subtype="MaximumContained" relativity="Absolute">
-        <target type="ProtoUnit">zpParisCitadelPassage</target>
       </effect>
     </effects>
   </tech>
@@ -37530,22 +37512,10 @@
         <target type="ProtoUnit">deCommandery</target>
       </effect>
       <effect type="Data" amount="0.70" subtype="RechargeTime" relativity="BasePercent">
-        <target type="ProtoUnit">zpOrientalFerry</target>
-      </effect>
-      <effect type="Data" amount="0.70" subtype="RechargeTime" relativity="BasePercent">
-        <target type="ProtoUnit">zpTrainStationA</target>
-      </effect>
-      <effect type="Data" amount="0.70" subtype="RechargeTime" relativity="BasePercent">
-        <target type="ProtoUnit">zpTrainStationB</target>
+        <target type="ProtoUnit">zpAbstractTravelBuilding</target>
       </effect>
       <effect type="Data" amount="0.70" subtype="RechargeTime" relativity="BasePercent">
         <target type="ProtoUnit">zpArmoredTrainBarracksStatic</target>
-      </effect>
-      <effect type="Data" amount="0.70" subtype="RechargeTime" relativity="BasePercent">
-        <target type="ProtoUnit">zpParisCitadel</target>
-      </effect>
-      <effect type="Data" amount="0.70" subtype="RechargeTime" relativity="BasePercent">
-        <target type="ProtoUnit">zpParisCitadelPassage</target>
       </effect>
     </effects>
   </tech>

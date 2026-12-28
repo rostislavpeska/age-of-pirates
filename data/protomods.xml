@@ -22906,6 +22906,7 @@
     <unittype>Building</unittype>
     <unittype>MilitaryBuilding</unittype>
     <unittype>BuildingClass</unittype>
+    <unittype>zpAbstractTravelBuilding</unittype>
     <flag>CollidesWithProjectiles</flag>
     <flag>StartsAtFullEfficiency</flag>
     <flag>Immoveable</flag>
@@ -23011,6 +23012,7 @@
     <unittype>Building</unittype>
     <unittype>MilitaryBuilding</unittype>
     <unittype>BuildingClass</unittype>
+    <unittype>zpAbstractTravelBuilding</unittype>
     <flag>CollidesWithProjectiles</flag>
     <flag>StartsAtFullEfficiency</flag>
     <flag>Immoveable</flag>
@@ -23630,6 +23632,7 @@
     <unittype>UnitClass</unittype>
     <unittype>Military</unittype>
     <unittype>Building</unittype>
+    <unittype>zpAbstractTravelBuilding</unittype>
     <flag>CollidesWithProjectiles</flag>
     <flag>StartsAtFullEfficiency</flag>
     <flag>NoBloodOnDeath</flag>
@@ -40179,6 +40182,7 @@
     <unittype>AbstractCallMinutemen</unittype>
     <unittype>HCGatherPointPri1</unittype>
     <unittype>AbstractDefensiveBuilding</unittype>
+    <unittype>zpAbstractTravelBuilding</unittype>
     <tech row="0" page="1" column="0">zpCitadelCannons</tech>
     <flag>EnterHotkeyContext</flag>
     <flag>AllowAutoGarrison</flag>
@@ -41769,6 +41773,7 @@
     <unittype>AbstractCallMinutemen</unittype>
     <unittype>HCGatherPointPri1</unittype>
     <unittype>AbstractDefensiveBuilding</unittype>
+    <unittype>zpAbstractTravelBuilding</unittype>
     <tech row="0" page="1" column="0">zpCitadelCannons</tech>
     <flag>EnterHotkeyContext</flag>
     <flag>AllowAutoGarrison</flag>
@@ -71757,6 +71762,7 @@
     <unittype>CountsTowardEconomicScore</unittype>
     <unittype>AbstractTradingPost</unittype>
     <unittype>CapturableTradingPost</unittype>
+    <unittype>zpAbstractTravelBuilding</unittype>
     <tech row="0" page="1" column="0">ypTradeRouteUpgradeIndia2</tech>
     <tech row="0" page="1" column="0">DETradeRouteUpgradeAll1</tech>
     <tech row="0" page="1" column="0">DETradeRouteUpgradeAll2</tech>
