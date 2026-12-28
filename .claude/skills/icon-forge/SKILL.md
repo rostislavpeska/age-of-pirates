@@ -26,51 +26,58 @@ python .claude/skills/icon-forge/scripts/iconforge.py <art.png> <out.png> [optio
 
 | option | effect |
 |---|---|
-| `--kind` | `tech` `unit` `ability` `building` `team` `big` `portrait` `politician` (default `tech`) |
-| `--full` | art fills the canvas and the border sits **on top** of it |
+| `--kind` | `tech` `unit` `ability` `building` `team` `card` `big` `portrait` `politician` (default `tech`) |
+| `--full` | art fills the canvas, its outer 9 px lie hidden under the rim |
 | `--inset 0.06` | trim a fraction off each edge of the source first |
 | `--fit` | `cover` (crop to fill, default) or `contain` (letterbox) |
+| `--reframe` | the source is a finished 128 px icon with the old frame and its art is lost: new frame, same picture |
 | `--size N` | output size; portraits default to 512 |
 | `--disabled` | also write `<out>_disabled.png` |
-| `--toggle` | a switchable card: writes `<out>_off.png` and `<out>_on.png` (green check), blue ability border; `--kind card --full` for cloth up to the rim |
+| `--toggle` | a switchable card: writes `<out>_off.png` and `<out>_on.png` (green check), blue ability border |
 | `--cut X,Y[,W]` | politician only: cut a W x 2W window (default 512 = native scale) at X,Y and scale it to the card; W < 512 zooms in. Use it to give every portrait of a set the same head size (measure the face height on a grid render; the card's head should sit in the upper fifth) |
 
 Borders ship in `borders/` next to the script, so this works from a clone with
 no dependency on any local art folder. Needs Pillow.
 
+## The inner edge: no white line (owner 2026-12-28)
+
+The owner saw a white line inside the frame of a new icon. 34 delivered icons had it. Two faults of this tool, both
+repaired, both easy to miss on a white page:
+
+1. The picture was laid only into the clear middle of the border (101 x 96). The glass around it is see-through well
+   outside that middle, so a line of nothing stayed all round the picture.
+2. The glass drawn into our border files has a solid white bar at the top. On the game's own icons 65 to 77 % of the
+   picture stays visible there, under a faint light line.
+
+Now the picture lies under the whole opening, and the glass comes from numbers measured on the game's own icons (`GLASS`
+in `iconforge.py`). `iconforge.py` checks every icon it writes and exits 1 with the fault. For icons made any other way:
+
+```bash
+python .claude/skills/icon-forge/scripts/framecheck.py <icon.png or folder> [...]
+```
+
+- **Never deliver an icon with a FAULT line, and look at it enlarged on a loud colour** (magenta), not on white.
+- `--gap-only` is for older sets: many icons of this mod from before December 2026 carry the white bar in their frames.
+- An icon whose source art is lost: `iconforge.py old.png new.png --kind tech --reframe`.
+- Never lay art and border on each other by hand or in another script. Call `iconforge.py`.
+
 ## Geometry
 
 ```
-tech / unit / ability / building / team   128x128   window (14,18)-(115,114)  101x96
-big                                       270x410   window (34,36)-(239,377)  205x341
-portrait                                  512x512   no border
-politician                                512x1024  no border, RGB - the card portrait of politicianmods.xml
+tech / unit / ability / building / team / card   128x128   opening (9,9)-(119,119)  110x110, square
+big                                              270x410   opening measured from the border's alpha
+portrait                                         512x512   no border
+politician                                       512x1024  no border, RGB - the card portrait of politicianmods.xml
 ```
 
-All five square borders share one window, so they are one code path. Three
-things about that window are easy to get wrong and are handled here:
-
-- **It is not centred** — 14px left, 18px top, 13px right, 14px bottom. Artwork
-  centred by halving the difference sits about 2px high.
-- **It is not square** — 101x96. A square source has to be cropped or
-  letterboxed; scaling it to fit distorts.
-- The numbers are **measured from the border's alpha at run time**, not
-  hardcoded, so replacing a border file cannot silently break the placement.
+The glass covers the outer 7 px of the opening: light line at the top and left, shadow at the right and bottom. Keep the
+main shape inside (16,18)-(112,112); a background may run to the rim.
 
 ## `--full` versus `--inset`
 
-Generated art usually arrives with its own painted frame. Two ways to deal with
-it, and they look different:
-
-- `--full` — art fills the whole canvas and the game border overlays it, hiding
-  the painted edge underneath. Tighter join, no gap, but the outer ~14px of the
-  source is covered, so anything near the edge is lost.
-- `--inset 0.06` — trim the painted frame off first, then place the result
-  inside the window. Keeps more of the composition but can leave a faint gap
-  where the trim was imperfect.
-
-`--full` is usually the better result for AI-generated art, which tends to put a
-decorative border around everything.
+- Plain art: neither. The whole square shows in the opening.
+- A frame is already painted into the art: `--full` hides its outer 9 px under the rim, or `--inset 0.06` trims it off
+  first (more of it when the painted frame is wider).
 
 ## Switchable cards: off and on
 
@@ -109,9 +116,7 @@ python .claude/skills/icon-forge/scripts/bannercard.py <dir>/<name>.png --cloth 
   the same metal and light as the others and saves it in `banner/` (names in reading order, `-` skips one).
 - **The check** is no file here: `iconforge.py` solves it from the finished off/on cards of this mod, so it needs a full
   checkout (in a sparse one set `AOP_ROOT` to a full one).
-- **Frame:** `--kind card`, the blue rim of `ability_border.png` with a thin glass edge and an opening of 110 x 110, so the cloth runs
-  up to the rim as on the Chinese cards. `ability_border.png` has a dark inner band and leaves only 101 x 96: right for
-  portraits, wrong for a banner card. `bannercard.py` uses the right one by itself.
+- **Frame:** the blue rim, `--kind card` or `ability`: both are the same now. `bannercard.py` uses it by itself.
 - **An army only from a higher age:** the tactic carries `<agerequirement>` in the building's `.tactics` file (0 =
   Exploration, 1 = Colonial, 2 = Fortress, 3 = Industrial). The original Summer Palace locks its Territorial, Imperial and
   Forbidden Armies with 2; no tech is needed. The disabled picture there is simply the off picture.
