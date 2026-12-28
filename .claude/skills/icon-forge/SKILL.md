@@ -58,6 +58,9 @@ python .claude/skills/icon-forge/scripts/framecheck.py <icon.png or folder> [...
 
 - **Never deliver an icon with a FAULT line, and look at it enlarged on a loud colour** (magenta), not on white.
 - `--gap-only` is for older sets: many icons of this mod from before December 2026 carry the white bar in their frames.
+- **Player colour at the frame:** a coat that runs under the glass must stay light in the stored RGB, because the game
+  multiplies the player colour into it. Ordinary compositing stores the dark glass there: a black strip (2026-12-28, six
+  unit icons). `iconforge.py` keeps it right and `framecheck.py` finds it. Look at unit icons in two player colours.
 - An icon whose source art is lost: `iconforge.py old.png new.png --kind tech --reframe`.
 - Never lay art and border on each other by hand or in another script. Call `iconforge.py`.
 

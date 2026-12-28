@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Look at the inner edge of framed icons: exit 1 when a line of nothing, or a solid white bar, runs along the frame.
+"""Look at the inner edge of framed icons: exit 1 when a line of nothing, a solid white bar or a black strip runs along the frame.
 
     python framecheck.py FILE_OR_DIR...          # directories are searched for .png
     python framecheck.py --gap-only DIR          # an old set whose frames already carry the white bar
@@ -11,6 +11,8 @@ the owner saw a white inner border on a new icon (2026-12-28), and 34 delivered 
   icon shows there. A player-colour area that runs up to the rim is no gap: it goes on inside the picture.
 - bar: the top of the glass covers the picture (rows 11-14 keep under 20 % of it). On the game's own icons 65 to 77 %
   of the picture stays visible there, under a faint light line.
+- strip: a player-colour area turns black under the glass. The game multiplies the player colour into the stored RGB, so
+  that must stay light there: the game's own icons keep 84 and 73 % of it in the two innermost rows of the glass.
 
 Only 128 x 128 pictures with one of the rims in ../borders are judged for the bar, and 270 x 410 ones for the gap too;
 everything else is skipped and counted.
@@ -84,6 +86,18 @@ def bar(a):
     return bool(b < 22 and b < 0.6 * g)
 
 
+def strip(a):
+    """The side along which a player-colour area turns black under the glass, or None."""
+    for side, m in {'top': a, 'bottom': a[::-1], 'left': a.swapaxes(0, 1), 'right': a.swapaxes(0, 1)[::-1]}.items():
+        m = m[RIM:RIM + GLASS + 6, RIM + GLASS:-RIM - GLASS]
+        light, alpha = m[..., :3].mean(-1), m[..., 3]
+        coat = np.median(light[GLASS + 1:], 0)
+        on = (alpha[GLASS + 1:].max(0) < 60) & (coat >= 90)
+        if on.sum() >= 6 and (light[GLASS - 2:GLASS].mean(0) < .3 * coat)[on].mean() > .6:
+            return side
+    return None
+
+
 def faults(im, gap_only=False):
     """The faults of one picture in plain words; [] when it is fine or not a framed icon."""
     a = np.asarray(im.convert('RGBA'), dtype=float)
@@ -95,6 +109,9 @@ def faults(im, gap_only=False):
         out.append(f'see-through line between the frame and the picture ({share:.0%} of the {side} side)')
     if not gap_only and a.shape[:2] == (128, 128) and bar(a):
         out.append('solid white bar inside the top of the frame')
+    side = strip(a) if not gap_only and a.shape[:2] == (128, 128) else None
+    if side:
+        out.append(f'the player colour turns black at the {side} of the frame')
     return out
 
 

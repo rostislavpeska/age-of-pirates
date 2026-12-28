@@ -77,7 +77,11 @@ def resize_keep_rgb(im, size):
 
 
 def composite_keep_rgb(base, over):
-    """base.alpha_composite(over) that keeps base's RGB where the result stays transparent (Pillow writes black)."""
+    """Lays over on base and keeps a player-colour area (see-through, light RGB) in player colour under half-clear glass.
+
+    The game shows RGB * (alpha + (1 - alpha) * player colour). Of a pixel under glass one part therefore looks the same
+    for every player (the glass and the solid part of the art) and one part takes his colour. Ordinary compositing would
+    store the dark glass colour for both: a black strip along the frame (2026-12-28, five unit icons)."""
     b = np.asarray(base, dtype=np.float32) / 255
     o = np.asarray(over, dtype=np.float32) / 255
     ba, oa = b[..., 3:], o[..., 3:]
@@ -85,6 +89,11 @@ def composite_keep_rgb(base, over):
     blend = (o[..., :3] * oa + b[..., :3] * ba * (1 - oa)) / np.maximum(out_a, 1e-6)
     rgb = np.where(out_a > 1e-6, blend, b[..., :3])
     rgb = np.where(oa > 1e-6, rgb, b[..., :3])           # nothing on top: the art's own colour, unchanged
+    same = o[..., :3] * oa + b[..., :3] * ba * (1 - oa)
+    coloured = b[..., :3] * (1 - ba) * (1 - oa)
+    coat = (oa > 1e-6) & (coloured.mean(-1, keepdims=True) > .02)
+    rgb = np.where(coat, same + coloured, rgb)
+    out_a = np.where(coat, same.sum(-1, keepdims=True) / np.maximum((same + coloured).sum(-1, keepdims=True), 1e-6), out_a)
     return Image.fromarray((np.concatenate([rgb, out_a], -1) * 255 + 0.5).clip(0, 255).astype(np.uint8))
 
 

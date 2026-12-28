@@ -67,6 +67,39 @@ def test_a_player_colour_area_at_the_frame_is_no_fault(tmp_path):
     assert iconforge.main([str(tmp_path / 'art.png'), str(tmp_path / 'icon.png'), '--kind', 'unit', '--full']) == 0
 
 
+def coat(tmp_path, turn=0):
+    """A picture with a light grey coat in player colour that runs to one side of the frame."""
+    a = np.array(art())
+    a[100:, 60:240] = (200, 200, 200, 0)
+    Image.fromarray(np.rot90(a, turn).copy()).save(tmp_path / 'coat.png')
+    return str(tmp_path / 'coat.png')
+
+
+@pytest.mark.parametrize('turn', range(4))
+def test_the_player_colour_shines_through_the_glass(tmp_path, turn):
+    out = tmp_path / 'icon.png'
+    assert iconforge.main([coat(tmp_path, turn), str(out), '--kind', 'unit', '--full']) == 0
+    a = np.asarray(Image.open(out), dtype=float)
+    glass = np.asarray(iconforge.load_border('unit'), dtype=float)
+    side = {0: (112, 64), 1: (64, 112), 2: (15, 64), 3: (64, 15)}[turn]     # a pixel of the coat under the glass
+    for player in ((255, 0, 0), (40, 70, 230), (255, 255, 255)):
+        seen = a[side][:3] * (a[side][3] + (255 - a[side][3]) * np.array(player) / 255) / 255
+        cover = glass[side][3] / 255
+        assert np.abs(seen - (200 * np.array(player) / 255 * (1 - cover) + glass[side][:3] * cover)).max() < 2.5
+
+
+def test_a_black_strip_in_the_player_colour_is_caught(tmp_path):
+    """the way it was stored before: ordinary compositing puts the dark glass colour under the coat"""
+    picture = iconforge.resize_keep_rgb(Image.open(coat(tmp_path)), (128, 128))      # Pillow's own resize writes black there
+    canvas = Image.new('RGBA', (128, 128))
+    canvas.paste(picture)
+    canvas.alpha_composite(iconforge.load_border('unit'))
+    a = np.array(canvas)
+    clear = np.asarray(iconforge.load_border('unit'))[..., 3] == 0
+    a[clear] = np.asarray(picture)[clear]
+    assert framecheck.faults(Image.fromarray(a)) == ['the player colour turns black at the bottom of the frame']
+
+
 def test_a_letterboxed_icon_is_refused(tmp_path):
     art().crop((0, 0, 300, 100)).save(tmp_path / 'wide.png')
     assert iconforge.main([str(tmp_path / 'wide.png'), str(tmp_path / 'icon.png'), '--fit', 'contain']) == 1
