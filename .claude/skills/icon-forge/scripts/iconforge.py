@@ -3,7 +3,9 @@
 
     python iconforge.py <art.png> <out.png> [options]
 
-      --kind tech|unit|ability|building|team|big|portrait|politician   (default tech)
+      --kind tech|unit|ability|building|team|card|big|portrait|politician   (default tech)
+                        (card = the blue rim without the dark inner band; use it with
+                        --full, the cloth of a banner card runs up to the rim)
       --full            art fills the canvas and the border overlays it, hiding
                         any frame already painted into the art
       --inset 0.06      trim a fraction off each edge of the source first
@@ -14,6 +16,9 @@
                         native scale) with its top-left at X,Y and scale it to the
                         card; W < 512 zooms in - use it to match head sizes across a set
       --disabled        also write <out>_disabled.png
+      --toggle          a switchable card (tactic button): writes <out>_off.png and
+                        <out>_on.png, the second with the green check. Blue
+                        ability border unless --kind says otherwise
 
 Borders ship alongside this script in ../borders, so nothing depends on a local
 OneDrive path. All five square borders share one window, so a single geometry
@@ -42,7 +47,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 BORDERS = os.path.join(HERE, '..', 'borders')
 NAMES = {'tech': 'tech_border.png', 'unit': 'unit_border.png',
          'ability': 'ability_border.png', 'building': 'building_border.png',
-         'team': 'team_tech.png', 'big': 'big_border.png'}
+         'team': 'team_tech.png', 'big': 'big_border.png', 'card': 'ability_border.png'}
 PORTRAIT_DEFAULT = 512
 POLITICIAN_SIZE = (512, 1024)
 
@@ -94,12 +99,55 @@ def fit(art, size, mode):
                    (r.width - tw) // 2 + tw, (r.height - th) // 2 + th))
 
 
+# The thin glass edge of a banner card: (alpha, grey) for the seven pixels inside the blue rim, measured per side.
+EDGE = {
+    'left': [(238, 5), (169, 15), (91, 30), (34, 102), (21, 233), (24, 255), (14, 255)],
+    'right': [(234, 5), (193, 15), (165, 20), (133, 20), (123, 17), (83, 16), (16, 22)],
+    'top': [(221, 4), (137, 47), (89, 119), (64, 218), (60, 255), (58, 255), (26, 255)],
+    'bottom': [(212, 2), (154, 5), (123, 7), (107, 9), (110, 8), (93, 8), (30, 12)],
+}
+ICONS = ('data', 'wpfg', 'resources', 'images', 'icons', 'command')
+CHOSEN = ('aztecaltar/settler', 'aztecaltar/eagle', 'aztecaltar/jaguar', 'aztecaltar/canoe', 'aztecaltar/priest', 'aztecaltar/healer',
+          'aztecaltar/skull', 'cossack_dragoons', 'cossack_outlaw', 'school/damage', 'cogtrade')
+
+
+def card_border():
+    """The blue rim of ability_border.png with the glass edge inside it: the art shows on 110 x 110."""
+    b = np.array(Image.open(os.path.join(BORDERS, 'ability_border.png')).convert('RGBA'))
+    b[..., 3] = 255
+    for y in range(9, 119):
+        for x in range(9, 119):
+            depth = {'left': x - 9, 'right': 118 - x, 'top': y - 9, 'bottom': 118 - y}
+            side = min(depth, key=depth.get)
+            alpha, grey = EDGE[side][depth[side]] if depth[side] < 7 else (0, 0)
+            b[y, x] = grey, grey, grey, alpha
+    return Image.fromarray(b)
+
+
+def check_mark():
+    """The green check, solved from finished off/on cards of this mod: on = off * (1 - alpha) + alpha * check."""
+    root = os.environ.get('AOP_ROOT') or os.path.join(os.path.dirname(os.path.abspath(__file__)), *['..'] * 4)
+    pairs = [[os.path.join(root, *ICONS, f'{n}_{state}.png') for state in ('off', 'on')] for n in CHOSEN]
+    pairs = [p for p in pairs if all(map(os.path.exists, p))]
+    if len(pairs) < 6:
+        raise SystemExit('--toggle needs the finished cards of the mod (icons/command/aztecaltar ...). '
+                         'In a sparse checkout set AOP_ROOT to a full one.')
+    off, on = (np.stack([np.asarray(Image.open(p[i]).convert('RGB'), dtype=float) for p in pairs]) for i in (0, 1))
+    x, y = off - off.mean(0), on - on.mean(0)
+    spread = (x ** 2).sum((0, 3))
+    keep = np.where(spread > 200, np.clip((x * y).sum((0, 3)) / np.maximum(spread, 1), 0, 1), 1)[..., None]
+    keep[(spread <= 200) & (abs(on - off).mean((0, 3)) > 16)] = 0         # every card has the same rim there: the check covers it
+    alpha = np.where(1 - keep < .02, 0, 1 - keep)
+    colour = (on.mean(0) - keep * off.mean(0)) / np.maximum(alpha, .02)
+    return Image.fromarray(np.concatenate([colour, alpha * 255], -1).round().clip(0, 255).astype(np.uint8))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('art')
     ap.add_argument('out')
-    ap.add_argument('--kind', default='tech',
+    ap.add_argument('--kind', default=None,
                     choices=sorted(NAMES) + ['portrait', 'politician'])
     ap.add_argument('--inset', type=float, default=0.0)
     ap.add_argument('--fit', default='cover', choices=('cover', 'contain'))
@@ -108,8 +156,12 @@ def main(argv=None):
                     help='output size; portraits default to 512, bordered kinds '
                          'default to the border resolution')
     ap.add_argument('--disabled', action='store_true')
+    ap.add_argument('--toggle', action='store_true')
     ap.add_argument('--cut', default='', help='politician: X,Y of a native-scale 512x1024 window')
     a = ap.parse_args(argv)
+    a.kind = a.kind or ('ability' if a.toggle else 'tech')
+    if a.toggle and a.kind in ('big', 'portrait', 'politician'):
+        sys.exit('--toggle is for the 128x128 bordered kinds')
 
     art = Image.open(a.art).convert('RGBA')
     if a.inset:
@@ -146,7 +198,7 @@ def main(argv=None):
         print(f'{a.out}  {n}x{n}  portrait (no border)  fit={a.fit} inset={a.inset}')
         return 0
 
-    border = Image.open(os.path.join(BORDERS, NAMES[a.kind])).convert('RGBA')
+    border = card_border() if a.kind == 'card' else Image.open(os.path.join(BORDERS, NAMES[a.kind])).convert('RGBA')
     l, t, r, b = window(border)
     canvas = Image.new('RGBA', border.size, (0, 0, 0, 0))
     if a.full:
@@ -158,6 +210,14 @@ def main(argv=None):
     if a.size and a.size != canvas.width:
         # scale the finished composite so the border stays proportional
         canvas = resize_keep_rgb(canvas, (a.size, round(canvas.height * a.size / canvas.width)))
+    if a.toggle:
+        stem = os.path.splitext(a.out)[0]
+        a.out = stem + '_off.png'
+        check = check_mark()
+        if check.size != canvas.size:
+            check = check.resize(canvas.size, Image.LANCZOS)
+        composite_keep_rgb(canvas, check).save(stem + '_on.png')
+        print(f'{stem}_on.png  (chosen: green check)')
     canvas.save(a.out)
     print(f'{a.out}  {canvas.size[0]}x{canvas.size[1]}  border={NAMES[a.kind]}  '
           f'window={r - l}x{b - t} at ({l},{t})  fit={a.fit} '

@@ -1,6 +1,6 @@
 ---
 name: icon-forge
-description: "Prepare and composite AoE3 DE icons and portraits using the appropriate visual recipe and frame. Includes ship portraits: fixed camera position on the stock water background. Use before generating icon art, unit or ship portraits, or adding borders and disabled variants."
+description: "Prepare and composite AoE3 DE icons and portraits using the appropriate visual recipe and frame. Includes ship portraits: fixed camera position on the stock water background. Also makes switchable on/off cards with the green check (tactic buttons). Use before generating icon art, unit or ship portraits, or adding borders, disabled variants or on/off pairs."
 ---
 
 # Icons: art direction, border, set review
@@ -32,6 +32,7 @@ python .claude/skills/icon-forge/scripts/iconforge.py <art.png> <out.png> [optio
 | `--fit` | `cover` (crop to fill, default) or `contain` (letterbox) |
 | `--size N` | output size; portraits default to 512 |
 | `--disabled` | also write `<out>_disabled.png` |
+| `--toggle` | a switchable card: writes `<out>_off.png` and `<out>_on.png` (green check), blue ability border; `--kind card --full` for cloth up to the rim |
 | `--cut X,Y[,W]` | politician only: cut a W x 2W window (default 512 = native scale) at X,Y and scale it to the card; W < 512 zooms in. Use it to give every portrait of a set the same head size (measure the face height on a grid render; the card's head should sit in the upper fifth) |
 
 Borders ship in `borders/` next to the script, so this works from a clone with
@@ -70,6 +71,51 @@ it, and they look different:
 
 `--full` is usually the better result for AI-generated art, which tends to put a
 decorative border around everything.
+
+## Switchable cards: off and on
+
+A building where the player picks one of several modes (Dojo, Summer Palace, Aztec altar) shows one card per mode. Each
+card is two pictures: the plain one, and the same one with the green check for the chosen mode. Never paint the check.
+
+```bash
+python .claude/skills/icon-forge/scripts/iconforge.py <art.png> <dir>/<name>.png --toggle
+```
+
+- Files: `data/wpfg/resources/images/icons/command/<building>/<name>_off.png` and `_on.png`. In
+  `protounitcommandmods.xml` the off picture is `<icon>` and `<disabledicon>`, the on picture is `<activeicon>`. How the
+  modes themselves work: `docs/workflows/creating-spawning-building.md`.
+- The check covers the upper right, about x 60-118 and y 10-66. Keep the main shape out of there. Avoid green cloth.
+- **What the art shows.** All cards of one building are one family: gilded symbols on a
+  coloured cloth, the look of the Chinese banner armies. No faces, no people, no hands.
+  - **Each symbol is one unit type.** A mounted type is a combined symbol: horseshoe plus its weapon (arrow, flail,
+    musket). An army of two types shows two symbols, not more and not fewer.
+  - Arrow or bow = archers, spear = spearmen, musket = gunners. Settlers = one symbol too: crossed tools (hoe and saw) or
+    a sheaf of rice.
+  - Two symbols look better crossed than parallel. Together they cover about 25 to 33 % of the cloth (the tool prints
+    it); on the Chinese cards it is 16 to 29 %. Too big hides the cloth, too small does not fill the frame.
+  - The folds must stay visible: light ridge, dark valley, clear edge. One cloth colour per card, no green (the check).
+- **Make it from the kit, do not paint a new card.** `banner/` holds our own symbols (gold on transparent) and one grey
+  cloth that takes any colour:
+
+```bash
+python .claude/skills/icon-forge/scripts/bannercard.py --list
+python .claude/skills/icon-forge/scripts/bannercard.py <dir>/<name>.png --cloth "#8a1c18" --put horseshoe:530,290,360 --put arrow:580,320,380 --put horseshoe:530,790,740 --put flail:600,810,740,0,m
+```
+
+- **A new symbol for the kit:** let the image generator paint it alone on flat blue #0000FF: "cast and polished pale
+  gold, like gilded ivory, smooth rounded forms, creamy white highlights, olive-gold shadows, light from the upper left,
+  large simple solid form, thick handle, no outline, no engraving, no hand". Then
+  `python .claude/skills/icon-forge/scripts/bannercut.py <sheet.png> <name> [<name> ...]` cuts the blue away, gives it
+  the same metal and light as the others and saves it in `banner/` (names in reading order, `-` skips one).
+- **The check** is no file here: `iconforge.py` solves it from the finished off/on cards of this mod, so it needs a full
+  checkout (in a sparse one set `AOP_ROOT` to a full one).
+- **Frame:** `--kind card`, the blue rim of `ability_border.png` with a thin glass edge and an opening of 110 x 110, so the cloth runs
+  up to the rim as on the Chinese cards. `ability_border.png` has a dark inner band and leaves only 101 x 96: right for
+  portraits, wrong for a banner card. `bannercard.py` uses the right one by itself.
+- **An army only from a higher age:** the tactic carries `<agerequirement>` in the building's `.tactics` file (0 =
+  Exploration, 1 = Colonial, 2 = Fortress, 3 = Industrial). The original Summer Palace locks its Territorial, Imperial and
+  Forbidden Armies with 2; no tech is needed. The disabled picture there is simply the off picture.
+- Guard: `scripts/test_toggle.py` compares the check with 11 finished cards of the mod.
 
 ## Where the output goes
 
