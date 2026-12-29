@@ -1,8 +1,9 @@
 """The native Hongyipao cannon (zpKoreanBombard) and its upgrade steps.
 
-After both Wokou upgrades it has the numbers of the Hongyipao which the Koreans add-on trains in Age IV, and those are the numbers of the
-Great Bombard. Every upgrade counts from the first value of the unit and the shares add up: 1 + 0.2 + 0.4 = 1.6 in Age IV, and 2.1 with
-the +50% of Legendary Natives in Age V. The add-on checks that its own cannon takes the same steps from the same first values.
+It comes with its Veteran step (+20%), as the Cuirassier of the original game: a hidden technology that every player gets for free in the
+Fortress Age. Its Guard step is Notorious Wokou (+40%). Then it has the numbers of the Hongyipao which the Koreans add-on trains in Age IV,
+and those are the numbers of the Great Bombard. Every step counts from the first value of the unit and the shares add up: 1 + 0.2 + 0.4 = 1.6
+in Age IV, and 2.1 with the +50% of Legendary Natives in Age V. The add-on checks that its own cannon takes the same steps.
 
     python -m pytest scripts/tools/tests/test_hongyipao_steps.py -q
 """
@@ -15,7 +16,8 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[3]
 CANNON = "zpKoreanBombard"
-STEPS = ("zpNatDisciplinedWokou", "zpNatHonoredWokou")  # Age III, Age IV
+VETERAN, GUARD = "zpVeteranKoreanBombardShadow", "zpNatHonoredWokou"  # free in Age III, Notorious Wokou in Age IV
+STEPS = (VETERAN, GUARD)
 AGE_IV = {"hitpoints": 475, "damage": 500, "damagecap": 1000}
 SHOT = {"rof": 8, "maxrange": 28, "damagearea": 5}
 AGAINST = {"AbstractArtillery": 0.5, "AbstractCavalry": 0.5, "AbstractLightInfantry": 0.5, "xpArrowKnight": 0.5, "Ship": 1.5, "deMalteseGun": 2.5}
@@ -32,9 +34,21 @@ def steps(name, unit=CANNON):
     return {e.get("subtype"): float(e.get("amount")) for e in lines}
 
 
-def test_both_wokou_upgrades_raise_the_cannon_as_they_raise_the_pirate():
-    assert [steps(s) for s in STEPS] == [{"Hitpoints": 1.2, "Damage": 1.2}, {"Hitpoints": 1.4, "Damage": 1.4}]
-    assert [steps(s) for s in STEPS] == [steps(s, "zpNatWokouPirate") for s in STEPS]
+def test_only_the_guard_upgrade_of_the_wokou_raises_the_cannon():
+    assert steps(GUARD) == {"Hitpoints": 1.4, "Damage": 1.4} == steps(GUARD, "zpNatWokouPirate")
+    raised_by = [n for n, t in TECHS.items() if any((e.findtext("target") or "").strip() == CANNON and e.get("subtype") in ("Hitpoints", "Damage") for e in t.iter("effect"))]
+    assert sorted(raised_by) == sorted(STEPS)
+
+
+def test_the_veteran_step_is_free_and_comes_by_itself_once():
+    """the form of VeteranCuirassierShadow: ready from the start, waits for the Fortress Age only, and nothing else switches it"""
+    tech = TECHS[VETERAN]
+    assert steps(VETERAN) == {"Hitpoints": 1.2, "Damage": 1.2}
+    assert tech.findtext("status") == "OBTAINABLE" and [f.text for f in tech.findall("flag")] == ["Shadow"]
+    assert [(p.get("status"), p.text) for p in tech.iter("techstatus")] == [("Active", "Fortressize")]
+    assert not [n for n, t in TECHS.items() if any((e.text or "").strip() == VETERAN for e in t.iter("effect"))]
+    assert float(UNIT.findtext("allowedage")) == 2  # no cannon before the Fortress Age
+    assert list(TECHS).index(VETERAN) < 10  # technologies near the end of the file may silently do nothing
 
 
 def test_after_both_upgrades_it_has_the_numbers_of_age_iv():

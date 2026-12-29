@@ -33021,8 +33021,8 @@
       <damagebonus type="AbstractCavalry">2.000000</damagebonus>
     </protoaction>
   </unit>
-  <!-- zpKoreanBombard: after both Wokou upgrades (+20% and +40%, each counted from the values here) it has 475 hitpoints, 500 damage and a
-       limit of 1000 in one shot, as the Hongyipao of the Koreans add-on and the Great Bombard have in Age IV: 475 / 1.6, 500 / 1.6, 1000 / 1.6. -->
+  <!-- zpKoreanBombard: with its free Veteran step (zpVeteranKoreanBombardShadow, +20%) and Notorious Wokou (+40%), each counted from
+       the values here, it has 475 hitpoints, 500 damage and a limit of 1000 in one shot, as the Hongyipao of the Koreans add-on and the Great Bombard have in Age IV: 475 / 1.6, 500 / 1.6, 1000 / 1.6. -->
   <unit id="20365" name="zpKoreanBombard">
     <dbid>20365</dbid>
     <displaynameid>501560</displaynameid>
