@@ -129,9 +129,10 @@ These hold for every template:
 
 - **Numbers come after the start**, never from a single record: the start of a nation runs dozens of technologies over a unit. What natives give is
   worked out for a nation of the original game, because it is the same for all.
-- Natives are civs with a `subcivtype`. A politician is a technology of the mod with the flag `YPConsulateTech`; the map or the data tells who
-  offers it. Allies at a Consulate have the same flag and the same page. The one expansion of natives has the flags `NativeDance` and `YPNativeImprovement`
-  and adds a button.
+- Natives are civs with a `subcivtype`. The natives of the first game lack that field: they are civs without a home city file that a settlement
+  (`socket...`) and at least one more unit name in `subciv`. A settlement alone is a place to trade, not a people.
+- A politician is a technology of the mod with the flag `YPConsulateTech`; the map or the data tells who offers it. Allies at a Consulate have the
+  same flag and the same page. The one expansion of natives has the flags `NativeDance` and `YPNativeImprovement` and adds a button.
 - A stand-in (`...Proxy`) that turns into the real unit is no unit. Its button has the price and the limit; when button and unit
   disagree, the smaller limit is told and the script reports it.
 - What a map script only removes, or leaves over from another map, is not told. What nobody can reach is not in the file.
