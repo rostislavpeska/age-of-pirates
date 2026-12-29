@@ -248,7 +248,10 @@ def test_a_politician_shows_the_big_portrait(islands):
 # ---- maps ---------------------------------------------------------------------------------------------------------------
 def test_the_facts_of_a_map(islands):
     isle = islands.things['map:isle']
-    assert isle['facts'] == {'size': [89, 99], 'size_with_8': [126, 136], 'routes': ['dirt'], 'players_at_most': 4, 'rules': ['TwoTeams'], 'treaty': False, 'hunt': ['Deer'], 'herd': ['Goat'], 'mine': ['Gold Mine']}
+    assert isle['facts'] == {'size': [89, 99], 'size_with_8': [126, 136], 'routes': ['dirt'], 'players_at_most': 4, 'rules': ['TwoTeams'], 'treaty': False, 'hunt': ['Deer'], 'herd': ['Goat'], 'mine': ['Gold Mine'], 'sunken': ['Sunken Ship']}
+    lives = {x['name']: x for x in isle['lives']}
+    assert list(lives) == ['Deer', 'Goat', 'Gold Mine', 'Sunken Ship'], 'the zebra of the decorated zoo does not live there'
+    assert lives['Gold Mine']['picture']['file'].endswith('gold mine.png') and lives['Gold Mine']['unit'] == 'goldmine' and lives['Deer']['picture'] is None
     assert isle['texts']['about'][1] == {'head': 'DEFENDERS', 'text': ['Hold the cove.']} and isle['filters'] == ['Sea']
     assert isle['pictures']['icon']['file'] == 'data/wpfg/resources/images/icons/random_map/isle/isle_mini.png'
     assert islands.to('map:isle', 'has') == {'corsairs', 'elk'}

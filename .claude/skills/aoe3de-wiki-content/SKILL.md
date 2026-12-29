@@ -80,7 +80,7 @@ when the name on the screen changes, so use it for addresses and hand-written te
 
 Every page of one kind has the same facts, so one template fits all of them:
 
-- **Map:** `size`, `size_with_8`, `players_at_least`, `players_at_most`, `routes` (trade routes), `rules`, `treaty`, and which animals, fish and mines there are.
+- **Map:** `size`, `size_with_8`, `players_at_least`, `players_at_most`, `routes` (trade routes), `rules`, `treaty`, and which animals, fish and mines there are (`hunt`, `herd`, `fish`, `whale`, `mine`, and `sunken` for what divers find). `lives` next to `facts` holds the same list with the picture of each: `{kind, unit, name, picture}`.
 - **Natives:** `upgrades` (`politicians`, `expansion` or `none`), `politicians`, `technologies`, `maps`, `differs` (true when the choice depends on the map).
 
 **A variation of natives** is `{maps, units, technologies, after_revolution, abilities, expansion, looks, elsewhere}`; a list that would be empty is missing. `after_revolution` holds the technologies that only a player who has declared independence finds there: leave them out, or say so.

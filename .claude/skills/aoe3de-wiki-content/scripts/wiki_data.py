@@ -29,7 +29,7 @@ from nation_words import NOTHING, POWER, Words, resource  # noqa: E402
 FORMAT = 1
 MAPS = ('randmaps', 'game/randmaps')
 POST = 'tradingpost'
-LIFE = dict(hunt='huntable', herd='herdable', fish='abstractfish', whale='abstractwhale', mine='abstractmine')
+LIFE = dict(hunt='huntable', herd='herdable', fish='abstractfish', whale='abstractwhale', mine='abstractmine', sunken='abstractunderwatermine')
 REVOLUTION = 'deindependence'                                               # what every revolution switches on
 UPGRADE = {'nativedance', 'ypnativeimprovement'}                          # both flags and a new button: the one expansion of natives
 AGE = {name: at for at, name in enumerate(('', 'colonialize', 'fortressize', 'industrialize', 'imperialize'))}
@@ -365,16 +365,22 @@ class Wiki:
         facts = dict(size=list(script.size(2) or ()), size_with_8=list(script.size(8) or ()), routes=script.routes(), players_at_most=many('maximum'), players_at_least=many('minimum'), rules=sorted(rules),
                      treaty=False if 'not support the treaty' in texts[0] else None)
         # what lives there: a grouping can hold a decorated zoo, so only its herds and mines count
-        placed, inside = script.placed(), set()
+        placed, inside, seen = script.placed(), set(), collections.OrderedDict()
         for name, more in script.groupings():
             for g in ([k for k in self._groupings() if k.startswith(name)] if more and len(name) > 5 else [name]):
                 inside |= self._groupings().get(g, set())
         for u in sorted(placed | inside):
-            kind = next((k for k, t in LIFE.items() if t in d.types(u) and (u in placed or k in ('herd', 'mine'))), None)
-            if kind and self.words.unit(u) not in facts.setdefault(kind, []):
-                facts[kind].append(self.words.unit(u))
+            kind = next((k for k, t in LIFE.items() if t in d.types(u) and (u in placed or k in ('herd', 'mine', 'sunken'))), None)
+            if kind:
+                name, picture = self.words.unit(u), self.picture(d.units[u], 'portraiticon', 'icon')
+                if name not in facts.setdefault(kind, []):
+                    facts[kind].append(name)
+                if picture or (kind, name) not in seen:                     # the same animal twice: the one with a picture speaks for both
+                    seen.setdefault((kind, name), dict(kind=kind, unit=u, name=name, picture=picture))
+                    if picture and not seen[kind, name]['picture']:
+                        seen[kind, name].update(unit=u, picture=picture)
         i = self.thing('map', path.stem.lower(), d.text(about['name']), new=True, types=script.types, filters=about['filters'], texts=dict(about=blocks(texts[0]), loading=blocks(texts[1])),
-                       pictures={k: self._file(v) if isinstance(v, str) else self.different(v) for k, v in about['pictures'].items() if v}, facts={k: v for k, v in facts.items() if v not in (None, [])})
+                       pictures={k: self._file(v) if isinstance(v, str) else self.different(v) for k, v in about['pictures'].items() if v}, facts={k: v for k, v in facts.items() if v not in (None, [])}, lives=list(seen.values()))
         self._natives_of(i, script, [n for n in script.natives() if n in self.native])
 
     def _forced(self, types):
