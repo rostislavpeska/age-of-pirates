@@ -1,6 +1,8 @@
 """Two islands for the tests, on top of the small game of the nation sheet: natives, captains to choose from, ships that a stand-in orders.
 
 - Elk: natives of the "original" game. The mod adds one expansion, and only the map type `heromap` shows its button.
+- Wolves: natives of the "original" game from its first years: their record has no `subcivtype`, only their settlement and their rider name them.
+- Salt and Hill have a settlement too and are no natives: Salt is a place to trade without a unit of its own, Hill is a nation with a home city.
 - Corsairs: natives of the mod. They train soldiers and a Sloop, and a player picks one captain: Red on Isle, Blue on Reef.
 - The Frigate is ordered through a stand-in: a trigger of the map waits for it and sends the real ship.
 - River has two allies to pick: Old Friends from the original game, and New Friends from the mod, who sell an Envoy through a stand-in, and Corsairs.
@@ -26,15 +28,21 @@ captain = lambda name, text, more: tech(name, text, status('unobtainable', 'Pick
 
 GAME = dict(small_game.GAME)
 GAME['data/civs.xml'] = GAME['data/civs.xml'].replace('</civs>', '''<civ><name>Elk</name><subcivtype>1</subcivtype><displaynameid>9999</displaynameid>
-    <agetech><age>Age0</age><tech>NativeElk</tech></agetech></civ></civs>''')
+    <agetech><age>Age0</age><tech>NativeElk</tech></agetech></civ>
+    <civ><name>Wolves</name><displaynameid>9999</displaynameid><agetech><age>Age0</age><tech>NativeWolves</tech></agetech></civ>
+    <civ><name>Salt</name><displaynameid>9999</displaynameid><agetech><age>Age0</age><tech>NativeSalt</tech></agetech></civ></civs>''')
 GAME['data/protoy.xml'] = GAME['data/protoy.xml'].replace('</proto>', ''.join((
-    unit('TradingPost', 100, 'Building', more='<train row="0" page="0" column="0">ElkArcher</train><tech row="1" page="0" column="0">ElkDance</tech>'),
+    unit('TradingPost', 100, 'Building', more='<train row="0" page="0" column="0">ElkArcher</train><train row="0" page="0" column="1">WolfRider</train><tech row="1" page="0" column="0">ElkDance</tech>'),
     unit('ElkArcher', 101, 'LogicalTypeLandMilitary', more='<portraiticon>resources\\elk.png</portraiticon>'), unit('SocketElk', 102, 'Socket', more='<subciv>Elk</subciv>'),
+    unit('SocketWolf', 113, 'Socket', more='<subciv>Wolves</subciv>'), unit('WolfRider', 114, 'LogicalTypeLandMilitary', more='<subciv>Wolves</subciv>'),
+    unit('SocketSalt', 115, 'Socket', more='<subciv>Salt</subciv>'), unit('SocketHill', 116, 'Socket', more='<subciv>Hill</subciv>'), unit('HillGuide', 117, more='<subciv>Hill</subciv>'),
     unit('Deer', 103, 'Huntable'), unit('Trout', 104, 'AbstractFish'), unit('Zebra', 105, 'Huntable'), unit('GoldMine', 106, 'AbstractMine'), unit('Goat', 107, 'Herdable'))) + '</proto>')
 GAME['data/techtreey.xml'] = GAME['data/techtreey.xml'].replace('</techtree>', tech('NativeElk', '', status('obtainable', 'ElkDance') + enable('ElkArcher'))
+    + tech('NativeWolves', '', status('obtainable', 'WolfDance') + enable('WolfRider')) + tech('WolfDance', 118) + tech('NativeSalt', '', status('obtainable', 'WolfDance'))
     + tech('ElkDance', 110, small_game_effect := '<effect type="Data" amount="1.10" subtype="Hitpoints" relativity="BasePercent"><target type="ProtoUnit">ElkArcher</target></effect>', '<rollovertextid>111</rollovertextid>') + tech('OldFriends', 112, '', '<flag>YPConsulateTech</flag>') + '</techtree>')
 GAME['data/strings/english/stringtabley.xml'] = GAME['data/strings/english/stringtabley.xml'].replace('</language>', strings({
-    100: 'Trading Post', 101: 'Elk Archer', 102: 'Elk Village', 103: 'Deer', 104: 'Trout', 105: 'Zebra', 106: 'Gold Mine', 107: 'Goat', 110: 'Elk Dance', 111: 'A help text of the original game', 112: 'Old Friends', 9999: 'left over'}) + '</language>')
+    100: 'Trading Post', 101: 'Elk Archer', 102: 'Elk Village', 103: 'Deer', 104: 'Trout', 105: 'Zebra', 106: 'Gold Mine', 107: 'Goat', 110: 'Elk Dance', 111: 'A help text of the original game', 112: 'Old Friends',
+    113: 'Wolf Village', 114: 'Wolf Rider', 115: 'Salt Pit', 116: 'Hill Camp', 117: 'Hill Guide', 118: 'Wolf Dance', 9999: 'left over'}) + '</language>')
 
 MOD = dict(small_game.MOD)
 MOD['data/civmods.xml'] = MOD['data/civmods.xml'].replace('</civmods>', '''<civ><name>Corsairs</name><subcivtype>1</subcivtype><displaynameid>9999</displaynameid>
@@ -131,7 +139,7 @@ MOD['randmaps/reef.xs'] = r'''void main(void)
 {
     rmSetMapSize(rmRandInt(300, 400), 300);
     rmSetMapType("heromap");
-    rmSetSubCiv(0, "Elk"); rmSetSubCiv(1, "Corsairs");
+    rmSetSubCiv(0, "Elk"); rmSetSubCiv(1, "Corsairs"); rmSetSubCiv(2, "Wolves"); rmSetSubCiv(3, "Salt"); rmSetSubCiv(4, "Hill");
     rmCreateTrigger("Setup"); rmAddTriggerEffect("Mod Reef Setup");
     rmCreateTrigger("Gift");
     rmAddTriggerCondition("ZP Tech Status Equals (XS)"); rmSetTriggerConditionParam("TechID", "cTechRum"); rmSetTriggerConditionParamInt("Status", 2);

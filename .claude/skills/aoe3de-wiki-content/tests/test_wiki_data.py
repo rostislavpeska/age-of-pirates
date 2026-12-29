@@ -92,6 +92,15 @@ def test_the_name_of_natives_is_the_name_of_their_settlement(islands):
     assert (islands.things['civ:elk']['name'], islands.things['civ:elk']['origin']) == ('Elk Village', 'extended')
 
 
+def test_natives_whose_record_does_not_say_so(islands):
+    """the oldest natives of the game have no `subcivtype`; a settlement alone makes no natives, and neither does a nation with a settlement"""
+    assert islands.to('map:reef', 'has') == {'elk', 'corsairs', 'wolves'}
+    wolves = islands.things['civ:wolves']
+    assert (wolves['kind'], wolves['name'], wolves['origin'], wolves['show']) == ('native', 'Wolf Village', 'original', 'name')
+    assert wolves['settlements'] == ['unit:socketwolf'] and islands.to('civ:wolves', 'trains', map='map:reef') == {'wolfrider'}
+    assert not {'civ:salt', 'civ:hill'} & set(islands.things)
+
+
 def test_each_map_offers_its_own_leaders(islands):
     """Isle asks after the choice, Reef in an effect of its own; a leader that a trigger gives at once is the choice of the computer player"""
     assert islands.to('civ:corsairs', 'offers', map='map:isle') == {'captainred'}
@@ -229,6 +238,7 @@ def test_the_real_mod(real):
 @pytest.mark.local('steam')
 def test_known_facts_of_the_real_mod(real):
     assert real.to('map:zplondon', 'has') == {'zpparliament', 'stuart', 'jewish', 'natpirates'}
+    assert real.to('map:zpindependencewar', 'has') >= {'iroquois'} and real.things['civ:iroquois']['origin'] == 'original'
     assert real.to('tech:zpconsulatepiratesblackbeard', 'trains') == {'zpspcqueenanne'}
     assert any('Privateer' in x or 'privateer' in x for x in real.things['tech:zpconsulatepiratesblackbeard']['says'])
     assert real.things['map:zplondon']['facts']['size'][0] == 360

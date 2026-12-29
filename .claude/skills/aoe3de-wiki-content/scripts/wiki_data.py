@@ -259,7 +259,16 @@ class Wiki:
         post = self.data.units.get(POST)
         self.on_post = {low(b.text) for tag in ('train', 'tech') for b in post.findall(tag)} if post is not None else set()
         self.orders = {}
-        self.native = {n: c for n, c in self.data.civs.items() if (c.findtext('subcivtype') or '0').strip() not in ('', '0')}
+        self.places, own = collections.defaultdict(list), set()             # civ -> its settlements; the civs with a unit besides their settlement
+        for name, u in self.data.units.items():
+            n = low(u.findtext('subciv'))
+            if n and 'socket' in name:
+                self.places[n].append(name)
+            elif n:
+                own.add(n)
+        # the natives of the first game have no `subcivtype`; a settlement without a unit of its own is a place to trade, not a people
+        self.native = {n: c for n, c in self.data.civs.items() if (c.findtext('subcivtype') or '0').strip() not in ('', '0')
+                       or n in own and self.places.get(n) and not (c.findtext('homecityfilename') or '').strip()}
         for c in self.native.values():
             for block in c.findall('multipleblocktrain'):
                 self.orders[low(block.findtext('multipleblockunit'))] = [(round(number(q.text, 1)), low(u.text)) for q, u in zip(block.findall('unitcounts/count'), block.findall('units/unit'))]
@@ -268,10 +277,6 @@ class Wiki:
                 sent = [u for u in self.sent([tech]) if u != unit]
                 if unit in self.data.units and unit not in self.orders and sent:
                     self.orders[unit] = [(1, u) for u in sent]
-        self.places = collections.defaultdict(list)
-        for name, u in self.data.units.items():
-            if 'socket' in name and low(u.findtext('subciv')) in self.native:
-                self.places[low(u.findtext('subciv'))].append(name)
 
     def _natives(self):
         d = self.data
