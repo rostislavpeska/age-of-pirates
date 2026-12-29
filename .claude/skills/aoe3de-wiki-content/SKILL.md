@@ -80,10 +80,10 @@ when the name on the screen changes, so use it for addresses and hand-written te
 
 Every page of one kind has the same facts, so one template fits all of them:
 
-- **Map:** `size`, `size_with_8`, `players_at_least`, `players_at_most`, `routes` (trade routes), `rules`, `treaty`, and which animals, fish and mines there are.
+- **Map:** `size`, `size_with_8`, `players_at_least`, `players_at_most`, `routes` (trade routes), `rules`, `treaty`, and which animals, fish and mines there are (`hunt`, `herd`, `fish`, `whale`, `mine`, and `sunken` for what divers find). `lives` next to `facts` holds the same list with the picture of each: `{kind, unit, name, picture}`.
 - **Natives:** `upgrades` (`politicians`, `expansion` or `none`), `politicians`, `technologies`, `maps`, `differs` (true when the choice depends on the map).
 
-**A variation of natives** is `{maps, units, technologies, abilities, expansion, looks, elsewhere}`; a list that would be empty is missing.
+**A variation of natives** is `{maps, units, technologies, only_in_independence_mode, abilities, expansion, looks, elsewhere}`; a list that would be empty is missing. `only_in_independence_mode` holds the technologies that are for sale only in matches of the type Independence, where players start cut off from their home city (they wait for `DEIndependence`, which no revolution switches on): leave them out, or say so.
 The same natives can offer other things on another map, and a map can roll dice about them, so read the page of natives from here, not from the links:
 
 - One variation: no tabs. Several: one tab for each, named by hand (`by_hand`), with its `maps`.

@@ -36,13 +36,13 @@ GAME['data/protoy.xml'] = GAME['data/protoy.xml'].replace('</proto>', ''.join((
     unit('ElkArcher', 101, 'LogicalTypeLandMilitary', more='<portraiticon>resources\\elk.png</portraiticon>'), unit('SocketElk', 102, 'Socket', more='<subciv>Elk</subciv>'),
     unit('SocketWolf', 113, 'Socket', more='<subciv>Wolves</subciv>'), unit('WolfRider', 114, 'LogicalTypeLandMilitary', more='<subciv>Wolves</subciv>'),
     unit('SocketSalt', 115, 'Socket', more='<subciv>Salt</subciv>'), unit('SocketHill', 116, 'Socket', more='<subciv>Hill</subciv>'), unit('HillGuide', 117, more='<subciv>Hill</subciv>'),
-    unit('Deer', 103, 'Huntable'), unit('Trout', 104, 'AbstractFish'), unit('Zebra', 105, 'Huntable'), unit('GoldMine', 106, 'AbstractMine'), unit('Goat', 107, 'Herdable'))) + '</proto>')
+    unit('Deer', 103, 'Huntable'), unit('Trout', 104, 'AbstractFish'), unit('Zebra', 105, 'Huntable'), unit('GoldMine', 106, 'AbstractMine', more='<portraiticon>resources\\gold mine.png</portraiticon>'), unit('SunkenShip', 119, 'AbstractUnderwaterMine'), unit('Goat', 107, 'Herdable'))) + '</proto>')
 GAME['data/techtreey.xml'] = GAME['data/techtreey.xml'].replace('</techtree>', tech('NativeElk', '', status('obtainable', 'ElkDance') + enable('ElkArcher'))
     + tech('NativeWolves', '', status('obtainable', 'WolfDance') + enable('WolfRider')) + tech('WolfDance', 118) + tech('NativeSalt', '', status('obtainable', 'WolfDance'))
     + tech('ElkDance', 110, small_game_effect := '<effect type="Data" amount="1.10" subtype="Hitpoints" relativity="BasePercent"><target type="ProtoUnit">ElkArcher</target></effect>', '<rollovertextid>111</rollovertextid>') + tech('OldFriends', 112, '', '<flag>YPConsulateTech</flag>') + '</techtree>')
 GAME['data/strings/english/stringtabley.xml'] = GAME['data/strings/english/stringtabley.xml'].replace('</language>', strings({
     100: 'Trading Post', 101: 'Elk Archer', 102: 'Elk Village', 103: 'Deer', 104: 'Trout', 105: 'Zebra', 106: 'Gold Mine', 107: 'Goat', 110: 'Elk Dance', 111: 'A help text of the original game', 112: 'Old Friends',
-    113: 'Wolf Village', 114: 'Wolf Rider', 115: 'Salt Pit', 116: 'Hill Camp', 117: 'Hill Guide', 118: 'Wolf Dance', 9999: 'left over'}) + '</language>')
+    113: 'Wolf Village', 114: 'Wolf Rider', 115: 'Salt Pit', 116: 'Hill Camp', 117: 'Hill Guide', 118: 'Wolf Dance', 119: 'Sunken Ship', 9999: 'left over'}) + '</language>')
 
 MOD = dict(small_game.MOD)
 MOD['data/civmods.xml'] = MOD['data/civmods.xml'].replace('</civmods>', '''<civ><name>Corsairs</name><subcivtype>1</subcivtype><displaynameid>9999</displaynameid>
@@ -148,7 +148,7 @@ MOD['randmaps/reef.xs'] = r'''void main(void)
 '''
 MOD['randmaps/reef.xml'] = '<mapinfo details="303" displayNameID="302" loadDetails=""></mapinfo>'
 MOD['randmaps/groupings/natives/village zoo 1.xml'] = '<grouping><unit>Goat</unit><unit>Zebra</unit></grouping>'
-MOD['randmaps/groupings/natives/village zoo 2.xml'] = '<grouping><unit>GoldMine</unit></grouping>'
+MOD['randmaps/groupings/natives/village zoo 2.xml'] = '<grouping><unit>GoldMine</unit><unit>SunkenShip</unit></grouping>'
 MOD['data/wpfg/resources/corsair.png'] = 'only its name matters'
 MOD.update({'data/wpfg/resources/images/icons/random_map/isle/isle_0%d.png' % n: 'a view of the cove' if n < 3 else 'another view' for n in (1, 2, 3)})
 MOD['data/politicianmods.xml'] = r'<politiciandata><CaptainRed portraitfilenamewpf="resources\red_big.png"/></politiciandata>'
