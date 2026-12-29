@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    "SKILL.md",
+    "scripts/nation_data.py",
+    "scripts/nation_sheet.py",
+    "scripts/nation_state.py",
+    "scripts/nation_words.py",
+    "tests/small_game.py",
+    "tests/test_nation_sheet.py"
+  ],
+  "skills": [
+    "aoe3de-bar-archives",
+    "aoe3de-anim-viewer",
+    "aoe3de-new-civ",
+    "aoe3de-multi-mod",
+    "aoe3de-reference"
+  ],
+  "external": [
+    {
+      "id": "python",
+      "kind": "executable",
+      "requiredFor": [
+        "sheets",
+        "tests"
+      ],
+      "optional": false,
+      "note": "Python 3.10 or newer; reading the archives needs what aoe3de-bar-archives needs.",
+      "commands": [
+        "python",
+        "python3"
+      ],
+      "modules": []
+    },
+    {
+      "id": "aoe3de-installation",
+      "kind": "capability",
+      "requiredFor": [
+        "sheets"
+      ],
+      "optional": false,
+      "note": "The original data is read from the installed game; the tests use a small invented game and run without it."
+    }
+  ]
+}

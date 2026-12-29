@@ -46,6 +46,16 @@ Distilled 2026-10-11 from journal records 2026-10-08-claude-28..41, 2026-10-09-c
   VeteranGrenadiers pattern); set the replaced techs unobtainable and the new ones obtainable from the setup tech.
   Status: game (four monastery techs in the Japanese monk techs' slots).
 
+- **A nation built on another one inherits its bans.** Its start technology activates the start of the source nation, and
+  everything that one takes away is gone here too. `YPAge0Japanese` sets hunting and herding to 0 for every
+  `AbstractVillager`, so a nation built on Japan does not hunt until its own start gives the rates back:
+  - after the line that activates the source nation's start, because the order counts;
+  - for every action by itself (`Hunting`, `Gather`, `HandAttack`, ...);
+  - with the relativity the source used. `Override` also changes the base, and Japan uses it on `Gather`: after it a
+    `BasePercent` (every gathering upgrade) multiplies 0. Give the rate back with `Override`, not with `Assign`.
+- **State facts from the nation sheet, not from single records** (**aoe3de-nation-sheet**): it runs the start and shows
+  what is left. Make the sheet and its test early; they show inherited bans at once.
+
 ## 4. Buttons and slots
 
 - **A new building in every villager's build menu at a fixed slot:** `Enable` plus `CommandAdd proto=X page=6
@@ -108,6 +118,6 @@ steps with `&&` or one script: a failed fix followed by a newline-separated run 
 Icons and portraits: **icon-forge** and **image-harness** (`generate.py --ping` before promising paid work; low-quality
 drafts are good enough at 128 px once the composition reads).
 
-Related: **aoe-xml**, **aoe3de-reference** (`data_xml_guide.md`: civ and tech fields), **aoe3de-soundsets**,
+Related: **aoe3de-nation-sheet**, **aoe-xml**, **aoe3de-reference** (`data_xml_guide.md`: civ and tech fields), **aoe3de-soundsets**,
 **aoe-game-text**, **aoe3de-bar-archives**, **aoe3de-model-test-unit**, **aoe3de-building-states**,
 **aoe-building-pipeline**, **ai-edit**, **workflow-journal**.
