@@ -78,10 +78,30 @@ class MapScript:
                     now = None
                 elif what in ('AddTriggerCondition', 'AddTriggerEffect') and arguments and self._triggers:
                     now = dict(name=''.join(self._named(arguments[0])[:1]))
+                    if self.chances(m.start()):
+                        now[' if'] = self.chances(m.start())
                     self._triggers[-1][what == 'AddTriggerEffect'].append(now)
                 elif now is not None and len(arguments) > 1:
                     now[arguments[0].strip('"').lower()] = arguments[1]
         return self._triggers
+
+    def chances(self, at):
+        """the `if` blocks around a place in the script, from the outside in: what is in there does not happen in every match"""
+        if not hasattr(self, '_blocks'):
+            self._blocks, open_, last, begin = [], [], '', 0
+            for m in re.finditer(r'"[^"\n]*"|[{};]', self.text):
+                if m[0] == '{':
+                    head = ' '.join(self.text[begin:m.start()].split())
+                    when = re.sub(r'^(?:else\s*)?if\s*\((.*)\)$', r'\1', head) if re.match(r'(?:else\s*)?if\b', head) else 'not ' + last if head == 'else' else ''
+                    open_.append((m.start(), when))
+                elif m[0] == '}' and open_:
+                    start, last = open_.pop()
+                    if last:
+                        self._blocks.append((start, m.start(), last))
+                if m[0] in '{};':
+                    begin = m.end()
+            self._blocks.sort()
+        return [when for start, end, when in self._blocks if start < at < end]
 
     def orders(self):
         """[(unit, technology)]: some buttons train a stand-in; a trigger waits for it and gives the technology that sends the real ship"""
@@ -91,18 +111,20 @@ class MapScript:
     def gives(self, effects=None):
         """[{tech, status, after}] for every technology the triggers set. `after` names the technologies a player must have (empty: from
         the start); a name with `not ` before it must be missing. effects: {name of a trigger effect: [(technology, status)]} for effects
-        that carry the names themselves (`trigger_effects`)."""
+        that carry the names themselves (`trigger_effects`). `sometimes` holds the conditions in the script around it, when there are any."""
         out = []
         for conditions, deeds in self.triggers():
             after = [t for c in conditions for t in [_tech(c.get('techid'))] if t and (c.get('status', '"2"').strip('"') == '2' or 'research' in c['name'].lower())]
             for e in deeds:
-                status = STATUS.get(e.get('status', '').strip('"'))
+                status, start = STATUS.get(e.get('status', '').strip('"')), len(out)
                 if status and _tech(e.get('techid')):
                     out.append(dict(tech=_tech(e['techid']), status=status, after=after))
                 elif status and e.get('techcondition'):
                     known = _tech(e['techcondition'])
                     out += [dict(tech=t, status=status, after=after + [x]) for t, x in ((_tech(e.get('tech1id')), known), (_tech(e.get('tech2id')), 'not ' + known)) if t]
                 out += [dict(tech=t, status=s, after=after) for t, s in (effects or {}).get(e['name'].lower(), ())]
+                for x in out[start:] if ' if' in e else ():
+                    x['sometimes'] = e[' if']
         return [x for i, x in enumerate(out) if x not in out[:i]]
 
 

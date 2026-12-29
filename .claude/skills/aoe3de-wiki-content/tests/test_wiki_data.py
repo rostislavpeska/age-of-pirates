@@ -144,6 +144,79 @@ def test_an_expansion_is_new_and_adds_a_button(islands):
     assert {i: islands.things[i]['kind'] for i in ('tech:elkfeast', 'tech:elkdance', 'tech:elksong')} == {'tech:elkfeast': 'expansion', 'tech:elkdance': 'technology', 'tech:elksong': 'technology'}
 
 
+# ---- variations: what one settlement of natives shows ---------------------------------------------------------------------
+STORM = r"""void main(void)
+{
+    rmSetMapSize(300, 300);
+    rmSetSubCiv(0, "Elk");
+    int side = rmRandInt(1, 2);
+    if (side == 1) { rmCreateTrigger("North"); rmAddTriggerEffect("ZP Set Tech Status (XS)"); rmSetTriggerEffectParam("TechID", "cTechNorth"); rmSetTriggerEffectParamInt("Status", 2); }
+    else { rmCreateTrigger("South"); rmAddTriggerEffect("ZP Set Tech Status (XS)"); rmSetTriggerEffectParam("TechID", "cTechSouth"); rmSetTriggerEffectParamInt("Status", 2); }
+}
+"""
+
+
+@pytest.fixture(scope='module')
+def storm(tmp_path_factory, folders):
+    """one more map, where chance decides which Elk live there: in the north they feast, in the south they feast in another way, look different and have a power"""
+    s = small_islands
+    feast = lambda name, new, more='': s.tech(name, '', s.status('obtainable', 'ElkFeast') + s.button('tech', 'ElkFeast') + '<effect type="SetName" tech="ElkFeast" newname="%s"></effect>' % new + more)
+    look_ = '<effect type="Data" subtype="CopyUnitPortraitAndIcon" unittype="ElkArcher"><target type="ProtoUnit">Corsair</target></effect><effect type="SetName" proto="ElkArcher" newname="402"></effect>'
+    call = s.status('obtainable', 'ElkCall') + '<effect type="CommandAdd" command="CallCommand"><target type="ProtoUnit">TradingPost</target></effect>'
+    techs = feast('North', 400) + feast('South', 401, look_ + call) + s.tech('ElkCall').replace('<effects>', '<prereqs><techstatus status="Active">ElkFeast</techstatus></prereqs><effects>')
+    more = {'randmaps/storm.xs': STORM, 'randmaps/storm.xml': '<mapinfo details="303" displayNameID="302" loadDetails=""></mapinfo>',
+            'data/techtreemods.xml': s.MOD['data/techtreemods.xml'].replace('</techtreemods>', techs + '</techtreemods>'),
+            'data/protounitcommandmods.xml': '<protounitcommandmods><protounitcommand><name>CallCommand</name><associatedtech>ElkCall</associatedtech><castpower/><associatedpower>Call</associatedpower><subciv>Elk</subciv></protounitcommand></protounitcommandmods>',
+            'data/abilities/powermods.xml': s.MOD['data/abilities/powermods.xml'].replace('</powers>', '<power name="Call"><displaynameid>403</displaynameid><rolloverid>404</rolloverid></power></powers>'),
+            'data/strings/english/stringmods.xml': s.MOD['data/strings/english/stringmods.xml'].replace('</language>', s.strings({400: 'Northern Feast', 401: 'Southern Feast', 402: 'Southern Archer', 403: 'Call of the Elk', 404: 'All Elk come.'}) + '</language>')}
+    return look((s.write(tmp_path_factory.mktemp('storm') / 'mod', {**s.MOD, **more}), folders[1]))
+
+
+def test_every_native_has_variations_and_they_cover_its_maps(islands, storm):
+    for seen in (islands, storm):
+        for n in (t for t in seen.things.values() if t['kind'] == 'native'):
+            assert all(v['units'] and (v.get('technologies') or n['id'] == 'civ:wolves') for v in n['variations']), n['id']         # the Trading Post of this game has no dance for the Wolves
+            assert {m for v in n['variations'] for m in v['maps']} == {x['from'] for x in seen.doc['links'] if x['how'] == 'has' and x['to'] == n['id'] and x['from'].startswith('map:')}
+
+
+def test_a_variation_holds_what_one_settlement_shows(islands):
+    plain, feast = islands.things['civ:elk']['variations']
+    assert plain == {'maps': ['map:isle'], 'units': ['unit:elkarcher'], 'technologies': ['tech:elkdance']}
+    assert (feast['maps'], feast['expansion'], feast['technologies']) == (['map:reef'], ['tech:elkfeast'], ['tech:elkdance'])
+    assert feast['looks'] == {'tech:elkfeast': {'name': 'Great Elk Feast', 'help': 'Only on hero maps.'}}
+
+
+def test_the_button_that_opens_the_choice_is_no_technology_of_the_settlement(islands):
+    corsairs, = islands.things['civ:corsairs']['variations']
+    assert corsairs == {'maps': ['map:isle', 'map:reef'], 'units': ['unit:corsair', 'unit:sloop'], 'technologies': ['tech:rum']}
+
+
+def test_a_map_that_rolls_dice_has_one_variation_for_each_result(storm):
+    """and none for the case that nothing was rolled, because then these natives are not there"""
+    north, south = [v for v in storm.things['civ:elk']['variations'] if v['maps'] == ['map:storm']]
+    assert [v['looks']['tech:elkfeast']['name'] for v in (north, south)] == ['Northern Feast', 'Southern Feast'] and set(north['looks']) == {'tech:elkfeast'}
+    assert south['looks']['unit:elkarcher'] == {'name': 'Southern Archer', 'picture': {'file': 'data/wpfg/resources/corsair.png', 'ours': True}}
+
+
+def test_a_power_of_the_natives_is_an_ability(storm):
+    """its technology has no name, the button takes name and text from the power"""
+    north, south = [v for v in storm.things['civ:elk']['variations'] if v['maps'] == ['map:storm']]
+    assert south['abilities'] == ['tech:elkcall'] and 'abilities' not in north and 'tech:elkcall' not in south['technologies']
+    assert (storm.things['tech:elkcall']['name'], storm.things['tech:elkcall']['help']) == ('Call of the Elk', 'All Elk come.')
+
+
+def test_a_copy_of_the_original_names_its_original(tmp_path, folders):
+    text = small_islands.MOD['data/protomods.xml'].replace('</protomods>', small_islands.unit('zpElkArcherClone', 101) + '</protomods>')
+    wiki = wiki_data.Wiki(Data([small_islands.write(tmp_path / 'mod', {**small_islands.MOD, 'data/protomods.xml': text})], folders[1]), (), None)
+    assert wiki.copied('zpelkarcherclone', wiki.data.units) == 'elkarcher' and wiki.copied('corsair', wiki.data.units) is None and wiki.copied('elkarcher', wiki.data.units) is None
+
+
+def test_what_stands_in_an_if_does_not_happen_in_every_match():
+    given = lambda text: [(g['tech'], g.get('sometimes')) for g in MapScript('void main(void) { %s }' % text).gives()]
+    give = lambda t: 'rmCreateTrigger("%s"); rmAddTriggerEffect("ZP Set Tech Status (XS)"); rmSetTriggerEffectParam("TechID", "cTech%s"); rmSetTriggerEffectParamInt("Status", 2);' % (t, t)
+    assert given(give('A') + 'if (dice == 1) { ' + give('B') + ' } else { ' + give('C') + ' } for (k = 1; <= 2) { ' + give('D') + ' }') == [('a', None), ('b', ['dice == 1']), ('c', ['not dice == 1']), ('d', None)]
+
+
 def test_a_politician_shows_the_big_portrait(islands):
     assert islands.things['tech:captainred']['picture']['file'] == 'data/wpfg/resources/red_big.png' and 'picture' not in islands.things['tech:captainblue']
 
@@ -233,6 +306,15 @@ def test_the_real_mod(real):
     assert not [p for p in real.doc['problems'] if 'no page tells it' in p or 'no name' in p]
     sold = {x['to'] for x in real.doc['links'] if x['how'] == 'offers'}
     assert not [i for i, t in real.things.items() if t['kind'] == 'politician' and i not in sold]
+
+
+@pytest.mark.local('steam')
+def test_every_settlement_of_the_real_mod_has_units_and_technologies(real):
+    natives = [t for t in real.things.values() if t['kind'] == 'native']
+    assert not [n['id'] for n in natives if not all(v.get('units') and v.get('technologies') for v in n.get('variations', [{}]))]
+    assert not [n['id'] for n in natives if {m for v in n['variations'] for m in v['maps']} != {x['from'] for x in real.doc['links'] if x['how'] == 'has' and x['to'] == n['id'] and x['from'].startswith('map:')}]
+    several = {n['id'].split(':')[1]: len(n['variations']) for n in natives if len(n['variations']) > 1}
+    assert several['habsburg'] >= 2 and several['zpscientists'] >= 4
 
 
 @pytest.mark.local('steam')
