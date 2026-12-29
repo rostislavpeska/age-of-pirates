@@ -33,6 +33,9 @@ TYPES = {
     'abstractconsulateunitcolonial': 'consulate soldiers', 'abstractgunpowdertrooper': 'gunpowder soldiers', 'waterguardian': 'treasure guardians on water',
     'abstractoutpost': 'outposts', 'abstractfort': 'forts', 'upgradetech': 'upgrades of units', 'abstractcoyoteman': 'coyote soldiers', 'homecity': 'home city cards',
     'ypconsulateimprovement': 'consulate technologies',
+    'abstractoutlaw': 'outlaws', 'abstractskirmisher': 'skirmishers', 'abstractpikeman': 'pikemen', 'merctype2': 'spies and assassins', 'abstractelephant': 'elephants',
+    'abstractsubmarine': 'submarines', 'abstractpirateship': 'pirate ships', 'abstractlegendaryship': 'legendary ships', 'abstractarmoredtrain': 'armoured trains',
+    'abstractbank': 'banks', 'abstractmountainmonastery': 'mountain monasteries', 'abstractunderwaterbuilding': 'underwater buildings',
 }
 # what lies on a map, with the word for it; everything else a villager gathers from must be a building of the nation
 ON_THE_MAP = ('huntable', 'herdable', 'abstractberrybush', 'tree', 'abstractmine', 'abstractresourcecrate', 'defurtrade', 'defishinghole', 'abstractfish', 'abstractwhale')
@@ -75,8 +78,7 @@ def join(words, most=None, last=' and '):
 
 
 def pretty(name):
-    name = re.sub(r'^(LogicalType|Abstract)', '', name or '')
-    name = re.sub(r'^(yp|YP|xp|de|DE|zp|ZP)(?=[A-Z])', '', name)
+    name = re.sub(r'^(yp|YP|xp|de|DE|zp|ZP)?(LogicalType|Abstract)?(yp|YP|xp|de|DE|zp|ZP)?(?=[A-Z])', '', name or '')
     return re.sub(r'(?<=[a-z])(?=[A-Z0-9])', ' ', name)
 
 
