@@ -4,6 +4,7 @@
     python bannercard.py --list
     python bannercard.py <dir>/<name>.png --cloth "#881616" --army horse+arrow horse+flail
     python bannercard.py <dir>/<name>.png --cloth "#24508c" --army musket spear --kind unit
+    python bannercard.py <dir>/<name>.png --cloth "#1b4c66" --fleet spear --kind unit
     python bannercard.py --check <icon.png> [<icon.png> ...]
 
       --army TROOP [TROOP]
@@ -11,6 +12,7 @@
                         plain rider, "horse+WEAPON" for an armed one. Two troops at most. The order does not matter: the tool
                         gives each one its place (LAW below). There is no way to place a symbol by hand.
                         One symbol alone (rice, basket, a tool) stands in the middle.
+      --fleet WEAPON    ships with troops or several kinds of ships: the anchor with two crossed weapons (FLEET below)
       --cloth COLOUR    the middle tone of the cloth; the folds are made darker and lighter from it
       --kind KIND       switch (default): the off/on pair of a tactic card, <name>_off.png and <name>_on.png;
                         unit, tech, team, building: one icon <name>.png in that frame
@@ -34,6 +36,7 @@ import iconforge
 KIT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'banner')
 W, H = 1100, 1100                                            # ten times the opening of the 128 px card frame
 TONES = (.32, .66, 1, 1.32, 1.6)                            # fold tones against the middle one, from six Chinese cards
+IVORY = [(0, 0, 0), (52, 42, 24), (116, 100, 65), (165, 142, 94), (215, 194, 137), (245, 237, 189), (255, 253, 240)]  # the metal of our fleet icons, dark to light
 WARM = np.array([.24, .11, .03])                             # what a full shadow leaves of red, green, blue
 
 
@@ -43,9 +46,19 @@ def cloth(colour):
     return np.dstack([np.interp(v, np.linspace(0, 1, len(TONES)), [min(255, c * t) for t in TONES]) for c in mid])
 
 
-def lay(pic, symbol, size, x, y, turn=0, mirrored=False):
+def ivory(p):
+    """The same symbol in the paler metal of the fleet icons."""
+    a = np.asarray(p).astype(float)
+    grey = [.3, .59, .11]
+    a[..., :3] = np.dstack([np.interp(a[..., :3] @ grey, np.array(IVORY) @ grey, [c[i] for c in IVORY]) for i in range(3)])
+    return Image.fromarray(a.round().astype(np.uint8))
+
+
+def lay(pic, symbol, size, x, y, turn=0, mirrored=False, pale=False):
     """Lay one symbol with a soft warm shadow and a fine dark edge. Returns the picture and where the symbol is."""
     p = Image.open(os.path.join(KIT, symbol + '.png')).convert('RGBA')
+    if pale:
+        p = ivory(p)
     if mirrored:
         p = p.transpose(Image.FLIP_LEFT_RIGHT)
     p = p.rotate(turn, Image.BICUBIC, expand=True)
@@ -65,10 +78,10 @@ def lay(pic, symbol, size, x, y, turn=0, mirrored=False):
     return pic * (1 - al) + f[..., :3] * al, al
 
 
-def art(colour, symbols):
+def art(colour, symbols, pale=False):
     pic, bare = cloth(colour), 1
     for s in symbols:
-        pic, al = lay(pic, *s)
+        pic, al = lay(pic, *s, pale=pale)
         bare = bare * (1 - al)
     print(f'symbols cover {100 - 100 * np.mean(bare):.0f} % of the cloth (the Chinese banner armies: 16 to 29 %)')
     return Image.fromarray(pic.clip(0, 255).round().astype(np.uint8))
@@ -89,6 +102,10 @@ ARMED = {'front': (.03, .43, .51, .98), 'back': (.50, .14, .98, .69), 'one': (.2
 OVER = {'arrow': (.56, .03, -.09, 12), 'musket': (.62, .00, -.03, 8), 'spear': (.64, .02, -.09, 12), 'axe': (.54, .02, -.09, 12),
         'flail': (.55, .02, -.09, 6)}                       # on the horseshoe: longest side, shift right and up, degrees steeper
 MIDDLE = (.15, .15, .85, .85)
+# A fleet: the anchor, over it the weapon twice as an X. Measured on the four fleet icons of this mod (American, pirate, corsair,
+# Maltese): anchor 84 x 94 of 110 px, the X on its shank between the bar and the arms, the weapon that falls to the right on top.
+ANCHOR = (.115, .07, .885, .93)
+CROSSED = {'spear': (.15, .20, .85, .84, 3), 'musket': (.14, .22, .86, .76, 0), 'cannon': (.15, .29, .75, .76, 0)}  # box, degrees flatter
 SHOOTS = ('arrow', 'musket')
 UP_LEFT = ('spear', 'axe', 'hoe')                           # these kit pictures point to the upper left, the others to the upper right
 
@@ -141,6 +158,20 @@ def compose(troops):
     return out
 
 
+def fleet(weapon):
+    """The symbols of a fleet, in the order they are laid."""
+    if weapon not in CROSSED:
+        raise ValueError(f'{weapon!r}: a fleet crosses two of {", ".join(sorted(CROSSED))}')
+    x0, y0, x1, y1, flat = CROSSED[weapon]
+    p = Image.open(os.path.join(KIT, weapon + '.png'))
+    size, up_left = max(p.size) * min((x1 - x0) * W / p.width, (y1 - y0) * H / p.height), weapon in UP_LEFT
+    x, y = (x0 + x1) / 2 * W, (y0 + y1) / 2 * H
+    a = Image.open(os.path.join(KIT, 'anchor.png'))
+    big = max(a.size) * min((ANCHOR[2] - ANCHOR[0]) * W / a.width, (ANCHOR[3] - ANCHOR[1]) * H / a.height)
+    return [('anchor', big, W / 2, (ANCHOR[1] + ANCHOR[3]) / 2 * H, 0, False),
+            (weapon, size, W - x, y, -flat, up_left), (weapon, size, x, y, flat, not up_left)]
+
+
 def gold(im):
     """Where the pale gold of the symbols lies in the opening of a finished 128 px icon."""
     a = np.asarray(im.convert('RGB'), dtype=float)[13:115, 13:115]
@@ -173,6 +204,7 @@ def main(argv=None):
     ap.add_argument('out', nargs='*')
     ap.add_argument('--cloth', default='#881616')
     ap.add_argument('--army', nargs='+', metavar='TROOP')
+    ap.add_argument('--fleet', metavar='WEAPON')
     ap.add_argument('--kind', default='switch', choices=('switch', 'unit', 'tech', 'team', 'building'))
     ap.add_argument('--art', action='store_true')
     ap.add_argument('--list', action='store_true')
@@ -187,10 +219,10 @@ def main(argv=None):
             print(f'{p}: {"; ".join(f)}')
         print(f'{len(a.out)} banner(s), {len(bad)} broken')
         return 1 if bad or not a.out else 0
-    if len(a.out) != 1 or not a.army:
-        ap.error('give the output file and --army')
+    if len(a.out) != 1 or bool(a.army) == bool(a.fleet):
+        ap.error('give the output file and either --army or --fleet')
     try:
-        pic = art(a.cloth, compose(a.army))
+        pic = art(a.cloth, fleet(a.fleet) if a.fleet else compose(a.army), pale=bool(a.fleet))
     except ValueError as e:
         ap.error(str(e))
     if a.art:

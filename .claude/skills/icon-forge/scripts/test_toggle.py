@@ -9,6 +9,7 @@ import pytest
 from PIL import Image
 
 import bannercard
+import bannerdraw
 import bannercut
 import iconforge
 
@@ -81,6 +82,29 @@ def test_an_army_has_the_composition_of_the_original(tmp_path, front, back):
     first, last = bannercard.compose([front]), bannercard.compose([front, back])
     assert len(last) == sum(2 if '+' in t else 1 for t in (front, back)) and len(first) == (2 if '+' in front else 1)
     assert all(turn == 0 for name, _, _, _, turn, _ in last if name == 'horseshoe')
+
+
+@pytest.mark.parametrize('weapon', ['spear', 'musket', 'cannon'])
+def test_a_fleet_is_an_anchor_with_two_crossed_weapons(tmp_path, weapon):
+    """as on the American, pirate, corsair and Maltese fleet: the anchor in the middle, the X on it, ivory metal"""
+    (anchor, *_), left, right = bannercard.fleet(weapon)
+    assert anchor == 'anchor' and left[0] == right[0] == weapon and left[5] != right[5] and left[4] == -right[4]
+    assert left[2] + right[2] == pytest.approx(bannercard.W) and left[3] == right[3]
+    assert bannercard.main([str(tmp_path / 'fleet.png'), '--cloth', '#1b4c66', '--fleet', weapon, '--kind', 'unit']) == 0
+    a = rgb(tmp_path / 'fleet.png')[17:111, 20:107].astype(float)
+    metal = a[(a[..., 0] > a[..., 2] + 8) & (a.max(-1) > 120)]
+    assert .27 < ((metal.max(1) - metal.min(1)) / metal.max(1)).mean() < .40            # the four fleet icons: 0.34 to 0.39, the gold of the armies 0.5
+    with pytest.raises(SystemExit):
+        bannercard.main([str(tmp_path / 'x.png'), '--fleet', 'horseshoe'])
+    with pytest.raises(SystemExit):
+        bannercard.main([str(tmp_path / 'x.png'), '--fleet', weapon, '--army', 'arrow'])
+
+
+def test_the_drawn_symbols_are_the_ones_of_the_kit(tmp_path):
+    bannerdraw.main(['--out', str(tmp_path)])
+    for name in ('anchor', 'cannon'):
+        made, kept = (np.asarray(Image.open(os.path.join(d, name + '.png')).convert('RGBA')).astype(int) for d in (tmp_path, bannercard.KIT))
+        assert made.shape == kept.shape and abs(made - kept).mean() < 1
 
 
 def test_a_crossed_banner_is_found(tmp_path):
