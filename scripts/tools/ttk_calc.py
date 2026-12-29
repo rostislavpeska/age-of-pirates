@@ -323,7 +323,7 @@ def load_live(mods: List[str], names: List[str], game: Optional[str] = None) -> 
         if record is not None:
             units[name] = parse_unit(record)
             whole = nation_state.Unit(nation_state.NoNation(data), name.lower(), len(nation_state.ROMAN) - 1)
-            units[name].own = list(nation_words.Words.own_attacks(whole, normal=True).values())
+            units[name].own = list(nation_words.Words.own_attacks(whole).values())
     return units
 
 

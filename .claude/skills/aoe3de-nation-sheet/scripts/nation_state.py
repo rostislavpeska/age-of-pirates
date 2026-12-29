@@ -27,12 +27,14 @@ ROMAN = ('I', 'II', 'III', 'IV', 'V')
 # <effect subtype> -> our name of the value, for values that stand once in a unit's record
 PLAIN = {'hitpoints': 'hitpoints', 'buildlimit': 'limit', 'trainpoints': 'train', 'buildpoints': 'build', 'populationcount': 'population',
          'populationcapaddition': 'room', 'maximumvelocity': 'speed', 'los': 'sight', 'allowedage': 'age', 'unitregenrate': 'regen',
-         'buildbounty': 'xp', 'bounty': 'worth', 'maximumcontained': 'holds', 'buildingworkrate': 'work'}
+         'buildbounty': 'xp', 'bounty': 'worth', 'maximumcontained': 'holds', 'buildingworkrate': 'work',
+         'rechargetime': 'charge', 'auxrechargetime': 'auxcharge'}
 FIELD = {'hitpoints': 'maxhitpoints', 'limit': 'buildlimit', 'train': 'trainpoints', 'build': 'buildpoints', 'population': 'populationcount',
          'room': 'populationcapaddition', 'speed': 'maxvelocity', 'sight': 'los', 'age': 'allowedage', 'regen': 'unitregenrate', 'xp': 'buildbounty',
-         'worth': 'bounty', 'holds': 'maxcontained', 'work': 'buildingworkrate'}
+         'worth': 'bounty', 'holds': 'maxcontained', 'work': 'buildingworkrate', 'charge': 'rechargetime', 'auxcharge': 'auxrechargetime'}
 # values that stand in an action
-ACTION = {'damage': 'damage', 'maximumrange': 'maxrange', 'minimumrange': 'minrange', 'rateoffire': 'rof', 'damagearea': 'damagearea'}
+ACTION = {'damage': 'damage', 'maximumrange': 'maxrange', 'minimumrange': 'minrange', 'rateoffire': 'rof', 'damagearea': 'damagearea', 'damagecap': 'damagecap'}
+MARKS = ('chargeaction', 'auxchargeaction', 'basedamagecap')          # yes or no; they stand in the tactics or in the record of the unit
 LOOKS = {'updatevisual', 'copyunitportraitandicon', 'copytechicon', 'unithelpoverride', 'setname', 'textoutput', 'textoutputtechname', 'texteffectoutput',
          'sound', 'commandadd', 'commandremove', 'techstatus', 'setage'}
 
@@ -281,7 +283,7 @@ class Unit:
             self._read_action(name, a)
 
     def _read_action(self, name, a):
-        for field in ACTION.values():
+        for field in (*ACTION.values(), *MARKS):
             if a.find(field) is not None:
                 self._set((field, name), a.findtext(field))
         for b in a.findall('damagebonus'):

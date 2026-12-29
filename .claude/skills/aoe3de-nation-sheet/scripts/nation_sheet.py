@@ -522,7 +522,7 @@ class Sheet:
         self.by_age(entries, self.n.first.get(unit, entries[0][0]))
 
     def attacks(self, unit, first=None):
-        """the attacks of a soldier: the ranged, the hand and the siege attack that its first stances use"""
+        """the attacks of a soldier: the ranged, the hand and the siege attack that its first stances use, then those that have to charge first"""
         def tell(u):
             out = collections.OrderedDict()
             for logic, action in self.w.own_attacks(u).items():
@@ -530,6 +530,8 @@ class Sheet:
                 text = self.w.attack(u, action)
                 if text:
                     out[word] = '%s: %s' % (word, text)
+            for action in self.w.charged_attacks(u):
+                out[action] = self.w.charged(u, action)
             return out
         entries = self.n.timeline(unit, tell, first)
         self.by_age(entries, entries[0][0])

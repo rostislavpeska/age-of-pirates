@@ -87,7 +87,7 @@ MOD = {
 }
 
 
-# ---- soldiers, for the comparison of nations: Hill trains Gunners and Horsemen, River trains Repeaters in their place --------
+# ---- soldiers, for the comparison of nations: both train Horsemen and Sweepers, Hill Gunners, River Repeaters --------
 GUNNER = '''<unit id="%d" name="%s"><displaynameid>%d</displaynameid><maxhitpoints>100</maxhitpoints><trainpoints>30</trainpoints><populationcount>1</populationcount>
             <cost resourcetype="Food">60</cost><cost resourcetype="Gold">40</cost><allowedage>1</allowedage><maxvelocity>4</maxvelocity><armor type="Hand" value="0.2" />
             <unittype>Military</unittype><unittype>AbstractInfantry</unittype><unittype>AbstractMusketeer</unittype><tactics>%s.tactics</tactics>
@@ -105,6 +105,11 @@ HORSEMAN = '''<unit id="21" name="Horseman"><displaynameid>31</displaynameid><ma
         <unit id="22" name="Champion"><displaynameid>32</displaynameid><maxhitpoints>900</maxhitpoints><cost resourcetype="Food">10</cost><allowedage>1</allowedage>
             <unittype>Military</unittype><unittype>Hero</unittype><unittype>AbstractMusketeer</unittype><tactics>horseman.tactics</tactics>
             <protoaction><name>Blow</name><damage>99</damage><damagetype>Hand</damagetype><maxrange>2</maxrange><rof>1</rof></protoaction></unit>'''
+SWEEPER = '''<unit id="23" name="Sweeper"><displaynameid>35</displaynameid><maxhitpoints>100</maxhitpoints><rechargetime>30</rechargetime><maxvelocity>5</maxvelocity><cost resourcetype="Food">50</cost>
+            <allowedage>1</allowedage><unittype>Military</unittype><unittype>AbstractInfantry</unittype><unittype>AbstractPikeman</unittype><tactics>sweeper.tactics</tactics>
+            <protoaction><name>Blow</name><damage>9</damage><damagetype>Hand</damagetype><maxrange>2</maxrange><rof>1.5</rof></protoaction>
+            <protoaction><name>Sweep</name><damage>18</damage><damagetype>Hand</damagetype><maxrange>2</maxrange><rof>1.5</rof><damagearea>2</damagearea>
+                <damagecap>54</damagecap></protoaction></unit>'''
 ACTION = '<action><name>%s</name><type>Attack</type><attackaction>1</attackaction><%slogic>1</%slogic><rate type="%s">1</rate>%s</action>'
 
 
@@ -129,20 +134,24 @@ def armed():
         assert files[name].count(old) == 1, (name, old)
         files[name] = files[name].replace(old, new)
     units = 'data/protoy.xml'
-    put(game, units, '</proto>', GUNNER % (20, 'Gunner', 30, 'gunner') + HORSEMAN + '</proto>')
+    put(game, units, '</proto>', GUNNER % (20, 'Gunner', 30, 'gunner') + HORSEMAN + SWEEPER + '</proto>')
     put(game, units, '<train row="0" page="0" column="0">Guard</train>', ''.join(
-        '<train row="0" page="0" column="%d">%s</train>' % x for x in enumerate(('Guard', 'Gunner', 'Horseman', 'Champion'))) + '<tech row="1" page="0" column="1">VeteranGunners</tech>')
+        '<train row="0" page="0" column="%d">%s</train>' % x for x in enumerate(('Guard', 'Gunner', 'Horseman', 'Champion', 'Sweeper'))) + '<tech row="1" page="0" column="1">VeteranGunners</tech>')
     game['data/tactics/gunner.tactics'] = gunner_tactics()
     game['data/tactics/horseman.tactics'] = '<tactics>' + ACTION % ('Blow', 'hand', 'hand', 'All', '') + '<tactic>Normal<action priority="100">Blow</action></tactic></tactics>'
+    game['data/tactics/sweeper.tactics'] = ('<tactics>' + ACTION % ('Blow', 'hand', 'hand', 'All', '')
+        + (ACTION % ('Sweep', 'hand', 'hand', 'All', '<chargeaction>1</chargeaction><basedamagecap>1</basedamagecap>')).replace('<name>', '<name stringid="36">')
+        + '<tactic>Normal<action priority="80">Sweep</action><action priority="75">Blow</action></tactic></tactics>')
     techs = 'data/techtreey.xml'
-    put(game, techs, '<effect type="TechStatus" status="obtainable">BetterGuards</effect>', '<effect type="TechStatus" status="obtainable">BetterGuards</effect>' + enable('Gunner', 'Horseman', 'Champion'))
+    put(game, techs, '<effect type="TechStatus" status="obtainable">BetterGuards</effect>', '<effect type="TechStatus" status="obtainable">BetterGuards</effect>' + enable('Gunner', 'Horseman', 'Champion', 'Sweeper'))
     put(game, techs, '<tech name="ThirdAge" type="Normal"><status>UNOBTAINABLE</status><effects>',
-        '<tech name="ThirdAge" type="Normal"><status>UNOBTAINABLE</status><effects><effect type="TechStatus" status="obtainable">VeteranGunners</effect>')
+        '<tech name="ThirdAge" type="Normal"><status>UNOBTAINABLE</status><effects><effect type="TechStatus" status="obtainable">VeteranGunners</effect>'
+        '<effect type="Data" amount="1.50" subtype="Damage" allactions="1" relativity="BasePercent"><target type="ProtoUnit">Sweeper</target></effect>')
     put(game, techs, '</techtree>', '''<tech name="VeteranGunners" type="Normal"><displaynameid>33</displaynameid><status>UNOBTAINABLE</status><researchpoints>30</researchpoints>
             <cost resourcetype="Wood">200</cost><flag>UpgradeTech</flag><effects><effect type="SetName" proto="Gunner" newname="33" />
             <effect type="Data" amount="1.50" subtype="Hitpoints" relativity="BasePercent"><target type="ProtoUnit">Gunner</target></effect></effects></tech></techtree>''')
     put(game, 'data/strings/english/stringtabley.xml', '</language>', '<string _locid="30">Gunner</string><string _locid="31">Horseman</string><string _locid="32">Champion</string>'
-        '<string _locid="33">Veteran Gunner</string><string _locid="34">Repeater</string></language>')
+        '<string _locid="33">Veteran Gunner</string><string _locid="34">Repeater</string><string _locid="35">Sweeper</string><string _locid="36">Wide Sweep (Charged)</string></language>')
     mod['data/protomods.xml'] = '<protomods>' + GUNNER % (40, 'Repeater', 34, 'repeater') + '</protomods>'
     mod['data/tactics/repeater.tactics'] = gunner_tactics(shots=3)
     put(mod, 'data/techtreemods.xml', '<effect type="TechStatus" status="obtainable">BarnArrows</effect>', '<effect type="TechStatus" status="obtainable">BarnArrows</effect>' + enable('Repeater')

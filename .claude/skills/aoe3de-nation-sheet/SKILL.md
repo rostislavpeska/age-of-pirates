@@ -48,8 +48,9 @@ python .claude/skills/aoe3de-nation-sheet/scripts/nation_balance.py <Civ> --mod 
   upgrades of that age on both sides. Then fights, one against one and with armies of equal cost.
 - The unit types of the game give the job (`JOBS` in the script). A unit without a job is named at the end of the table.
 - **The table is full of numbers of the original game: keep it out of Git.** About 20 seconds for a nation.
-- A number that surprises you is first a question about the script. Two such cases are built in now: some attacks have several
-  shots (`displayednumberprojectiles`, each does the full damage), and the broadside of a ship is a power, not its normal attack.
+- A number that surprises you is first a question about the script. Three such cases are built in now: some attacks have several
+  shots (`displayednumberprojectiles`, each does the full damage), the broadside of a ship is a power, and an attack that has to charge
+  first (`chargeaction`) is no normal attack, although it has the highest priority. The sheet tells a charged attack on a line of its own.
 - What it leaves out stands at the top of every table: area damage, missed shots, powers, home city cards, and how people play.
 - Only two units, base values, one attack each: `scripts/tools/ttk_calc.py <unit> <unit>` of this repository. It reads the same live data.
 
