@@ -167,6 +167,17 @@ This folder IS the live mod: the game loads it directly. Every byte here ships i
    which ships no copy; `xmlcheck.py` `COMPANION_ART`). Refresh them only with the add-on's
    `python tools/korean_visuals.py --write-aop`; never delete them. Skill: `aoe3de-multi-mod`.
 
+16. **Breaking a pattern of the original game needs the owner's informed yes first.** Owner, 2026-12-29: more room in the Korean
+   house was hung on the improvement Selective Breeding by a misreading, then built, merged and installed. The order had meant a
+   home city card. This rule covers only these two cases:
+   - an improvement, card, unit or building of the original gets an effect it does not have in the original;
+   - an effect hangs on a technology that has nothing to do with it, so that a player cannot expect it there.
+   Before the build say in one plain sentence which record would carry the effect, what a player expects of it, and which card or
+   improvement of our own could carry it instead. Then wait for a yes to exactly that. An order that fits two records is read back
+   by name first. A yes to the wish is not a yes to the carrier.
+   No question is needed when an original improvement reaches a building of ours with exactly the effect it has in the original, or
+   when something new gets its own card or improvement. The Koreans add-on checks this in `tests/test_korean_homecity.py`.
+
 ## Where things are
 
 - Skills: `.claude/skills/` - `bar-extract` (vanilla files, XML<->XMB), `aoe-building-pipeline` (buildings,
