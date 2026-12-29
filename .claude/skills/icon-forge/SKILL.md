@@ -185,6 +185,9 @@ Then reference it from `protomods.xml` / `techtreemods.xml` with a
 
 ## Player colour: the game multiplies, it does not show through
 
+Outside `random_map`, keep the original PNG if even one pixel has alpha below 255 because palette conversion can destroy the stored player-colour shading.
+Use `scripts/tools/shrink_pictures.py --check` before `--write` and review the results at native size, including map edges.
+
 A transparent area in a unit/building icon or portrait takes the player colour, but the game does **not** show the
 colour through the hole: it multiplies the player colour into the RGB stored under the transparent pixels
 (`colour = RGB x lerp(player colour, 1, alpha)`, drawn opaque). Vanilla stores a light grey shading there (the folds of
