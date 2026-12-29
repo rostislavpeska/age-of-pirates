@@ -43,7 +43,7 @@ python .claude/skills/aoe3de-nation-sheet/scripts/nation_sheet.py <Civ> --mod <f
 | the decisions file | the owner's decisions: the date, what was decided, and why, in plain English | a person or an agent |
 
 - Keep both in the repository that owns the nation. This skill stays free of any one nation.
-- The decisions file repeats no number that the sheet has, and quotes nobody word for word.
+- The decisions file names a number only when the number itself was the decision, and quotes nobody word for word.
 - The two disagree: the data is wrong or the decision is old. Ask; do not bend the sheet.
 
 ## Keep it current
