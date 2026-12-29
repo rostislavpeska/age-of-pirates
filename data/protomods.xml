@@ -1,4 +1,5 @@
 <protomods>
+  <!-- Protected order begins. See aoe-xml/references/top-records.md before editing. -->
   <unit id="20462" name="zpNautilusTransport">
     <dbid>20462</dbid>
     <displaynameid>500557</displaynameid>
@@ -1834,6 +1835,7 @@
       <damagebonus type="AbstractCoyoteMan">1.150000</damagebonus>
     </protoaction>
   </unit>
+  <!-- Protected order ends. -->
   <unit id="202" name="IGCFishingBoat">
     <contain mergeMode='remove' indelay="1.5" outdelay="0.0">AbstractArtillery</contain>
   </unit>

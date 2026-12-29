@@ -1,4 +1,5 @@
 <techtreemods>
+  <!-- Protected order begins. See aoe-xml/references/top-records.md before editing. -->
   <!-- ==================================================================
        NAVAL KING OF THE HILL - lets ships capture on the maps that want it.
 
@@ -715,6 +716,7 @@
       </effect>
     </effects>
   </tech>
+  <!-- Protected order ends. -->
   <tech name="zpNativeMaltese" type="Normal">
     <dbid>40001</dbid>
     <status>UNOBTAINABLE</status>
