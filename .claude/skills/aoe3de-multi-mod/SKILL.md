@@ -68,7 +68,9 @@ Pick in this order:
 - **Cross-mod references fail the host's checks:** soundsets defined only in the add-on read as "not defined" in
   the base mod's checker (journal 2026-10-08-claude-40). Allow them explicitly, like `COMPANION_ART`, or keep the
   reference in the add-on.
-- **Verify the version on screen:** the game reads files at start (**visual-detail-check** `loaded_version.py`).
+- **Verify the version on screen:** the game reads files at start. `python scripts/tools/mod_version.py` (AoP repo,
+  read-only) says which version of AoP and the Koreans the running game holds and whether a restart is needed; for one
+  single file: **visual-detail-check** `loaded_version.py`. Run it before judging a reported fault.
   Never change installed files while the owner's game runs.
 
 Related: **aoe3de-new-civ** (civ add-ons), **aoe-xml** (file families, `xmlcheck.py`), **aoe3de-soundsets**,
