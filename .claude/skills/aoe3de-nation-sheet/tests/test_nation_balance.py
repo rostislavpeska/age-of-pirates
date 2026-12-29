@@ -1,4 +1,4 @@
-"""The balance table on the small invented game: nation River trains Repeaters, nation Hill of the "original" trains Gunners and Horsemen."""
+"""The balance table on the small invented game: nation River trains Repeaters, nation Hill of the "original" trains Gunners; both train Horsemen and Sweepers."""
 import json
 import sys
 from pathlib import Path
@@ -39,8 +39,18 @@ def test_the_normal_attacks_are_those_of_the_first_stance(folders, balance):
     """not the attack of a stance that a player has to choose, not the one against treasure guardians, not the salvo of a power"""
     assert hill(balance, 'gunner', 1).own == {'ranged': 'shot', 'hand': 'blow'}
     alone = Unit(NoNation(balance.data), 'gunner', 1)
-    assert Words.own_attacks(alone, normal=True) == {'ranged': 'shot', 'hand': 'blow'}
-    assert Words.own_attacks(alone) == {'ranged': 'salvo', 'hand': 'guardianblow'}
+    assert Words.own_attacks(alone) == {'ranged': 'shot', 'hand': 'blow'} and Words.charged_attacks(alone) == []
+
+
+def test_an_attack_that_has_to_charge_is_no_normal_attack(folders, balance):
+    """the sweep of 18 stands first in the stance and is ready every 30 seconds; the soldier fights with the blow of 9. The mark may also stand in the
+    record of the unit alone"""
+    sweeper = hill(balance, 'sweeper', 1)
+    assert sweeper.own == {'hand': 'blow'} and sweeper.values()['damage'] == 9 and Words.charged_attacks(sweeper.x) == ['sweep']
+    units, tactics = Path(folders[1], 'data/protoy.xml'), Path(folders[1], 'data/tactics/sweeper.tactics')
+    tactics.write_text(tactics.read_text(encoding='utf-8').replace('<chargeaction>1</chargeaction>', ''), encoding='utf-8')
+    units.write_text(units.read_text(encoding='utf-8').replace('<damagecap>54</damagecap>', '<damagecap>54</damagecap><chargeaction>1</chargeaction>'), encoding='utf-8')
+    assert Words.own_attacks(Unit(NoNation(Data([folders[0]], folders[1])), 'sweeper', 1)) == {'hand': 'blow'}
 
 
 def test_the_values_of_a_unit(balance):
@@ -105,10 +115,11 @@ def test_the_table_as_a_page_and_as_data(folders, tmp_path, capsys):
     assert b'\r' not in text and str(tmp_path).encode() not in text
     text = text.decode('utf-8')
     assert '## Repeater' in text and '| Damage of one attack, all shots | **60** | 20 (Gunner) | 20 | 20 (Gunner) | above all |' in text
-    assert [u['name'] for u in doc['units']] == ['Horseman', 'Repeater'] and doc['nation'] == 'River' and doc['left_out'] == ['Champion']
-    assert [f['against'] for f in doc['fights'][1]['fights']] == ['Gunner', 'Horseman']
-    assert [(f['name'], f['original']) for f in doc['fights']] == [('Horseman', False), ('Repeater', False), ('Gunner', True), ('Horseman', True)]
-    assert '| Repeater | wins, ' in text and '| Gunner (original) | draw | loses, ' in text
+    assert [u['name'] for u in doc['units']] == ['Horseman', 'Sweeper', 'Repeater'] and doc['nation'] == 'River' and doc['left_out'] == ['Champion']
+    assert [f['against'] for f in doc['fights'][2]['fights']] == ['Gunner', 'Sweeper', 'Horseman']
+    assert [(f['name'], f['original']) for f in doc['fights']] == [
+        ('Horseman', False), ('Sweeper', False), ('Repeater', False), ('Gunner', True), ('Sweeper', True), ('Horseman', True)]
+    assert '| Repeater | wins, ' in text and '| Gunner (original) | draw | ' in text
 
 
 def test_one_unit_only(folders, capsys):
@@ -116,7 +127,7 @@ def test_one_unit_only(folders, capsys):
     assert nation_balance.main(['River', '--mod', mod, '--game', game, '--unit', 'Horseman']) == 0
     text = capsys.readouterr().out
     assert '## Horseman' in text and '## Repeater' not in text
-    with pytest.raises(SystemExit, match='Horseman, Repeater'):
+    with pytest.raises(SystemExit, match='Horseman, Sweeper, Repeater'):
         nation_balance.main(['River', '--mod', mod, '--game', game, '--unit', 'Champion'])
 
 

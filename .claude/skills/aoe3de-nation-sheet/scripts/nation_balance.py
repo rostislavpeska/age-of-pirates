@@ -85,7 +85,7 @@ class Fighter:
         self.levels = tuple(t for first, t in sorted((f[0], t) for f, t in found if f) if first <= age)
         self.x = x = s.unit(unit, age, self.levels)
         self.types = x.types | {unit}
-        self.own = {k: a for k, a in nation.words.own_attacks(x, normal=True).items() if x.now('damage', a)}
+        self.own = {k: a for k, a in nation.words.own_attacks(x).items() if x.now('damage', a)}
         self.main = self.own.get('ranged') or self.own.get('hand') or self.own.get('building')
         self.price = sum(v for v in x.all('cost').values() if v > 0)
         self.hitpoints = x.now('hitpoints', default=0)

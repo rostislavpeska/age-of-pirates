@@ -235,10 +235,12 @@ class Words:
         if reach and reach > 6:
             least = unit.now('minrange', a)
             parts.append('range %s' % n(reach) + (' (not closer than %s)' % n(least) if least and least > 2 else ''))
-        if unit.now('rof', a):
-            parts.append('every %s s' % n(unit.now('rof', a)))
+        parts += self.pace(unit, a)
         if unit.now('damagearea', a):
             parts.append('hits an area of %s' % n(unit.now('damagearea', a)))
+        if self.charge(unit, a) and unit.now('damagecap', a) and unit.before('damage', a):
+            parts.append('at most %s times its damage in all' % n(round(unit.now('damagecap', a) / unit.before('damage', a), 1))    # the limit grows with the damage
+                         + (' (bonuses not counted)' if unit.now('basedamagecap', a) else ''))
         shots = self.shots(unit, a)
         if shots > 1:
             parts.append('shown with %s shots' % n(shots))
@@ -249,6 +251,33 @@ class Words:
         for v in sorted(bonus, reverse=True):
             parts.append('×%s against %s' % (n(v), join(bonus[v], 6)))
         return ', '.join(parts)
+
+    @staticmethod
+    def charge(unit, action):
+        """'' for a normal attack. Else the name of the charge it waits for: a unit has one, and sometimes a second one"""
+        return 'auxcharge' if unit.now('auxchargeaction', action) else 'charge' if unit.now('chargeaction', action) else ''
+
+    def pace(self, unit, action):
+        """how often an attack comes, as parts of a sentence"""
+        every, charge = unit.now('rof', action), self.charge(unit, action)
+        parts = ['every %s s' % n(every)] if every else []
+        if not charge:
+            return parts
+        lasts = number(unit.record.findtext(charge + 'usagetime'), 0)
+        parts = parts + ['for %s s' % n(lasts)] if every and lasts > every else []
+        x = unit.record.find('auxrecharge' if charge == 'auxcharge' else 'recharge')
+        if unit.now(charge):
+            parts.append('ready again after %s s' % n(unit.now(charge)))
+        elif x is not None and number(x.text):
+            word = {'kills': ' kill', 'attacks': ' hit', 'damage': ' damage'}.get(low(x.get('type')), ' s')
+            parts.append('ready again after %s%s' % (n(number(x.text)), word + 's' * (word in (' kill', ' hit') and number(x.text) != 1)))
+        return parts
+
+    def charged(self, unit, action):
+        """one sentence about an attack that has to charge first, with the name the game shows"""
+        x = unit.actions[action]
+        name = re.sub(r' *\((attack|charged)\)', '', self.data.text(x.find('name').get('stringid')) if x is not None else '', flags=re.I)
+        return 'Charged attack%s: %s' % (' (%s)' % name if name else '', self.attack(unit, action))
 
     @staticmethod
     def shots(unit, action):
@@ -272,21 +301,27 @@ class Words:
         return using, bool(opened) and low(action) in opened[0][1], len(opened)
 
     @classmethod
-    def own_attacks(cls, unit, normal=False):
-        """{'ranged': action, 'hand': action, 'building': action}: the attacks a unit uses by itself. Of each kind the one with the highest priority in
-        the first of its stances that has one. normal=True passes over what is no normal attack: one that works only against treasure guardians, one that has to
-        charge first, and the shots of a power, which the data repeat every 0.05 seconds (a broadside, a ram)."""
+    def own_attacks(cls, unit):
+        """{'ranged': action, 'hand': action, 'building': action}: the normal attacks of a unit. Of each kind the one with the highest priority in the first
+        of its stances that has one. No normal attack is one that works only against treasure guardians, one that has to charge first, and the shots of a
+        power, which the data repeat every 0.05 seconds (a broadside, a ram)."""
         def special(a):
-            x = unit.actions.get(a)
-            return ((unit.now('rof', a) or 1) < POWER or {k[2] for k in unit.value if k[:2] == ('rate', a)} == {'guardian'}
-                    or x is not None and number(x.findtext('chargeaction'), 0))
+            return (unit.now('rof', a) or 1) < POWER or {k[2] for k in unit.value if k[:2] == ('rate', a)} == {'guardian'} or cls.charge(unit, a)
         order, out = [(t.text or '').strip() for t in unit.tactics], {}
         for logic in ('ranged', 'hand', 'building'):
             using = [(a, cls.stances(unit, a)[0]) for a in unit.actions if cls.logic(unit, a) == logic and unit.on(a)]
-            using = [(a, names[0]) for a, names in using if names and not (normal and special(a))]
+            using = [(a, names[0]) for a, names in using if names and not special(a)]
             if using:
                 out[logic] = min(using, key=lambda x: (order.index(x[1]), -cls.priority(unit, x[1], x[0])))[0]
         return out
+
+    @classmethod
+    def charged_attacks(cls, unit):
+        """[action]: the attacks that have to charge first, in the first stance that has one; the highest priority first"""
+        order = [(t.text or '').strip() for t in unit.tactics]
+        using = [(cls.stances(unit, a)[0], a) for a in unit.actions if cls.charge(unit, a) and unit.on(a) and unit.now('damage', a)]
+        using = sorted((order.index(names[0]), -cls.priority(unit, names[0], a), a) for names, a in using if names)
+        return [a for stance, _, a in using if stance == using[0][0]]
 
     @staticmethod
     def priority(unit, stance, action):
@@ -737,7 +772,7 @@ class Words:
         found = [self.logic(u, action) for u in units]
         if not found:
             return None
-        if units[0].actions[low(action)] is not None and number(units[0].actions[low(action)].findtext('chargeaction'), 0):
+        if self.charge(units[0], action):
             return pretty(action).lower()    # an attack that has its own button
         return {'building': 'siege'}.get(found[0], found[0])
 

@@ -60,6 +60,15 @@ def test_override_changes_the_base_so_only_a_new_value_lifts_a_ban(folders, amou
     assert ('They hunt' in sheet(folders)) == bool(rate)
 
 
+def test_a_charged_attack_has_a_line_of_its_own(tmp_path):
+    """the sweep of 18 has the higher priority, but the hand attack is the blow of 9; the limit of 54 grows with the damage, so it stays three times the damage"""
+    mod, game = small_game.armed()
+    text = section(sheet((small_game.write(tmp_path / 'mod', mod), small_game.write(tmp_path / 'game', game))), 'Sweeper')
+    assert '- Hand attack: 9 / 13.5 damage, every 1.5 s (Age II / III).' in text
+    assert ('- Charged attack (Wide Sweep): 18 / 27 damage, ready again after 30 s, hits an area of 2, at most 3 times its damage in all '
+            '(bonuses not counted) (Age II / III).') in text
+
+
 def test_the_order_counts(folders):
     """the same line before the inherited start is overwritten by it"""
     change(folders[0], 'data/techtreemods.xml', '<effect type="TechStatus" status="active">Age0Hill', HUNT % ('0.70', 'Assign') + '<effect type="TechStatus" status="active">Age0Hill')
