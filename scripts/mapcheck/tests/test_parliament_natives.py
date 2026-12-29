@@ -274,6 +274,17 @@ class TestTechs:
         g = re.findall(r"<effect [^>]*>", t["zpGalerieLafayetteShadow"]); r = re.findall(r"<effect [^>]*>", t["zpParliamentNewRiverShadow"])
         assert g == r and len(g) > 5
 
+    def test_both_know_every_production_building_that_blessed_city_knows(self):
+        """Blessed City names every building that brings resources to its holder. A new one belongs here too; only a factory gives no more than its team part."""
+        t = _techs()
+        rows = lambda tech: [(a.lower(), p) for a, p in re.findall(r'action="(\w+)"[^>]*subtype="WorkRate"[^>]*>\s*<target type="ProtoUnit">(\w+)</target>', t[tech])]
+        blessed = {(a, p) for a, p in rows("zpBlessedCityShadow") if not (p.startswith("zpSPCCapturableFactory") and not a.endswith("team"))}
+        for tech in ("zpGalerieLafayetteShadow", "zpParliamentNewRiverShadow"):
+            mine = rows(tech)
+            assert not blessed - set(mine), sorted(blessed - set(mine))
+            assert {("autogather", "zpGreatBasilica"), ("autogather", "zpSPCSanMarco"), ("autogatherxpteam", "zpSPCCityMarketOriental")} <= set(mine)
+            assert len(mine) == len(set(mine)), "a building named twice would get the bonus twice"
+
     def test_own_set_offers_the_three_and_every_other_set_turns_them_off(self):
         t = _techs()
         own = t[SET]
