@@ -174,11 +174,14 @@ def is_foreground(hwnd=None) -> bool:
 # ------------------------------------------------------------------ the pilot
 class Pilot:
     """Input for one game window in normalised coordinates. dry_run=True never sends an input event and
-    never grabs the screen: it prints what it would do. `client` and `vdesk` may be injected (tests)."""
+    never grabs the screen: it prints what it would do. `client` and `vdesk` may be injected (tests).
+    session: a guarded scripts.gameio Session (open_pilot(owner_idle_min=15)); every real input then goes through it,
+    so nothing is sent while somebody uses the PC or the game is not in front. Without it nothing changes."""
 
     def __init__(self, hwnd=None, dry_run: bool = False, client: Optional[Rect] = None,
-                 vdesk: Optional[Rect] = None, out=None):
+                 vdesk: Optional[Rect] = None, out=None, session=None):
         self.hwnd = hwnd
+        self.session = session
         self.dry_run = dry_run
         self._client = client
         self._vdesk = vdesk
@@ -233,7 +236,11 @@ class Pilot:
 
     def focus(self) -> None:
         self._say("focus the game window (Alt tap, restore, SetForegroundWindow)")
-        if not self.dry_run:
+        if self.session:
+            if not self.session.focus():
+                from scripts.gameio.inputs import NotForeground
+                raise NotForeground("the game did not come to the front - nothing was clicked")
+        elif not self.dry_run:
             import game_driver as gd
             gd.focus(self.hwnd)
 
@@ -242,6 +249,9 @@ class Pilot:
         if self.dry_run:
             return
         _c, (sx, sy) = self._pt(nx, ny)
+        if self.session:
+            self.session.click(sx, sy)
+            return self.session.wait(0.35)
         self._mouse(sx, sy, MOUSEEVENTF_MOVE)
         self._mouse(sx, sy, MOUSEEVENTF_LEFTDOWN)
         self._mouse(sx, sy, MOUSEEVENTF_LEFTUP)
@@ -253,6 +263,8 @@ class Pilot:
             return
         _c, (x1, y1) = self._pt(*n1)
         _c, (x2, y2) = self._pt(*n2)
+        if self.session:
+            return self.session.drag(x1, y1, x2, y2, steps=steps)
         self._mouse(x1, y1, MOUSEEVENTF_MOVE); time.sleep(0.15)          # game_driver.drag timings
         self._mouse(x1, y1, MOUSEEVENTF_LEFTDOWN); time.sleep(0.15)
         for k in range(1, steps + 1):
@@ -263,7 +275,9 @@ class Pilot:
 
     def key(self, vk: int, times: int = 1, label: str = "") -> None:
         self._say(f"key 0x{vk:02X} x{times} {label}".rstrip())
-        if not self.dry_run:
+        if self.session:
+            self.session.key(vk, times)
+        elif not self.dry_run:
             import game_driver as gd
             gd.key(vk, times)
 
@@ -273,13 +287,17 @@ class Pilot:
         self.key(0x23, label="End")
         self.key(0x08, width, "Backspace")
         self._say(f"type {str(text)!r}")
-        if not self.dry_run:
+        if self.session:
+            self.session.type_text(str(text))
+        elif not self.dry_run:
             import game_driver as gd
             gd.type_text(str(text))
 
     def wait(self, seconds: float, why: str = "") -> None:
         if self.dry_run:
             self._say(f"wait {seconds} s {why}".rstrip())
+        elif self.session:
+            self.session.wait(seconds, why)
         else:
             time.sleep(seconds)
 
@@ -295,17 +313,24 @@ class Pilot:
         if self.dry_run:
             self._say(f"screenshot -> {path}")
             return
+        if self.session:
+            self.session.check("screenshot")            # never a picture of the owner's own windows
         from PIL import ImageGrab
         ImageGrab.grab(bbox=self.client(), all_screens=True).save(path)
 
 
-def open_pilot(dry_run: bool, out=None) -> Optional[Pilot]:
+def open_pilot(dry_run: bool, out=None, owner_idle_min: Optional[float] = None) -> Optional[Pilot]:
     """The game window's Pilot, its header printed; None (after printing why) when there is no window.
-    Looking the window up is read-only: no input event happens here."""
+    Looking the window up is read-only: no input event happens here. owner_idle_min: a guarded run (class Pilot),
+    refused with OwnerPresent when somebody used the PC within that many minutes."""
     h = find_window()
     if not h:
         print("GAME WINDOW NOT FOUND - no input event made", file=out or sys.stdout)
         return None
-    p = Pilot(h, dry_run=dry_run, out=out)
+    session = None
+    if owner_idle_min is not None and not dry_run:
+        from scripts.gameio.inputs import Session
+        session = Session(owner_idle_min=owner_idle_min)
+    p = Pilot(h, dry_run=dry_run, out=out, session=session)
     print(p.header(), file=p.out)
     return p

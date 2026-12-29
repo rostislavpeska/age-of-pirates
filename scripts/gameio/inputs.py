@@ -44,13 +44,16 @@ Differences, all deliberate:
     (self.log). A dry-run focus() is taken as successful, so the rest of a flow can be planned while the game is
     in the background; without it the dry run refuses like a live one. The dry run reads neither the cursor nor
     the window under a press point (verify_cursor / verify_window log got None).
+  - owner_idle_min=15 (off by default) keeps an unattended run out of the owner's way: class OwnerGuard.
 No Win32 call at import; Session() calls win.dpi_aware().
 """
 from __future__ import annotations
 
 import ctypes
 import json
+import tempfile
 import time
+from pathlib import Path
 from typing import Dict, List, Optional, Tuple, Union
 
 from . import geom, win
@@ -198,6 +201,79 @@ class CursorMismatch(Exception):
     """After the move the cursor is not where the click was aimed: no press was sent."""
 
 
+class OwnerPresent(Exception):
+    """A guarded run met a person at the PC, or the game is not in front: the event was NOT sent, the run ends."""
+
+
+EXIT_CODES = {GameNotFound: 2, NotForeground: 3, Aborted: 4, CursorMismatch: 5, OwnerPresent: 7}
+
+
+# ------------------------------------------------------------------ the owner comes first
+OWNER_IDLE_MIN = 15.0
+
+
+def _ms_after(a: int, b: int) -> int:
+    """Milliseconds from tick b to tick a, negative when a is earlier; right across the 32-bit wrap."""
+    return (a - b + 0x80000000) % 0x100000000 - 0x80000000
+
+
+class OwnerGuard:
+    """Keeps an unattended run out of the owner's way. In plain words:
+      - a run starts only when nobody has touched the mouse or keyboard for idle_min minutes;
+      - before every click and key press the game must be the window in front and the last input on the PC must be our
+        own. If not, nothing is sent and OwnerPresent ends the run: no waiting, no second try, no window switched;
+      - the game may be brought to the front only before the run's first input, never again later.
+    A run is several commands. The tick of our last input is therefore kept in a small file in the temp folder: the next
+    command knows its own input by it and counts the idle time from the last touch of a person. After idle_min minutes
+    without any input a command counts as the start of a new run.
+    Limits: only a release that follows our own press is still sent, so no button stays down. A touch within SLACK_MS
+    after our own event is taken for ours; a moving mouse is caught at the next event. Remote control of the PC
+    counts as a person."""
+    SLACK_MS = 16               # one step of the tick; must stay below KEY_GAP_S, else typing would hide a moving mouse
+
+    def __init__(self, hwnd=None, idle_min: float = OWNER_IDLE_MIN):
+        self.hwnd = hwnd
+        self.file = Path(tempfile.gettempdir()) / "aop_gameio_owner_guard.json"
+        self.seen = self.started = False
+        last, now = win.last_input_tick(), win.tick()
+        self.own = self.person = last
+        try:
+            d = json.loads(self.file.read_text(encoding="utf-8"))
+            own, person = int(d["own"]), int(d["person"])
+        except (OSError, ValueError, KeyError, TypeError):
+            own = None                                  # no earlier command: the last input was a person's
+        if (own is not None and -1000 <= _ms_after(last, own) <= self.SLACK_MS
+                and 0 <= _ms_after(now, own) < idle_min * 60000):
+            self.own, self.person, self.started = own, person, True
+        idle = _ms_after(now, self.person) / 60000
+        if not idle >= idle_min:
+            raise OwnerPresent(f"the PC was used {idle:.1f} minutes ago, a run needs {idle_min:g} minutes without a "
+                               f"touch - nothing was sent")
+
+    def _save(self) -> None:
+        try:
+            self.file.write_text(json.dumps({"own": self.own, "person": self.person}), encoding="utf-8")
+        except OSError:                                 # never between a press and its release; without the file
+            pass                                        # the next command takes our input for a person's and refuses
+
+    def problem(self, front: bool = True) -> Optional[str]:
+        """Why nothing may be sent now, or None. front=False leaves out the window in front."""
+        last = win.last_input_tick()
+        if not self.seen and _ms_after(last, self.own) > self.SLACK_MS:
+            self.seen, self.person = True, last         # remembered: later commands refuse too
+            self._save()
+        if self.seen:
+            return "someone is using the PC"
+        if front and not win.is_foreground(self.hwnd):
+            return f"the game is not in front ({win.foreground_title()!r} is)"
+        return None
+
+    def sent(self) -> None:
+        """Right after every SendInput of ours."""
+        self.own, self.started = win.tick(), True
+        self._save()
+
+
 # ------------------------------------------------------------------ the session
 class Session:
     CLICK_SETTLE_S = 0.2        # driver.click: move, 0.2 s, down
@@ -211,7 +287,7 @@ class Session:
     ABORT_SIZE_PX = 5
 
     def __init__(self, title: str = GAME_TITLE, dry_run: bool = False, require_foreground: bool = True,
-                 abort_corner: bool = True, out=None):
+                 abort_corner: bool = True, out=None, owner_idle_min: Optional[float] = None):
         win.dpi_aware()
         self.title = title
         self.dry_run = dry_run
@@ -229,6 +305,7 @@ class Session:
         self.vdesk = win.virtual_screen()
         self._dry_focused = False
         self._aborted = False
+        self.owner = None if owner_idle_min is None or dry_run else OwnerGuard(self.hwnd, owner_idle_min)
 
     # ---------------------------------------------------------- bookkeeping
     def _record(self, ev: Dict) -> Dict:
@@ -259,8 +336,14 @@ class Session:
             self._aborted = True
             self._refuse(Aborted, what, f"cursor at ({x}, {y}) is in the abort corner")
 
+    def _owner_check(self, what: str, front: bool = True) -> None:
+        why = self.owner.problem(front) if self.owner else None
+        if why:
+            self._refuse(OwnerPresent, what, why)
+
     def _check(self, what: str) -> None:
         self._guard(what)
+        self._owner_check(what)
         if self.require_foreground and not win.is_foreground(self.hwnd):
             if self.dry_run and self._dry_focused:
                 return
@@ -295,6 +378,8 @@ class Session:
                 ev["error"] = str(e)
                 self._record(ev)
                 raise
+            if self.owner:
+                self.owner.sent()
         return self._record(ev)
 
     def wait(self, seconds: float, why: str = "") -> None:
@@ -304,6 +389,7 @@ class Session:
         self._record(ev)
         if not self.dry_run:
             time.sleep(seconds)
+            self._owner_check("after a wait", front=False)
 
     # ---------------------------------------------------------- mouse
     def _mouse(self, kind: str, sx: int, sy: int, flags: int, check: bool = True, client=None) -> Dict:
@@ -457,7 +543,13 @@ class Session:
                           "foreground_title": win.foreground_title()})
             self.wait(self.FOCUS_SETTLE_S, "focus settle")
             return True
+        if self.owner:
+            if self.owner.started:
+                self._refuse(OwnerPresent, "focus", "the run has begun and the game is no longer in front")
+            self._owner_check("focus", front=False)
         self._alt_tap(scan_code(VK_MENU))
+        if self.owner:
+            self.owner.sent()
         restored = False
         if win.is_iconic(self.hwnd):
             show_window(self.hwnd, SW_RESTORE)

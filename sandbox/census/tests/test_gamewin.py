@@ -169,3 +169,86 @@ def test_pixel_checks_at_calibration(tmp_path):
     p = tmp_path / "bar.png"
     bar.save(p)
     assert er.bar_fill(str(p)) == 50.0
+
+
+# ------------------------------------------------------------------ the owner guard of the real run (fakes only)
+@pytest.fixture
+def guarded_pc(fake_window, monkeypatch, tmp_path):
+    """bench_run without --dry-run on a fake PC. game_driver stays forbidden: every event must take the guarded way."""
+    import types
+    import bench_run
+    from PIL import ImageGrab
+    from scripts.gameio import inputs, win
+    pc = types.SimpleNamespace(now=3_600_000, last=3_600_000 - 20 * 60_000, fg=True, sent=[], shots=[], stop_after=None)
+
+    def send(arr):
+        pc.sent.extend(arr)
+        pc.last = pc.now
+        m = arr[-1].u.mi
+        if arr[-1].type == 0 and m.dwFlags & 1:
+            pc.cursor = (round(m.dx * 5120 / 65536), round(m.dy * 1080 / 65536))
+
+    def sleep(s):
+        pc.now += int(s * 1000)
+        if pc.stop_after is not None and len(pc.sent) >= pc.stop_after:
+            pc.last = pc.now                            # the owner's hand on the mouse
+    monkeypatch.setattr("tempfile.tempdir", str(tmp_path))
+    monkeypatch.setattr("time.sleep", sleep)
+    monkeypatch.setattr(inputs, "send_input", send)
+    monkeypatch.setattr(inputs, "set_foreground", _boom)
+    for name, fn in dict(tick=lambda: pc.now, last_input_tick=lambda: pc.last, dpi_aware=lambda: False,
+                         find_window=lambda title=None: 4242, window_exe=lambda h: "AoE3DE_s.exe",
+                         client_rect=lambda h: (2560, 0, 2560, 1080), virtual_screen=lambda: (0, 0, 5120, 1080),
+                         is_foreground=lambda h: pc.fg, foreground_title=lambda: "a browser",
+                         cursor_pos=lambda: getattr(pc, "cursor", (3000, 500)), root_window_at=lambda x, y: 4242,
+                         map_vk_to_scan=lambda vk: 1).items():
+        monkeypatch.setattr(win, name, fn)
+    monkeypatch.setattr(ImageGrab, "grab", lambda **k: types.SimpleNamespace(save=pc.shots.append))
+    monkeypatch.setattr(bench_run, "OUT", tmp_path)
+    return pc
+
+
+def test_bench_run_real_path_is_guarded_from_end_to_end(guarded_pc):
+    import bench_run
+    assert bench_run.main(["--peek"]) == 0
+    assert len(guarded_pc.sent) == 3 * 3 + 1 + 1 + 12 + 1 and len(guarded_pc.shots) == 1       # 3 clicks and a drag
+
+
+def test_bench_run_stops_when_the_owner_comes_back(guarded_pc, capsys):
+    import bench_run
+    guarded_pc.stop_after = 6                           # after the second click
+    assert bench_run.main(["--proto", "X", "--nav", "0,3"]) == 7
+    assert len(guarded_pc.sent) == 6 and guarded_pc.shots == []
+    assert "STOPPED (OwnerPresent)" in capsys.readouterr().out
+
+
+def test_bench_run_refuses_a_busy_pc_and_another_window_in_front(guarded_pc):
+    import bench_run
+    guarded_pc.last = guarded_pc.now - 14 * 60_000
+    assert bench_run.main(["--peek"]) == 7 and guarded_pc.sent == []
+    guarded_pc.last = guarded_pc.now - 15 * 60_000
+    P = gw.open_pilot(False, owner_idle_min=15)
+    guarded_pc.fg = False
+    from scripts.gameio import inputs
+    for act in (lambda: P.click(.5, .5), lambda: P.drag((.5, .5), (.5, .4)), lambda: P.key(0x1B), lambda: P.shot("x")):
+        with pytest.raises(inputs.OwnerPresent, match="not in front"):
+            act()
+    assert guarded_pc.sent == [] and guarded_pc.shots == []
+
+
+def test_pilot_set_field_stops_in_the_middle_of_a_text(guarded_pc):
+    from scripts.gameio import inputs
+    P = gw.open_pilot(False, owner_idle_min=15)
+    guarded_pc.stop_after = 3 + 2 + 12 + 1              # click, End, 6 x Backspace, the first character goes down
+    with pytest.raises(inputs.OwnerPresent):
+        P.set_field(.5, .5, 4242, width=6)
+    assert len(guarded_pc.sent) == 3 + 2 + 12 + 2       # its release is still sent, the next character is not
+
+
+def test_a_pilot_without_the_guard_still_uses_game_driver(fake_window, monkeypatch):
+    calls = []
+    monkeypatch.setattr(gd, "_send", lambda arr: calls.append(arr))
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    P = gw.open_pilot(False)
+    P.click(.5, .5)
+    assert P.session is None and len(calls) == 3

@@ -78,6 +78,8 @@ anchors, route-docked neighbours). Live London 4p (2026-09-24): 35/35 key object
 The camera clicks only inside the disc (6 px from the rim), only after the ring probes pass on a fresh screenshot,
 with the corner abort and a foreground + window-under-the-cursor check before every event; it verifies the outline's
 aim point within 3 px and stops a batch the moment the game loses the foreground. Output defaults to a temp folder.
+`shot`, `bench_run.py` and `gameio menu / key` start only when nobody has touched the PC for 15 minutes
+(`--idle-min`) and stop with exit 7 when somebody does; with the owner watching, after the go: `--no-owner-guard`.
 
 ## Random spawns: census the scenario, then photograph it (proven 2026-09-24)
 
