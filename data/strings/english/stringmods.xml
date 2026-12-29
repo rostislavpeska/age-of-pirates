@@ -2898,11 +2898,11 @@
       <string _locid="502893">Teutonic Fort Wagon</string>
       <string _locid="502894">ZP Teutonic Fort Wagon</string>
       <string _locid="502895">Teutonic Fort</string>
-      <string _locid="502896">Mounted Crussader</string>
-      <string _locid="502897">ZP MERC Mounted Crussader</string>
+      <string _locid="502896">Mounted Crusader</string>
+      <string _locid="502897">ZP MERC Mounted Crusader</string>
       <string _locid="502898">Powerful Teutonic Order Cavalry. Provides healing aura for nearby Order Knights.</string>
       <string _locid="502899">Zeal</string>
-      <string _locid="502900">Increases damage for following nearby units: Mounted Crussader, Order Knight, Maltese Knight, Maltese Guard, Teutonic Knight</string>
+      <string _locid="502900">Increases damage for following nearby units: Mounted Crusader, Order Knight, Maltese Knight, Maltese Guard, Teutonic Knight</string>
       <string _locid="502901">Kontor Fluyt</string>
       <string _locid="502902">ZP SHP Hansa Kontor Fluyt</string>
       <string _locid="502903">Hanseatic Merchant</string>
@@ -2991,7 +2991,7 @@
       <string _locid="502986">Crusader Legion</string>
       <string _locid="502987">Ships additional Order Knights to protect your town</string>
       <string _locid="502988">Eastern Commandship</string>
-      <string _locid="502989">Upgrades Mounted Crussaders into Teutonic Commanders with higher attack and hitpoints, but increases their polulation cost.</string>
+      <string _locid="502989">Upgrades Mounted Crusaders into Teutonic Commanders with higher attack and hitpoints, but increases their polulation cost.</string>
       <string _locid="502990">Teutonic Commander</string>
       <string _locid="502991">Kontor Trade Center</string>
       <string _locid="502992">ZP Hansa Embassy</string>

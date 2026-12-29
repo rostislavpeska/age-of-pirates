@@ -1671,6 +1671,55 @@ void main(void)
 	// >>>>>>>>>>>>>>>>>>>>>>>>>> Make Load bar move >>>>>>>>>>>>>>>>>>>>>>>>>
 	rmSetStatusText("",0.90);
 
+	// ____________________ LOCAL MERCENARIES ____________________
+	// The default pool is a worldwide mix, so it is off: three different units out of eight Central European ones, drawn
+	// once for the whole match. No fixed list: a standard map. Each unit in turn is taken with the chance (still to
+	// draw) / (still to come), so every three of the eight are equally likely and none comes twice. Stays after the last
+	// placement: a roll before one would change the map of a given seed.
+	rmDisableDefaultMercs(true);
+	rmDisableCivTypeMercRestriction(true);
+	int mercsToDraw = 3;
+	if (rmRandInt(1,8) <= mercsToDraw)
+	{
+		rmEnableMerc("zpMercBohemianKnight", -1);
+		mercsToDraw = mercsToDraw - 1;
+	}
+	if (rmRandInt(1,7) <= mercsToDraw)
+	{
+		rmEnableMerc("zpMercHussiteWagon", -1);
+		mercsToDraw = mercsToDraw - 1;
+	}
+	if (rmRandInt(1,6) <= mercsToDraw)
+	{
+		rmEnableMerc("zpMercTeutonicCavalry", -1);
+		mercsToDraw = mercsToDraw - 1;
+	}
+	if (rmRandInt(1,5) <= mercsToDraw)
+	{
+		rmEnableMerc("MercJaeger", -1);
+		mercsToDraw = mercsToDraw - 1;
+	}
+	if (rmRandInt(1,4) <= mercsToDraw)
+	{
+		rmEnableMerc("deMercPandour", -1);
+		mercsToDraw = mercsToDraw - 1;
+	}
+	if (rmRandInt(1,3) <= mercsToDraw)
+	{
+		rmEnableMerc("deMercGrenadier", -1);
+		mercsToDraw = mercsToDraw - 1;
+	}
+	if (rmRandInt(1,2) <= mercsToDraw)
+	{
+		rmEnableMerc("MercLandsknecht", -1);
+		mercsToDraw = mercsToDraw - 1;
+	}
+	if (mercsToDraw > 0)
+	{
+		rmEnableMerc("MercBlackRider", -1);
+		mercsToDraw = mercsToDraw - 1;
+	}
+
 	// ************************* TRIGGERS ******************************
 
 	// Lookups use underscores (rm-triggers law 3): rmCreateTrigger("A B") is found by rmTriggerID("A_B")
