@@ -214,8 +214,9 @@ all English words right in the first take. What the retakes were for:
 - A line that is loud from end to end has words over the limit. `level` lowers its softer syllables a little; when the check still
   fails, record it again with a slower, calmer mood word.
 - A foreign word in an English line is spoken better when the script has it in its own letters (Hangul in place of `dwijuk-bakjuk`).
-  The text on the screen keeps the Latin letters. `speech_to_text` cannot judge it: that line stays a FAIL until a native speaker
-  has heard it.
+  The text on the screen keeps the Latin letters. Then cut the word out alone and run
+  `speech_to_text` with that language (`kor`), once alone and once in its sentence. That shows the word is understood. It accepts a
+  weaker take too, so it says nothing about the accent: the line stays a FAIL until a native speaker has heard it.
 - Two sessions on one account share one counter. Count your own characters too, or the difference looks like your cost.
 
 ## Prepare one short line (`eleven_multilingual_v2`)
