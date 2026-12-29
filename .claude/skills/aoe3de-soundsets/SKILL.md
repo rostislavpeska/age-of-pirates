@@ -1,6 +1,6 @@
 ---
 name: aoe3de-soundsets
-description: "Wire and diagnose AoE3 DE soundsets, per-unit sounds and civilization voices. Use for silent units, wrong voices, ship voices (a soldier line mixed with the ship sound) or importing and checking new sound assets."
+description: "Wire and diagnose AoE3 DE soundsets, per-unit sounds and civilization voices, and make a generated character voice with its checks. Use for silent units, wrong voices, ship voices (a soldier line mixed with the ship sound), generating or cutting voice lines, or importing and checking new sound assets."
 ---
 
 # AoE3DE soundsets and unit sounds
@@ -76,8 +76,11 @@ Read vanilla with the `bar-extract` skill: `bartool.py cat Sound/ypsettlerjapane
 ## Audio format
 
 - PCM WAV, 16-bit, mono, 22050 Hz: every voice the mod imported (`sound/korean`, `sound/aboriginal`, ...).
-- ffmpeg 9.0 could not decode vanilla's `Sound/ypack/*.wav` (2026-10-08), so match loudness against an
-  existing mod import, not vanilla. The AoE2 DE voices need no gain change: the AoP Korean soldier lines (2024)
+- Vanilla's own WAVs are scrambled: ffmpeg cannot decode them (2026-10-08), the reader inside Resource Manager can
+  (`soundUtils.DecryptSound`, 2026-12-28; a small .NET 8 program can call it without opening a window). They come out as
+  PCM 16-bit, mono, 44.1 kHz. Read them only to measure, on this PC: never into the repo, a web page or a generator.
+  "What the game does" below has the numbers, so a new measurement is rarely needed.
+- Match loudness against an existing mod import. The AoE2 DE voices need no gain change: the AoP Korean soldier lines (2024)
   are plain conversions and play at vanilla level.
 - A generated or trimmed line is not a conversion. Its loudness is in the WAV samples. Do not
   raise a soundset `volume` to make a generated line catch an AoE2 line: that turns both up and the
@@ -95,7 +98,87 @@ Read vanilla with the `bar-extract` skill: `bartool.py cat Sound/ypsettlerjapane
   −27 dB into −17 to −20 dB, with the loudest 200 ms rising only about 1 dB.
 - A ritual voice stays one calm sentence, with no exclamation. Two Korean monk passes were rejected (2026-10-13). Brian at speed 0.95, stability 0.4 and style 0.35 on shouted phrases sounded fast and angry. Bill at speed 0.76, stability 0.75 and style 0 sounded mechanical: high stability flattens the voice, style 0 removes the breath, and a low speed time-stretches it. An English premade voice speaking Korean adds to that. This key cannot clone the AoE2 monk or add a Korean library voice (`voices_write` is missing). Leave stability near the middle and speed near 1. Style carried too far on a shouted phrase sounded angry (0.35). Style held at 0.18, so the prepared claim line would land cleanly, left it with no feeling (owner, 2026-10-13). The feeling and the cut are different controls: style around 0.3, plus the unspoken sentence, carries the feeling; the pause after the sentence is what makes the cut clean. Play the take beside the AoE2 monk lines before treating the setting as the voice. Leave the AoE2 recording itself unchanged.
 
-## Prepare a generated line
+## Make a character voice
+
+A character is nine lines: Select, Move and Attack, three each. `scripts/voice_tool.py` does the mechanical part and stops
+at each end. Its first lines show the commands and the voice file; a run without a pass is not a pass.
+
+| Step | Do | Stop |
+|---|---|---|
+| 1. Script | Three acted scenes (calm, moving, fighting). Each needed line stands between two blocks of acting. | `voice_tool.py script` exits 0 |
+| 2. Speaker | Two or three candidates; the owner listens and picks. A library voice must first be added to the account ("+" on its page), otherwise the API answers `voice_not_found`. | the owner's pick |
+| 3. Generate | One take of one scene, then the balance (`check_subscription`), then the rest. One credit per character, mood words included. Save with `voice_tool.py save`, outside the repo. | the budget the owner set |
+| 4. Cut | `voice_tool.py cut`. It reports each cut that may hold its neighbour. | every report settled by step 6 |
+| 5. Length, level | A line over 1.8 s: `voice_tool.py shorten ... fit`. Then `voice_tool.py level` against the voice the units use today. | - |
+| 6. Words | `speech_to_text` on the finished files, the answer into `heard`. Several lines joined in one file with a second of silence cost one call. | `voice_tool.py check` has no FAIL |
+| 7. Owner | He compares versions on one page: a letter for each version, the same line side by side, text and meaning beside it. | his choice for each line |
+| 8. Native speaker | Reads and hears the nine lines; name and date into `native_speaker`. | `voice_tool.py check` exits 0 |
+| 9. Wire | Soundsets and sound file as above, for the character's units only. | the repo's tests |
+
+An agent cannot hear. Say what was measured, and leave the acting to the owner.
+
+**Several characters in one round.** One take of the three scenes with the first speaker and one take of the calm scene with
+the second is enough to choose from: seven characters, 29 takes, 84 lines, about 8,800 credits with all word checks (2026-12-29).
+Send at most four generations at a time. Of 14 sent at once one came back, and two that never arrived were charged.
+
+**Measure the game before the script, not after the takes.** The first character (2026-12-28) was generated from the feeling
+alone: lines came out whispered and up to 3.7 s long, and a second paid round followed. Cost of that character: 4,194
+credits for 13 takes and all word checks.
+
+### What the game does
+
+3,504 unit lines of the base game, measured 2026-12-28. *Real voice* is the share of the line that has a tone: a test tone
+1.0, noise 0.0, a whisper 0.2 to 0.4, a clear voice 0.6 to 0.9.
+
+| Lines | Half are under | 95 of 100 | 99 of 100 | Real voice, median |
+|---|---|---|---|---|
+| Select | 0.56 s | 1.31 s | 1.84 s | 0.82 |
+| Move (Acknowledge) | 0.58 s | 1.21 s | 1.59 s | 0.80 |
+| Attack | 0.73 s | 1.43 s | 1.83 s | 0.81 |
+
+- The game does not whisper, not even with stealth units: 2 of 100 lines are under 0.45.
+- A Korean line of 6 to 7 syllables is about 1.3 s. One sentence, no second thought after it.
+- The limits are flags to listen. One of the nine Korean soldier lines (Move 3, 0.38) is under the voice limit, and 6 of 100
+  game lines shorter than 0.35 s: few sounds with a tone are enough for that. An exception goes into `accept` with its reason; words, format, loudness and clicks have none.
+
+### Mood words
+
+The word in the brackets decides whether there is a voice at all. The same speaker and the same line, real voice measured:
+
+| Line | Quiet words | Clear words |
+|---|---|---|
+| Select 1 | `gruff, low` 0.31; `low, tired voice` before it 0.50; `under his breath` 0.54 | `gruff, firm, full voice` 0.74 |
+| Select 2 | `whispers` 0.18; `hushed, sharp` 0.23; `alarmed whisper` 0.42 | `gruff, sharp warning, full voice` 0.55 |
+| Move 3 | `hushed, tense` 0.17; `gruff, low` 0.41; `low, quiet` 0.41 | `gruff, firm, full voice` 0.64 |
+
+- A mood can carry over: Select 1 with no word of its own, after `low, tired voice`, had 0.50. So the acting blocks count too.
+- For Move 3 the story was changed together with the mood ("all hold their breath" became "all follow me"), so which of the
+  two helped is not known. Change both.
+- `shouting`, `roaring`, `out of breath`, `hoarse` and `gruff` keep the voice.
+- Speed 1.15 did not make the lines clearly shorter. Fewer syllables do.
+- Settings that gave the chosen lines on `eleven_v4`: stability 0.25 to 0.4, style 0 to 0.5. The mood words mattered more.
+
+### Pauses and cuts
+
+- `[long pause]` after every block. In 13 takes it became 0.57 to 1.6 s; a pause between two sentences was mostly under
+  0.53 s. `<break>` is for `eleven_multilingual_v2` only.
+- The last block is acting too. A line at the end of the file had 0.15 s of quiet and could not be cut.
+- When two blocks run together, a cutter that only counts pieces picks another pause and looks right. With the pauses of the
+  13 takes closed to 0.07 s one by one, the first version noticed 11 of 71, the present one all 71.
+- The words are the last word: one shortened line was heard as "one animal" in place of "one shot" and was dropped.
+- `shorten ... fit` closes the pauses inside a line to 0.12 s and then speeds it up by at most a tenth. Check the words again
+  after it: nine of ten lines kept them, one was heard with another first word and went back to its longer version.
+- `speech_to_text` writes the standard form of a dialect ending, and one of two endings that sound the same. Such a line
+  stays a FAIL until a native speaker has heard it.
+- Words louder than the mean of the reference pass up to its loudest line: a short line that is loud from end to end cannot
+  have quiet words, and one of the three soldier Move lines is 5.5 dB over their mean.
+- `speech_to_text` reads files only from the folder its server allows, and writes `[laughs]` into the text; the gate ignores
+  what is in brackets.
+
+## Prepare one short line (`eleven_multilingual_v2`)
+
+For a single line beside an existing voice, when the model takes `previous_text` and `<break>`. A whole character is made in
+long takes, above.
 
 The feeling is in the sentence. The cut is in the pause after it. Lowering the style does not make a cleaner cut; it only flattens the line. A short line with no context also comes out flat (owner, 2026-10-09).
 
@@ -121,6 +204,9 @@ Run this on every generated or trimmed WAV before it is wired, and again after a
 ```
 python .claude/skills/aoe3de-soundsets/scripts/inspect_wav.py path\to\line.wav
 ```
+
+`voice_tool.py check` includes it. A first syllable that ends in a stop (Korean 급-) has the same shape as a leftover: listen, or
+compare the words, then record it as `"accept": {"fragment": "..."}`.
 
 It prints one row per file: duration, `ok` or `LEADING FRAGMENT`, and a 20 ms loudness shape (`#` loud, `+` speech, `.` quiet). Exit 1 means a speech burst of 160 ms or less is separated from the rest of the line by a pause of 120 ms or more. That burst is the tail of the previous sentence. A syllable gap inside one phrase is shorter than 120 ms and is left alone.
 
@@ -176,8 +262,10 @@ python .claude/skills/aoe3de-soundsets/scripts/mix_ship_voice.py sound/<folder> 
 python .claude/skills/aoe-xml/scripts/xmlcheck.py sound/soundsetsde.mods.xml sound/<proto>_snds.xml
 python scripts/tools/check_art_eol.py          # sound XML is runtime XML: CRLF or it is ignored
 python .claude/skills/aoe3de-soundsets/scripts/inspect_wav.py sound/<folder>
+python .claude/skills/aoe3de-soundsets/scripts/voice_tool.py check <voice file> --root <repo>    # a generated character
 ```
-`xmlcheck` verifies that every soundset a `_snds` file names exists (mod or vanilla); check that every
+`xmlcheck` knows the soundsets of AoP and vanilla only: for a file of an add-on it reports the add-on's own sets as not
+defined. Check those against the add-on's soundset file. `xmlcheck` verifies that every soundset a `_snds` file names exists (mod or vanilla); check that every
 `filename` exists yourself. Sound XML has no `.xmb` twin. A full game restart loads sound changes.
 
 ## Examples in AoP
@@ -186,4 +274,5 @@ python .claude/skills/aoe3de-soundsets/scripts/inspect_wav.py sound/<folder>
 |---|---|
 | AoE2 Korean soldier voices, used by the Korean bombard native | `sound/korean/Koreans_Soldier_*_AoE2.wav`, sets `Korean_Soldier_*` in `sound/soundsetsy.xml` (2024, legacy full copy) |
 | AoE2 Korean villager voices, 22 sets, defined only | the Koreans add-on repo `age-of-pirates-koreans`: files `sound/korean/`, sets `zpKoreanVillager{M,F}_*`, `zpKoreanFishingBoat*` in its `tools/korean_soundsets.xml` |
+| A generated character voice, nine lines for two units | the Koreans add-on: sets `zpKoreanHunter_*`, record `tools/provenance/voices_2026-12-29/hunter.json`, test `tests/test_korean_voices.py` |
 | Power start sound | `American_Estate` in `sound/soundsetsde.mods.xml`, used by `data/abilities/powermods.xml` |

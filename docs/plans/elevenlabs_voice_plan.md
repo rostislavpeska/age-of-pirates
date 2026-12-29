@@ -1,7 +1,10 @@
 # Plan: unit voices generated with ElevenLabs
 
-Status: PLAN ONLY (owner 2026-10-09: "keep generic soldier voice, only prepare plan"). Nothing is generated or wired
-until the owner gives the go for a named unit. Units keep their current voices meanwhile.
+Status, 29 December 2026: used once. The method, the measured limits and the tool are now in the `aoe3de-soundsets` skill,
+"Make a character voice" (`scripts/voice_tool.py`: script check, cut, level, final check). Where this plan differs, the skill
+is right: `split_takes.py` and `stt_check.py` were never added, the tool replaces them; vanilla WAVs can be read for
+measuring; the first character cost 4,194 credits. Still true: no generation without the owner's yes for the named unit,
+and units keep their voices until then.
 
 ## Why long takes
 
