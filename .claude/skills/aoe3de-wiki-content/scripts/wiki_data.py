@@ -47,6 +47,7 @@ class Wiki:
         self.start = Start(data, low(nations[0]) if nations else self.anyone)   # sentences need a player; what natives give is the same for all
         self.words = Words(self.start)
         self.same = {}                                                      # record -> the record that has the page
+        self.varied = collections.defaultdict(list)                         # natives -> what they offer, once for each different settlement, with its maps
         self.waits = collections.defaultdict(list)                          # technology -> those that ask for it
         for t, e in data.techs.items():
             for q in e.findall('prereqs/techstatus'):
@@ -57,6 +58,10 @@ class Wiki:
         self._natives()
         # every unit a player can meet, so that a sentence about pirates finds its pirates; a stand-in is no unit of its own
         self.words.settle(({u for units in self.enables.values() for u in units} | {u for u in data.units if u in data.new}) - set(self.orders))
+        self.certain = collections.defaultdict(set)                         # natives -> what every match on one of their maps sets
+        for _, script in scripts:
+            for n in script.natives():
+                self.certain[n] |= {g['tech'] for g in self._given(script) if not g.get('sometimes')}
         for path, script in scripts:
             self._map(path, script)
         for civ in nations:
@@ -114,7 +119,17 @@ class Wiki:
 
     def buttons(self, tech, way):
         """what a technology adds to the Trading Post (`commandadd`) or takes from it (`commandremove`)"""
-        return [low(e.get('tech') or e.get('proto')) for e in self.effects(tech) if low(e.get('type')) == way and POST in targets(e) and (e.get('tech') or e.get('proto'))]
+        found = [low(e.get('tech') or e.get('proto')) or low(self.data.commands[low(e.get('command'))].findtext('associatedtech') if low(e.get('command')) in self.data.commands else '')
+                 for e in self.effects(tech) if low(e.get('type')) == way and POST in targets(e)]
+        return [x for x in found if x]
+
+    def button(self, tech):
+        """(button, power) of an ability that natives give: a technology behind a button that casts a power"""
+        if not hasattr(self, '_buttons'):
+            self.words.powers('')                                           # reads the powers
+            self._buttons = {low(c.findtext('associatedtech')): c for c in self.data.commands.values() if c.find('castpower') is not None and low(c.findtext('subciv'))}
+        c = self._buttons.get(low(tech))
+        return (c, self.words._powers.get(low(c.findtext('associatedpower')))) if c is not None else (None, None)
 
     def says(self, techs):
         """what technologies do, in the sentences of the nation sheet"""
@@ -151,6 +166,15 @@ class Wiki:
         path = name if name.lower().startswith('data/') else 'data/wpfg/' + name
         return dict(file=path, ours=any((m.root / path).is_file() for m in self.data.mods))
 
+    def copied(self, name, all_):
+        """the record of the original game that a record of the mod only copies: the same name behind the mark of its maker (`zpNatFastingClone`, `ypNatFasting`)"""
+        core = lambda x: re.sub(r'(clone|proxy)$', '', re.sub(r'^(zp|yp|de|xp|spc)+', '', x))
+        if not hasattr(self, '_cores'):
+            self._cores = {}
+        if id(all_) not in self._cores:
+            self._cores[id(all_)] = {core(x): x for x in all_ if x not in self.data.new}
+        return self._cores[id(all_)].get(core(name)) if name in self.data.new else None
+
     def price(self, record):
         return {resource(c.get('resourcetype')): round(number(c.text, 0)) for c in record.findall('cost') if number(c.text, 0)} if record is not None else {}
 
@@ -181,7 +205,9 @@ class Wiki:
         says = self.says([name]) if name in self.data.new else []
         later = [dict(age=age, says=self.says([h]), **({'with': [self.words.tech(o) for o in others]} if others else {}))
                  for h, age, others in (self.later(name) if name in self.data.new else ()) if h in self.data.new]
-        return self.thing(kind, name, self.words.tech(name), new=name in self.data.new, later=later, picture=self.portrait(name) or self.picture(t, 'iconwpf', 'icon'), help=self.own_text(t, 'rollovertextid'),
+        copy = self.copied(name, self.data.techs)
+        power = None if self.words.has_name(name) else self.button(name)[1]
+        return self.thing(kind, name, self.words.tech(name) if power is None else self.data.text(power.findtext('displaynameid')), new=name in self.data.new, copy='tech:' + copy if copy else None, later=later, picture=self.portrait(name) or self.picture(t, 'iconwpf', 'icon'), help=self.own_text(t, 'rollovertextid') if power is None else self.data.text(power.findtext('rolloverid')),
                           facts={k: v for k, v in dict(cost=self.price(t), age=max(ages, default=0) + 1, seconds=round(number(t.findtext('researchpoints'), 0))).items() if v}, says=says)
 
     def unit(self, name):
@@ -193,7 +219,7 @@ class Wiki:
         if 'unit:' + name in self.things:
             return 'unit:' + name
         types = self.data.types(name)
-        return self.thing('building' if 'building' in types else 'unit', name, re.sub(r' \((?:wonder|building)\)$', '', self.words.unit(name)), new=name in self.data.new, types=sorted(t for t in types if t.startswith('abstract')),
+        return self.thing('building' if 'building' in types else 'unit', name, re.sub(r' \((?:wonder|building)\)$', '', self.words.unit(name)), new=name in self.data.new, copy='unit:' + self.copied(name, self.data.units) if self.copied(name, self.data.units) else None, types=sorted(t for t in types if t.startswith('abstract')),
                           picture=self.picture(u, 'portraiticon', 'icon'), help=self.own_text(u, 'rollovertextid'))
 
     def made(self, a, how, name, **more):
@@ -291,13 +317,14 @@ class Wiki:
             for t in techs:
                 opened[t].append(n)
         # a politician takes the button away that opened the choice; the natives that open that button are the natives of the politician
-        self.politicians = {}
+        self.politicians, self.choices = {}, set()                          # `choices`: the buttons that open the choice
         for t in d.techs:
             if t in d.new and 'ypconsulatetech' in flags(d.techs[t]):
                 gone = self.sets(t, 'unobtainable') + [low(e.get('tech')) for e in self.effects(t) if low(e.get('type')) == 'commandremove' and e.get('tech')]
                 natives = sorted({n for g in gone for n in opened.get(g, ())})
                 if natives:
                     self.politicians[t] = natives
+                    self.choices |= {g for g in gone if g in opened}
 
     def _native(self, n):
         """name, picture and settlement come from the settlement on the map: the names in the civ record are often left over"""
@@ -361,17 +388,8 @@ class Wiki:
 
     def _natives_of(self, i, script, natives):
         """what each native offers on this map, and what the map changes there"""
-        if not hasattr(self, '_trigger_effects'):
-            self._trigger_effects = {}
-            for m in self.data.mods:
-                self._trigger_effects.update(trigger_effects(self.data._xml(m, 'data/trigger/triggerdata.xml')))
-        given = [dict(tech=t, status='active', after=[]) for t in self._forced(script.types)] + script.gives(self._trigger_effects)
-        given = [g for g in given if g['tech'] in self.data.techs and g['tech'] not in self.politicians]      # a politician in a trigger is the choice of the computer player
-        ran = self.closure(g['tech'] for g in given if g['status'] == 'active')
-        opened = {g['tech'] for g in given if g['status'] == 'obtainable'} | {x for r in ran for x in self.sets(r, 'obtainable')}
-        closed = {g['tech'] for g in given if g['status'] == 'unobtainable'} | {x for r in ran for x in self.sets(r, 'unobtainable')}
-        added, removed = {b for r in ran for b in self.buttons(r, 'commandadd')}, {b for r in ran for b in self.buttons(r, 'commandremove')}
-        post = (self.on_post | added) - (removed - added)
+        given = self._given(script)
+        ran, opened, closed, added, post = self._after(given)
         words = {low(e.get('tech')): (self.data.text(e.get('newname')), self.data.text(e.get('newrollover'))) for r in ran if r in self.data.new for e in self.effects(r)
                  if low(e.get('type')) == 'setname' and e.get('tech')}
         when = collections.defaultdict(list)                                # native technology -> what this map does after it
@@ -381,8 +399,16 @@ class Wiki:
                     when[a].append(g['tech'])
         for n in natives:
             who = self._native(n)
-            offers = [t for t in dict.fromkeys(self.opens[n] + [x for x in self.data.techs if x in opened and x in added]) if t in post and self.words.has_name(t)
-                      and (t in self.opens[n] or t in self._family(n)) and not (t in closed and t not in opened)]
+            states = self._states(n, given)
+            offers = list(dict.fromkeys(t for s in states for t in self._offers(n, *s[1:])))
+            for state in states:
+                x = self._shown(n, state)
+                for v in self.varied[who]:
+                    if {k: a for k, a in v.items() if k != 'maps'} == x:
+                        v['maps'] += [i] if i not in v['maps'] else []
+                        break
+                else:
+                    self.varied[who].append(dict(maps=[i], **x))
             for t in offers:
                 x = self.tech(t)
                 self.link(who, 'researches', x, map=i)
@@ -407,6 +433,66 @@ class Wiki:
                 if says or t in words:
                     changes.append({k: v for k, v in dict(thing='tech:' + t, by=by if says else None, says=says, name=words.get(t, ('', ''))[0], help=words.get(t, ('', ''))[1]).items() if v})
             self.link(i, 'has', who, changes=changes)
+
+    def _given(self, script):
+        """the technologies a map sets by its type or in its triggers. A politician in a trigger is the choice of the computer player."""
+        if not hasattr(self, '_trigger_effects'):
+            self._trigger_effects = {}
+            for m in self.data.mods:
+                self._trigger_effects.update(trigger_effects(self.data._xml(m, 'data/trigger/triggerdata.xml')))
+        given = [dict(tech=t, status='active', after=[]) for t in self._forced(script.types)] + script.gives(self._trigger_effects)
+        return [g for g in given if g['tech'] in self.data.techs and g['tech'] not in self.politicians]
+
+    def _after(self, given):
+        """what the Trading Post is like once these technologies of a map are there"""
+        ran = self.closure(g['tech'] for g in given if g['status'] == 'active')
+        opened = {g['tech'] for g in given if g['status'] == 'obtainable'} | {x for r in ran for x in self.sets(r, 'obtainable')}
+        closed = {g['tech'] for g in given if g['status'] == 'unobtainable'} | {x for r in ran for x in self.sets(r, 'unobtainable')}
+        added, removed = {b for r in ran for b in self.buttons(r, 'commandadd')}, {b for r in ran for b in self.buttons(r, 'commandremove')}
+        return ran, opened, closed, added, (self.on_post | added) - (removed - added)
+
+    def _offers(self, n, opened, closed, added, post):
+        """the technologies a player finds at the settlement of these natives"""
+        return [t for t in dict.fromkeys(self.opens[n] + [x for x in self.data.techs if x in opened and x in added]) if t in post and (self.words.has_name(t) or self.button(t)[1] is not None)
+                and (t in self.opens[n] or t in self._family(n)) and not (t in closed and t not in opened)]
+
+    def _states(self, n, given):
+        """how these natives can be on one map. A map that rolls dice about them (`if (line == 1)`) has one state for each result. The state in
+        which nothing was rolled counts only when it offers as much as the others: else these natives are not there at all."""
+        own = {t for t in self.opens[n] if t in self.data.new} - self.choices
+        rolled = collections.OrderedDict()
+        for g in given:
+            ran = self.closure([g['tech']]) if g['status'] == 'active' else []
+            if g.get('sometimes') and own & {b for r in ran for way in ('commandadd', 'commandremove') for b in self.buttons(r, way)}:
+                rolled.setdefault(tuple(g['sometimes']), []).append(g)
+        dice = {g['tech'] for some in rolled.values() for g in some}
+        always = [g for g in given if not g.get('sometimes') or g['tech'] in self.certain[n] - dice]        # where they are sure to live, a map shows what belongs to them
+        big = lambda state: sum(t in own for t in self._offers(n, *state[1:]))
+        plain_, others = self._after(always), [self._after(always + some) for some in rolled.values()]
+        return [plain_] + others if not others or big(plain_) >= max(map(big, others)) else others
+
+    def _shown(self, n, state):
+        """one state in things: units, technologies, abilities, the expansion, and every name or picture that is not the usual one"""
+        ran, opened, closed, added, post = state
+        offers = self._offers(n, opened, closed, added, post)
+        power = {t for t in offers if self.button(t)[0] is not None and low(self.button(t)[0].findtext('subciv')) == n}
+        big = [t for t in offers if UPGRADE <= flags(self.data.techs[t]) and self.buttons(t, 'commandadd')]
+        units = [i for u in dict.fromkeys(self.enables[n]) if u in post for _, real in self.orders.get(u, [(1, u)]) for i in [self.unit(real)] if i]
+        x = dict(units=list(dict.fromkeys(units)), technologies=list(collections.OrderedDict((self.words.tech(t), self.tech(t)) for t in reversed(offers) if t not in power and t not in big and t not in self.choices).values())[::-1], abilities=[self.tech(t) for t in offers if t in power], expansion=[self.tech(t) for t in big])
+        looks = {}
+        for e in (e for r in ran if r in self.data.new for e in self.effects(r)):
+            way, kind = low(e.get('type')), low(e.get('subtype'))
+            if way == 'setname' and (e.get('tech') or e.get('proto')):
+                i = 'tech:' + low(e.get('tech')) if e.get('tech') else 'unit:' + low(e.get('proto'))
+                looks.setdefault(i, {}).update({k: v for k, v in dict(name=self.data.text(e.get('newname')), help=self.data.text(e.get('newrollover'))).items() if v})
+            elif kind == 'copyunitportraitandicon':                         # the unit in the effect gets the picture of the target, a technology gives it to the target
+                looks.setdefault('unit:' + low(e.get('unittype')), {})['picture'] = next((self.picture(self.data.units[u], 'portraiticon', 'icon') for u in targets(e) if u in self.data.units), None)
+            elif kind == 'copytechicon' and low(e.get('tech')) in self.data.techs:
+                for t in e.findall('target'):
+                    looks.setdefault('tech:' + low(t.text), {})['picture'] = self.picture(self.data.techs[low(e.get('tech'))], 'iconwpf', 'icon')
+        met = {i for k in x.values() for i in k}
+        met |= {l['to'] for l in self.links if l['from'] in met and l['how'] in ('sends', 'trains', 'opens', 'allows') and l['to'].split(':')[1] in self.data.new} | {'unit:' + p for p in self.places[n]}
+        return {k: v for k, v in dict(x, looks={i: v for i, v in looks.items() if i in met and i.split(':')[1] not in self.choices}).items() if v}
 
     def _family(self, n):
         """technologies that wait for one this native opens"""
@@ -615,6 +701,14 @@ class Wiki:
             groups = dict(kinds, technologies=lines, units={x['to'] for x in mine if x['how'] == 'trains'})
             maps = [x['from'] for x in self.links if x['how'] == 'has' and x['to'] == i]
             on = {m: {x['to'] for x in mine if x['map'] == m} for m in maps}
+            for v in self.varied[i]:                                        # a unit for another building, for example a boat for the Dock
+                trained = {self.things[u]['name'] for u in v.get('units', [])}
+                v['elsewhere'] = list(dict.fromkeys(l['to'] for l in self.links if l['from'] == i and l['how'] == 'allows' and l.get('map') in v['maps'] and l['to'] in self.things
+                                                    and self.things[l['to']]['name'] not in trained and any(x['to'] == l['to'] and x['how'] == 'trains' and i in x.get('needs', ()) for x in self.links)))
+                if not v['elsewhere']:
+                    del v['elsewhere']
+            if self.varied[i]:
+                t['variations'] = self.varied[i]
             differs = [k for k, ids in groups.items() if len({frozenset(ids & on[m]) for m in maps}) > 1]
             if any(c.get('says') for x in self.links if x['how'] == 'has' and x['to'] == i for c in x.get('changes', ())):
                 differs.append('map bonus')

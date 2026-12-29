@@ -74,12 +74,23 @@ when the name on the screen changes, so use it for addresses and hand-written te
 | `help` | things of the mod | the text of its button, written by the mod |
 | `texts`, `pictures`, `filters` | maps | the description as `[{head, text}]`, the pictures of the map, the filters of the lobby |
 | `like`, `origin` | natives | the original natives they are made after; `new`, `extended` (original, with more of our own) or `original` |
+| `variations` | natives | what one settlement shows, once for each different settlement; see below |
+| `copy` | units, buildings, technologies | the record of the original game that this one only copies (`zp...Clone`): tell it like that one, by name only |
 | `by_hand`, `also` | all | what a person wrote; the other records of the same thing |
 
 Every page of one kind has the same facts, so one template fits all of them:
 
 - **Map:** `size`, `size_with_8`, `players_at_least`, `players_at_most`, `routes` (trade routes), `rules`, `treaty`, and which animals, fish and mines there are.
 - **Natives:** `upgrades` (`politicians`, `expansion` or `none`), `politicians`, `technologies`, `maps`, `differs` (true when the choice depends on the map).
+
+**A variation of natives** is `{maps, units, technologies, abilities, expansion, looks, elsewhere}`; a list that would be empty is missing.
+The same natives can offer other things on another map, and a map can roll dice about them, so read the page of natives from here, not from the links:
+
+- One variation: no tabs. Several: one tab for each, named by hand (`by_hand`), with its `maps`.
+- `looks`: thing -> `{name, help, picture}` where this settlement has another name, text or picture than the thing itself.
+- `abilities`: big buttons that cast a power. `expansion`: the one big upgrade. The button that only opens the choice of a politician is not in it.
+- `elsewhere`: units that these natives allow in another building, for example a boat for the Dock.
+- Every variation has at least one unit and one technology, and the `maps` of all variations together are the maps of the natives. The tests hold this.
 
 A link is `{from, how, to}` and, where they matter, `map`, `nation`, `age`, `count`, `needs`, `changes`:
 
@@ -135,6 +146,8 @@ These hold for every template:
   same flag and the same page. The one expansion of natives has the flags `NativeDance` and `YPNativeImprovement` and adds a button.
 - A stand-in (`...Proxy`) that turns into the real unit is no unit. Its button has the price and the limit; when button and unit
   disagree, the smaller limit is told and the script reports it.
+- What stands in an `if` of a map script does not happen in every match. The trigger then carries `sometimes`. When such triggers change the
+  buttons of natives, each result is a variation of its own; the case without any result counts only when it offers as much.
 - What a map script only removes, or leaves over from another map, is not told. What nobody can reach is not in the file.
 - Text and data disagree: the data is told, because that is what happens in a match.
 
