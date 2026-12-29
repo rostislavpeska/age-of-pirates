@@ -33021,6 +33021,8 @@
       <damagebonus type="AbstractCavalry">2.000000</damagebonus>
     </protoaction>
   </unit>
+  <!-- zpKoreanBombard: after both Wokou upgrades (+20% and +40%, each counted from the values here) it has 475 hitpoints, 500 damage and a
+       limit of 1000 in one shot, as the Hongyipao of the Koreans add-on and the Great Bombard have in Age IV: 475 / 1.6, 500 / 1.6, 1000 / 1.6. -->
   <unit id="20365" name="zpKoreanBombard">
     <dbid>20365</dbid>
     <displaynameid>501560</displaynameid>
@@ -33040,9 +33042,9 @@
     <portraiticon>resources\art\units\korean_hongyipao\korean_hongyipao_portrait.png</portraiticon>
     <rollovertextid>501562</rollovertextid>
     <shortrollovertextid>501562</shortrollovertextid>
-    <initialhitpoints>460.0000</initialhitpoints>
-    <maxhitpoints>460.0000</maxhitpoints>
-    <los>26.0000</los>
+    <initialhitpoints>296.8750</initialhitpoints>
+    <maxhitpoints>296.8750</maxhitpoints>
+    <los>32.0000</los>
     <projectileprotounit>CannonballSmall</projectileprotounit>
     <unitaitype>RangedCombative</unitaitype>
     <trainpoints>30.0000</trainpoints>
@@ -33092,19 +33094,20 @@
     <tactics>leathercannon.tactics</tactics>
     <protoaction>
       <name>CannonAttack</name>
-      <damage>160.000000</damage>
+      <damage>312.500000</damage>
       <damagetype>Siege</damagetype>
-      <maxrange>26.000000</maxrange>
-      <rof>4.000000</rof>
-       <damagecap>600.000000</damagecap>
+      <maxrange>28.000000</maxrange>
+      <rof>8.000000</rof>
+       <damagecap>625.000000</damagecap>
       <damagebonus type="AbstractArtillery">0.500000</damagebonus>
-      <damagebonus type="Building">2.000000</damagebonus>
-      <damagearea>4.000000</damagearea>
+      <damagebonus type="Ship">1.500000</damagebonus>
+      <damagearea>5.000000</damagearea>
       <damageflags>GAIAEnemy</damageflags>
       <projectile>RussianGreatCannonBall</projectile>
       <damagebonus type="xpArrowKnight">0.500000</damagebonus>
-      <damagebonus type="AbstractCavalry">0.750000</damagebonus>
-      <damagebonus type="AbstractLightInfantry">0.750000</damagebonus>
+      <damagebonus type="AbstractCavalry">0.500000</damagebonus>
+      <damagebonus type="AbstractLightInfantry">0.500000</damagebonus>
+      <damagebonus type="deMalteseGun">2.500000</damagebonus>
     </protoaction>
   </unit>
   <unit name="HumpbackWhale">

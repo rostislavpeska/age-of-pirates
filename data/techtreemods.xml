@@ -4052,6 +4052,12 @@
 			<techstatus status ="active">zpNatDisciplinedWokou</techstatus>
 		</prereqs>
 		<effects>
+      <effect type="Data" amount="1.40" subtype="Hitpoints" relativity="BasePercent">
+        <target type="ProtoUnit">zpKoreanBombard</target>
+      </effect>
+      <effect type="Data" amount="1.40" subtype="Damage" allactions="1" relativity="BasePercent">
+        <target type="ProtoUnit">zpKoreanBombard</target>
+      </effect>
 			<effect type ="Data" amount ="1.40" subtype ="Hitpoints" relativity ="BasePercent">
 				<target type ="ProtoUnit">zpNatWokouPirate</target></effect>
 			<effect type ="Data" amount ="1.40" subtype ="Damage" allactions ="1" relativity ="BasePercent">
@@ -4093,6 +4099,12 @@
 			<techstatus status="Active">Fortressize</techstatus>
     </prereqs>
 		<effects>
+      <effect type="Data" amount="1.20" subtype="Hitpoints" relativity="BasePercent">
+        <target type="ProtoUnit">zpKoreanBombard</target>
+      </effect>
+      <effect type="Data" amount="1.20" subtype="Damage" allactions="1" relativity="BasePercent">
+        <target type="ProtoUnit">zpKoreanBombard</target>
+      </effect>
 			<effect type ="Data" amount ="1.20" subtype ="Damage" allactions ="1" relativity ="BasePercent">
 				<target type ="ProtoUnit">zpNatWokouPirate</target></effect>
 			<effect type ="Data" amount ="1.20" subtype ="Hitpoints" relativity ="BasePercent">
