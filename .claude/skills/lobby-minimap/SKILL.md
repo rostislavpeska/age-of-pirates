@@ -112,7 +112,7 @@ Safe procedure, in the same passive-AI match as the minimap (steps 1-4 above; sc
    `transform.minimap_to_world(icon_x - 4.5, icon_y - 7, size_x, size_z, cal)` (`<repo>/scripts/mapview`; the
    icon's centre sits 4.5 / 7 px below-right of the object, measured on a fixed castle).
 2. Per shot: `game.py move 1700 30` (top bar: clears any hover tooltip), then
-   `python <repo>/scripts/mapview/camera.py shot X Z --map game/randmaps/<stem>.xs --players 2 --screen ingame
+   `python <repo>/scripts/mapview/camera.py shot X Z --no-owner-guard --map game/randmaps/<stem>.xs --players 2 --screen ingame
    --name <n> --out <scratch>` (the `minimap-twin` skill). It must print OK or CLIPPED within 3 px.
 3. Pick a HUD-free crop of the full shot at the shape's aspect 1.976 (1138 x 576). 2880 x 1800: x1 <= 2370 with
    y in 105..1290 (e.g. 0,105,2341,1290), or x1 <= 2195 with y down to 1515 (e.g. 0,345,2195,1456). A large building

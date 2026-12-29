@@ -175,6 +175,25 @@ def cursor_pos() -> Tuple[int, int]:
     return p.x, p.y
 
 
+class LASTINPUTINFO(ctypes.Structure):
+    _fields_ = [("cbSize", ctypes.c_uint), ("dwTime", ctypes.c_ulong)]
+
+
+def tick() -> int:
+    """GetTickCount: milliseconds since the start of Windows, 32 bits (starts again at 0 after 49.7 days)."""
+    k = kernel32()
+    k.GetTickCount.restype = ctypes.c_ulong
+    return int(k.GetTickCount())
+
+
+def last_input_tick() -> int:
+    """GetLastInputInfo: the tick() of the last mouse or keyboard input on the PC, a person's or SendInput's."""
+    info = LASTINPUTINFO(ctypes.sizeof(LASTINPUTINFO), 0)
+    if not user32().GetLastInputInfo(ctypes.byref(info)):
+        raise OSError("GetLastInputInfo failed")
+    return int(info.dwTime)
+
+
 GA_ROOT = 2
 PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
 

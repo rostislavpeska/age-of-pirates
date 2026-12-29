@@ -29,6 +29,11 @@ def _boom(*_a, **_k):
     raise AssertionError("an input event, window change, sleep, process or screenshot happened")
 
 
+def _step(ms):
+    """GetTickCount moves in steps of about 16 ms and starts again at 0 after 2**32."""
+    return int(ms // 15.625 * 15.625) % 2 ** 32
+
+
 class FakeWin:
     def __init__(self):
         self.hwnd = 4242
@@ -38,6 +43,8 @@ class FakeWin:
         self.cursor = (1000, 500)
         self.exe = "AoE3DE_s.exe"
         self.under = None                   # the top-level window under a press point; None = the game
+        self.now = 3_600_000.0              # the PC's clock in ms, and the last input on it: 20 minutes ago
+        self.last = self.now - 20 * 60_000
 
 
 @pytest.fixture
@@ -50,8 +57,11 @@ def no_input(monkeypatch):
 
 
 @pytest.fixture
-def fake(monkeypatch, no_input):
+def fake(monkeypatch, no_input, tmp_path):
     f = FakeWin()
+    monkeypatch.setattr("tempfile.tempdir", str(tmp_path))      # the owner guard's file, never the real one
+    monkeypatch.setattr(win, "tick", lambda: _step(f.now), raising=False)
+    monkeypatch.setattr(win, "last_input_tick", lambda: _step(f.last), raising=False)
     monkeypatch.setattr(win, "dpi_aware", lambda: False)
     monkeypatch.setattr(win, "find_window", lambda title=win.GAME_TITLE: f.hwnd)
     monkeypatch.setattr(win, "client_rect", lambda hwnd: f.client if hwnd else None)
@@ -588,3 +598,137 @@ def test_windows_scan_codes_match_the_fallback_table():
     for name in ("esc", "enter", "backspace", "end", "home", "delete", "tab", "space", "left", "f5"):
         vk = inputs.KEYS[name]
         assert win.map_vk_to_scan(vk) == inputs.SCAN_FALLBACK[vk], name
+
+
+# ------------------------------------------------------------------ the owner comes first (a fake clock and window)
+MIN = 60_000
+
+
+@pytest.fixture
+def pc(fake, monkeypatch):
+    """A PC with a clock: our SendInput and the owner's hand both set the last input; sleeping moves the clock. The
+    owner touches the PC at every time in f.touch (ms after the start of the test)."""
+    fake.sent, fake.fg_calls, fake.touch = [], [], []
+    start = fake.now
+
+    def sleep(s):
+        fake.now += s * 1000
+        for t in [t for t in fake.touch if start + t <= fake.now]:
+            fake.last = max(fake.last, start + t)
+            fake.touch.remove(t)
+
+    def send(arr):
+        fake.sent.extend(arr)
+        fake.last = fake.now
+    monkeypatch.setattr(inputs, "send_input", send)
+    monkeypatch.setattr("time.sleep", sleep)
+    monkeypatch.setattr(inputs, "set_foreground", lambda h: fake.fg_calls.append(h) or setattr(fake, "fg", True))
+    return fake
+
+
+def _guarded(**kw):
+    return inputs.Session(owner_idle_min=15, **kw)
+
+
+def test_owner_idle_14_minutes_is_refused_and_15_accepted(pc):
+    pc.last = pc.now - 14 * MIN
+    with pytest.raises(inputs.OwnerPresent, match="14.0 minutes ago"):
+        _guarded()
+    assert cli.main(["key", "esc"]) == 7 and cli.main(["away"]) == 7 and pc.sent == []
+    pc.last = pc.now - 15 * MIN
+    assert cli.main(["away"]) == 0 and pc.sent == []
+    assert cli.main(["key", "esc"]) == 0 and len(pc.sent) == 2
+    assert cli.main(["key", "esc", "--idle-min", "60"]) == 7 and len(pc.sent) == 2
+
+
+def test_owner_touch_between_two_sends_stops_the_run(pc, capsys):
+    s = _guarded()
+    s.key("esc")
+    pc.last = pc.now = pc.now + 200                     # the owner moves the mouse
+    for act in (lambda: s.key("esc"), lambda: s.click(444, 435), lambda: s.type_text("a"), lambda: s.move(1, 1)):
+        with pytest.raises(inputs.OwnerPresent, match="someone is using the PC"):
+            act()
+    assert len(pc.sent) == 2 and pc.fg_calls == []      # only the first Esc, down and up
+    assert cli.main(["key", "esc"]) == 7                # the next command of the run refuses too
+    pc.now += 14 * MIN
+    assert cli.main(["key", "esc"]) == 7 and len(pc.sent) == 2
+    pc.now += 1 * MIN
+    assert cli.main(["key", "esc"]) == 0 and len(pc.sent) == 4
+
+
+def test_owner_touch_during_a_press_still_releases_and_is_remembered(pc):
+    pc.cursor = (444, 435)
+    pc.touch = [250]                                    # move at 0, down at 200, up at 290
+    with pytest.raises(inputs.OwnerPresent):
+        _guarded().click(444, 435)
+    assert [i.u.mi.dwFlags & 6 for i in pc.sent] == [0, 2, 4]
+    pc.now += 5 * MIN                                   # our release came after the touch and must not hide it
+    assert cli.main(["key", "esc"]) == 7 and len(pc.sent) == 3
+
+
+@pytest.mark.parametrize("act", [lambda s: s.type_text("x" * 40), lambda s: s.key("backspace", 40),
+                                 lambda s: s.drag(1000, 500, 1000, 400)])
+def test_a_moving_mouse_is_seen_between_fast_events(pc, act):
+    # typing and dragging send every 30-40 ms: our own events must not cover the owner's
+    pc.touch = list(range(400, 3000, 8))                # a mouse reports about every 8 ms
+    s = _guarded()
+    with pytest.raises(inputs.OwnerPresent):
+        act(s)
+    assert pc.now - 3_600_000 < 500                     # stopped within 0.1 s of the first movement
+
+
+def test_owner_switched_window_nothing_is_sent_and_it_is_not_taken_back(pc):
+    s = _guarded()
+    s.key("esc")
+    pc.fg = False
+    for act in (lambda: s.key("esc"), lambda: s.click(444, 435), s.check, s.focus):
+        with pytest.raises(inputs.OwnerPresent, match="in front"):
+            act()
+    assert cli.main(["key", "esc"]) == 7                # nor by the next command
+    assert len(pc.sent) == 2 and pc.fg_calls == []
+
+
+def test_only_the_start_of_a_run_brings_the_game_to_the_front(pc):
+    pc.fg = False
+    assert cli.main(["key", "esc"]) == 0
+    assert pc.fg_calls == [4242] and len(pc.sent) == 4  # the Alt tap and Esc
+    pc.now += 15 * MIN                                  # a quarter of an hour without any input: a new run
+    pc.fg = False
+    assert cli.main(["key", "esc"]) == 0 and len(pc.fg_calls) == 2
+
+
+@pytest.mark.parametrize("start", [3_600_000.0, 2 ** 32 - 900.0])
+def test_our_own_input_does_not_trip_the_guard(pc, start):
+    pc.last, pc.now = start - 20 * MIN, start           # also while the 32-bit clock starts again at 0
+    pc.cursor = (444, 435)
+    s = _guarded()
+    s.click(444, 435)
+    s.type_text("4242")
+    s.key("backspace", 12)
+    s.wait(30)
+    pc.now += 5 * MIN                                   # the next commands of the same run, minutes later
+    assert cli.main(["key", "esc"]) == 0 and cli.main(["key", "esc"]) == 0
+    assert len(pc.sent) == 3 + 8 + 24 + 4 and pc.fg_calls == []
+
+
+def test_without_the_guard_nothing_changes(pc):
+    pc.last = pc.now
+    s = inputs.Session()
+    s.key("esc")
+    pc.last = pc.now = pc.now + 200
+    s.key("esc")
+    assert cli.main(["key", "esc", "--no-owner-guard"]) == 0 and cli.main(["type", "a"]) == 0
+    assert len(pc.sent) == 8 and s.owner is None
+    assert cli.main(["type", "a", "--owner-guard"]) == 7 and len(pc.sent) == 8
+
+
+def test_an_unreadable_or_unwritable_guard_file_is_on_the_safe_side(pc, monkeypatch):
+    (Path(inputs.tempfile.gettempdir()) / "aop_gameio_owner_guard.json").write_text("{", encoding="utf-8")
+
+    def denied(*_a, **_k):
+        raise PermissionError("locked")
+    monkeypatch.setattr(Path, "write_text", denied)
+    pc.cursor = (444, 435)
+    _guarded().click(444, 435)
+    assert [i.u.mi.dwFlags & 6 for i in pc.sent] == [0, 2, 4]           # never a button left down
+    assert cli.main(["key", "esc"]) == 7                                # our input counts as a person's

@@ -12,10 +12,17 @@
     state [--no-look]                                   window, foreground, process, screens; recognisers on a
                                                         capture (PrintWindow when the game is covered)
     where                                               cursor position (screen and client) and its pixel
+    away [--idle-min 15]                                0 when nobody has touched the PC for that long, else 7;
+                                                        sends nothing; run it before starting the game
+
+menu and key keep out of the owner's way (inputs.OwnerGuard): they start only after --idle-min minutes without a touch
+and stop before the next event when somebody uses the PC or the game is not in front. --no-owner-guard switches that
+off, for a run the owner is watching; click and type have it with --owner-guard.
 
 Exit codes: 0 done, 1 error, 2 no game window, 3 not in the foreground / focus failed, 4 aborted (cursor in the
 top-left corner), 5 the cursor did not land where aimed, 6 the screen is not the one expected (menu: layout or
-probe failed - nothing clicked). Every input command prints its events as JSON lines ('DRY ' prefix in a dry run).
+probe failed - nothing clicked), 7 somebody is using the PC, or a guarded run lost the front - nothing more was sent.
+Every input command prints its events as JSON lines ('DRY ' prefix in a dry run).
 A focus that switched the foreground waits 1.0 s before the first event (inputs.Session.FOCUS_SETTLE_S).
 Run from the repository root.
 """
@@ -29,7 +36,8 @@ from . import capture, geom, inputs, screens, sheets, win
 
 
 def _session(args) -> inputs.Session:
-    return inputs.Session(dry_run=args.dry_run, out=sys.stdout)
+    return inputs.Session(dry_run=args.dry_run, out=sys.stdout,
+                          owner_idle_min=args.idle_min if args.owner_guard else None)
 
 
 def _focused(s: inputs.Session) -> bool:
@@ -145,6 +153,12 @@ def cmd_where(args) -> int:
     return 0
 
 
+def cmd_away(args) -> int:
+    inputs.OwnerGuard(idle_min=args.idle_min)
+    print(f"nobody has used the PC for {args.idle_min:g} minutes")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="python -m scripts.gameio", description=__doc__.split("\n")[0])
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -163,6 +177,12 @@ def build_parser() -> argparse.ArgumentParser:
     a.set_defaults(fn=cmd_type)
     a = sub.add_parser("state"); a.add_argument("--no-look", action="store_true"); a.set_defaults(fn=cmd_state)
     a = sub.add_parser("where"); a.set_defaults(fn=cmd_where)
+    a = sub.add_parser("away"); a.set_defaults(fn=cmd_away)
+    for name in ("click", "menu", "key", "type", "away"):
+        c = sub.choices[name]
+        c.add_argument("--idle-min", type=float, default=inputs.OWNER_IDLE_MIN)
+        if name != "away":
+            c.add_argument("--owner-guard", action=argparse.BooleanOptionalAction, default=name in ("menu", "key"))
     return p
 
 
@@ -183,6 +203,9 @@ def main(argv=None) -> int:
     except inputs.CursorMismatch as e:
         print(f"CURSOR MISMATCH: {e}")
         return 5
+    except inputs.OwnerPresent as e:
+        print(f"STOPPED FOR THE OWNER: {e}")
+        return inputs.EXIT_CODES[inputs.OwnerPresent]
     except (RuntimeError, ValueError, OSError, KeyError) as e:
         print(f"ERROR: {e}")
         return 1

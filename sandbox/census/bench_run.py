@@ -10,7 +10,10 @@ census the save and judge spawn / not spawn with explicit criteria.
 
 Preconditions (the runner checks what it can and stops otherwise):
   - the game is running and the Scenario Editor is open (File menu visible); this runner never
-    launches or kills the game, and it takes the screen for ~60 s - do not touch the mouse meanwhile;
+    launches or kills the game, and it takes the screen for ~60 s;
+  - nobody has touched the PC for --idle-min minutes (15). When somebody does, or the game is not in front, the
+    runner sends nothing more and ends with exit 7 (scripts/gameio inputs.OwnerGuard). --no-owner-guard switches
+    that off, for a run the owner is watching: do not touch the mouse meanwhile;
   - scripts/tools/unitbench.py already wrote <stem>.xs/.xml into the Steam Game/RandMaps folder
     (pre-flight clean), so the editor lists the bench in its Type dropdown;
   - --nav down,row is the dropdown position of the bench: run --peek once, read the screenshot,
@@ -47,7 +50,9 @@ from pathlib import Path
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
 sys.dont_write_bytecode = True
+sys.path.insert(1, str(HERE.parents[1]))
 import gamewin as gw               # noqa: E402
+from scripts.gameio import inputs  # noqa: E402
 from census import census          # noqa: E402
 from census_run import C, SCEN_DIR  # noqa: E402  (calibrated 2560x1080 client coordinates)
 
@@ -169,6 +174,14 @@ def judge_grid(units, protos, control, players):
 
 
 def main(argv=None) -> int:
+    try:
+        return run(argv)
+    except tuple(inputs.EXIT_CODES) as e:
+        print(f"STOPPED ({type(e).__name__}): {e}")
+        return inputs.EXIT_CODES[type(e)]
+
+
+def run(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--proto")
     ap.add_argument("--control", default="House")
@@ -181,8 +194,12 @@ def main(argv=None) -> int:
     ap.add_argument("--peek", action="store_true", help="only open the dropdown and screenshot it")
     ap.add_argument("--json")
     ap.add_argument("--dry-run", action="store_true", help="print every click / key, perform none")
+    ap.add_argument("--idle-min", type=float, default=inputs.OWNER_IDLE_MIN,
+                    help="start only when nobody has touched the PC for this many minutes")
+    ap.add_argument("--owner-guard", action=argparse.BooleanOptionalAction, default=True,
+                    help="stop when somebody uses the PC or the game is not in front (exit 7)")
     a = ap.parse_args(argv)
-    P = gw.open_pilot(a.dry_run)
+    P = gw.open_pilot(a.dry_run, owner_idle_min=a.idle_min if a.owner_guard else None)
     if not P:
         print("GAME NOT FOUND - open the DE Scenario Editor first")
         return 2

@@ -102,7 +102,9 @@ Temporary test content (owner rule: define it, run once, strip it):
 - Never edit the template by hand; change the generator. Never put the bench in the mod folder
   (the editor reads the Steam folder; Skirmish is not needed for a visual test).
 - Run the control-only bench first on a machine or build you have not benched before.
-- The runner takes the screen for about a minute: ask before running it while the user works.
+- The runner takes the screen for about a minute: ask before running it while the user works. It starts only when
+  nobody has touched the PC for 15 minutes (`--idle-min`) and ends with exit 7, sending nothing more, when somebody
+  does or the game is not in front. For a run the user is watching, after their go: `--no-owner-guard`.
 - `--nav` changes whenever a map is added to the Steam folder (the list is sorted, `_` after
   letters): `--peek`, read the screenshot, count. Never guess a row.
 - Outputs live under `sandbox/census/samples/bench/` (screenshots, save copy, verdict JSON).

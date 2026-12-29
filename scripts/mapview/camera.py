@@ -59,7 +59,9 @@ Exit codes: 0 verified (goto / shot / record), or planned (--dry-run); 1 clicked
 included), the photo / video is missing, or an error after a click; 2 refused before any click (no window,
 calibration, map size, target outside the disc or the map, minimap not on screen, bad arguments); 3 the game could
 not be brought to the front or left it; 4 aborted (cursor in the abort corner); 5 the cursor did not land on the
-click point (gameio's CursorMismatch).
+click point (gameio's CursorMismatch); 7 somebody is using the PC (gameio's OwnerPresent). `shot` starts only when
+nobody has touched the PC for --idle-min minutes (15) and stops when somebody does or the game is not in front;
+--no-owner-guard switches that off, for a run the owner is watching.
 """
 from __future__ import annotations
 
@@ -109,7 +111,7 @@ class Refused(RuntimeError):
         self.fatal = fatal
 
 
-STOP_BATCH = (inputs.Aborted, inputs.GameNotFound, inputs.NotForeground, inputs.CursorMismatch)
+STOP_BATCH = tuple(inputs.EXIT_CODES)
 
 
 def stops_batch(exc: BaseException) -> bool:
@@ -119,9 +121,9 @@ def stops_batch(exc: BaseException) -> bool:
 
 
 # ----------------------------------------------------------------------------- seams (tests replace these)
-def new_session(dry_run: bool = False):
+def new_session(dry_run: bool = False, owner_idle_min: Optional[float] = None):
     """The one input path: gameio.inputs.Session (GameNotFound when the window is missing; nothing sent)."""
-    return inputs.Session(dry_run=dry_run)
+    return inputs.Session(dry_run=dry_run, owner_idle_min=owner_idle_min)
 
 
 def take_shot(path: Path, hwnd) -> Path:
@@ -554,8 +556,10 @@ def verify_now(screen: str = "ingame", out=None, unchecked: bool = False,
 
 # ----------------------------------------------------------------------------- CLI
 def exit_code(exc: BaseException) -> int:
-    """4 Aborted, 5 CursorMismatch, 3 NotForeground, 2 refused before any click, 1 anything else - including a
-    ValueError / FileNotFoundError raised AFTER a click (its .camera_result counts the clicks, review F10)."""
+    """7 OwnerPresent, 4 Aborted, 5 CursorMismatch, 3 NotForeground, 2 refused before any click, 1 anything else -
+    including a ValueError / FileNotFoundError raised AFTER a click (its .camera_result counts the clicks, review F10)."""
+    if isinstance(exc, inputs.OwnerPresent):
+        return inputs.EXIT_CODES[inputs.OwnerPresent]
     if isinstance(exc, inputs.Aborted):
         return 4
     if isinstance(exc, inputs.CursorMismatch):
@@ -590,6 +594,9 @@ def main(argv=None) -> int:
         s.add_argument("--dry-run", action="store_true", help="plan only: no screenshot, no input event")
         if cmd == "record":
             s.add_argument("--seconds", type=int, default=60)
+        if cmd == "shot":
+            s.add_argument("--idle-min", type=float, default=inputs.OWNER_IDLE_MIN)
+            s.add_argument("--owner-guard", action=argparse.BooleanOptionalAction, default=True)
     v = sub.add_parser("verify")
     _size_args(v)
     v.add_argument("--screen", default="ingame", choices=("ingame", "editor"))
@@ -608,6 +615,8 @@ def main(argv=None) -> int:
         if a.cmd == "goto":
             res = goto(a.x_m, a.z_m, size[0], size[1], name=a.name, **common)
         elif a.cmd == "shot":
+            if a.owner_guard and not a.dry_run:
+                common["session"] = new_session(owner_idle_min=a.idle_min)
             res = shot(a.x_m, a.z_m, size[0], size[1], a.name, **common)
         else:
             res = record(a.x_m, a.z_m, size[0], size[1], a.seconds, a.name, **common)

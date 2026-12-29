@@ -383,7 +383,7 @@ def test_focus_false_never_focuses(rig, tmp_path):
 
 def test_stop_batch_covers_the_owner_and_the_cursor():
     assert set(camera.STOP_BATCH) == {inputs.Aborted, inputs.GameNotFound, inputs.NotForeground,
-                                      inputs.CursorMismatch}
+                                      inputs.CursorMismatch, inputs.OwnerPresent}
     for exc in (inputs.NotForeground("x"), inputs.CursorMismatch("x"), camera.Refused("x", fatal=True)):
         assert camera.stops_batch(exc)
     assert not camera.stops_batch(camera.Refused("minimap dimmed")) and not camera.stops_batch(ValueError("x"))
@@ -941,3 +941,18 @@ def test_world_cli_exit_status(snapshots, fake_shot, tmp_path, monkeypatch, name
     assert e.value.code == code
     if "--unchecked" in extra:
         assert all(c["unchecked"] for c in fake_shot)
+
+
+def test_shot_command_asks_for_the_owner_guard(rig, tmp_path, monkeypatch):
+    write_cal()
+    asked = []
+
+    def session(dry_run=False, **kw):
+        asked.append(kw)
+        raise inputs.OwnerPresent("someone is using the PC")
+    monkeypatch.setattr(camera, "new_session", session)
+    args = ["shot", "180", "342.5", "--size", "360x685", "--name", "a", "--out", str(tmp_path)]
+    assert camera.main(args) == 7 and asked == [{"owner_idle_min": 15.0}]
+    assert camera.main(args + ["--idle-min", "30"]) == 7 and asked[-1] == {"owner_idle_min": 30.0}
+    assert camera.main(args + ["--no-owner-guard"]) == 7 and asked[-1] == {}
+    assert camera.stops_batch(inputs.OwnerPresent("x"))
