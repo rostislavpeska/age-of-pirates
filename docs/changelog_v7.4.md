@@ -4,6 +4,7 @@ Draft, started 2026-11-11: the release after 7.3. Title and date are open.
 
 ## Bugfixes
 - Volcano maps (Polynesia, Hawaii, Melanesia): the lava trails stayed invisible during eruptions, and the eruption did not damage units around the crater — fixed (confirmed in game on Polynesia).
+- Goats and Cows fattened too slowly at Livestock Pens, Farms, Villages and Livestock Markets: they use the speeds of the original game again (Goats +50%, Cows +100%). Not yet seen in game.
 
 ## Game balance
 - London: British players cannot build Manors on London, so the two big buttons now carry a British civ bonus, shown to British players as a green "Civ Bonus (British)" line (confirmed in game):

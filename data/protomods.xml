@@ -46342,12 +46342,12 @@
   <unit name="ypGoat">
     <protoaction>
       <name>Gather</name>
-      <rate type="LivestockPen">0.500000</rate>
-      <rate type="Farm">0.500000</rate>
-      <rate type="ypVillage">0.500000</rate>
-      <rate type="YPLivestockPenAsian">0.500000</rate>
-      <rate type="deLivestockMarket">0.250000</rate>
-      <rate type="zpLivestockPenClone">0.500000</rate>
+      <rate type="LivestockPen">0.750000</rate>
+      <rate type="Farm">0.750000</rate>
+      <rate type="ypVillage">0.750000</rate>
+      <rate type="YPLivestockPenAsian">0.750000</rate>
+      <rate type="deLivestockMarket">0.375000</rate>
+      <rate type="zpLivestockPenClone">0.750000</rate>
       <rate type="zpSPCTownMill">0.250000</rate>
       <rate type="zpSPCAztecGranary">0.500000</rate>
       <rate type="deFolwarkLivestock">0.750000</rate>
@@ -46363,12 +46363,12 @@
   <unit name="Cow">
     <protoaction>
       <name>Gather</name>
-      <rate type="LivestockPen">0.500000</rate>
-      <rate type="Farm">0.500000</rate>
-      <rate type="ypVillage">0.500000</rate>
-      <rate type="YPLivestockPenAsian">0.500000</rate>
-      <rate type="deLivestockMarket">0.250000</rate>
-      <rate type="zpLivestockPenClone">0.500000</rate>
+      <rate type="LivestockPen">1.000000</rate>
+      <rate type="Farm">1.000000</rate>
+      <rate type="ypVillage">1.000000</rate>
+      <rate type="YPLivestockPenAsian">1.000000</rate>
+      <rate type="deLivestockMarket">0.500000</rate>
+      <rate type="zpLivestockPenClone">1.000000</rate>
       <rate type="zpSPCTownMill">0.250000</rate>
       <rate type="zpSPCAztecGranary">0.500000</rate>
       <rate type="deFolwarkLivestock">1.000000</rate>
