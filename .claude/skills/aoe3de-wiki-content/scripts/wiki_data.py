@@ -30,6 +30,7 @@ FORMAT = 1
 MAPS = ('randmaps', 'game/randmaps')
 POST = 'tradingpost'
 LIFE = dict(hunt='huntable', herd='herdable', fish='abstractfish', whale='abstractwhale', mine='abstractmine')
+REVOLUTION = 'deindependence'                                               # what every revolution switches on
 UPGRADE = {'nativedance', 'ypnativeimprovement'}                          # both flags and a new button: the one expansion of natives
 AGE = {name: at for at, name in enumerate(('', 'colonialize', 'fortressize', 'industrialize', 'imperialize'))}
 
@@ -419,7 +420,7 @@ class Wiki:
                     x = self.tech(p)
                     self.link(who, 'offers', x, map=i)
                     self.follow(x)
-            for u in dict.fromkeys(self.enables[n]):
+            for u in dict.fromkeys(self.enables[n] + self._units_of_the_map(n, ran)):
                 if u in post or u in self.data.new:
                     self.made(who, 'trains' if u in post else 'allows', u, map=i)
             for t in offers + [p for p, ns in self.politicians.items() if n in ns and (p in opened or p in self.opens[n])]:
@@ -477,8 +478,10 @@ class Wiki:
         offers = self._offers(n, opened, closed, added, post)
         power = {t for t in offers if self.button(t)[0] is not None and low(self.button(t)[0].findtext('subciv')) == n}
         big = [t for t in offers if UPGRADE <= flags(self.data.techs[t]) and self.buttons(t, 'commandadd')]
-        units = [i for u in dict.fromkeys(self.enables[n]) if u in post for _, real in self.orders.get(u, [(1, u)]) for i in [self.unit(real)] if i]
+        units = [i for u in dict.fromkeys(self.enables[n] + self._units_of_the_map(n, ran)) if u in post for _, real in self.orders.get(u, [(1, u)]) for i in [self.unit(real)] if i]
         x = dict(units=list(dict.fromkeys(units)), technologies=list(collections.OrderedDict((self.words.tech(t), self.tech(t)) for t in reversed(offers) if t not in power and t not in big and t not in self.choices).values())[::-1], abilities=[self.tech(t) for t in offers if t in power], expansion=[self.tech(t) for t in big])
+        after = [t for t in x['technologies'] if t.split(':')[1] in self.waits.get(REVOLUTION, ())]
+        x.update(technologies=[t for t in x['technologies'] if t not in after], after_revolution=after)
         looks = {}
         for e in (e for r in ran if r in self.data.new for e in self.effects(r)):
             way, kind = low(e.get('type')), low(e.get('subtype'))
@@ -493,6 +496,15 @@ class Wiki:
         met = {i for k in x.values() for i in k}
         met |= {l['to'] for l in self.links if l['from'] in met and l['how'] in ('sends', 'trains', 'opens', 'allows') and l['to'].split(':')[1] in self.data.new} | {'unit:' + p for p in self.places[n]}
         return {k: v for k, v in dict(x, looks={i: v for i, v in looks.items() if i in met and i.split(':')[1] not in self.choices}).items() if v}
+
+    def _units_of_the_map(self, n, ran):
+        """units that a technology of the map unlocks and puts on the Trading Post of these natives. It is theirs when it also moves one of their own buttons."""
+        own, units = set(self.opens[n]) | set(self.enables[n]), []
+        for r in ran:
+            added = set(self.buttons(r, 'commandadd'))
+            if own & (added | set(self.buttons(r, 'commandremove'))):
+                units += [u for e in self.effects(r) if kind_of(e) == 'enable' and number(e.get('amount'), 0) > 0 for u in targets(e) if u in added and u in self.data.units]
+        return units
 
     def _family(self, n):
         """technologies that wait for one this native opens"""

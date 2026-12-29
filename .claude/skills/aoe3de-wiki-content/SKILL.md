@@ -83,7 +83,7 @@ Every page of one kind has the same facts, so one template fits all of them:
 - **Map:** `size`, `size_with_8`, `players_at_least`, `players_at_most`, `routes` (trade routes), `rules`, `treaty`, and which animals, fish and mines there are.
 - **Natives:** `upgrades` (`politicians`, `expansion` or `none`), `politicians`, `technologies`, `maps`, `differs` (true when the choice depends on the map).
 
-**A variation of natives** is `{maps, units, technologies, abilities, expansion, looks, elsewhere}`; a list that would be empty is missing.
+**A variation of natives** is `{maps, units, technologies, after_revolution, abilities, expansion, looks, elsewhere}`; a list that would be empty is missing. `after_revolution` holds the technologies that only a player who has declared independence finds there: leave them out, or say so.
 The same natives can offer other things on another map, and a map can roll dice about them, so read the page of natives from here, not from the links:
 
 - One variation: no tabs. Several: one tab for each, named by hand (`by_hand`), with its `maps`.
