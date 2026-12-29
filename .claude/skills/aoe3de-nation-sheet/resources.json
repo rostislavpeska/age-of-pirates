@@ -2,11 +2,13 @@
   "schemaVersion": 1,
   "files": [
     "SKILL.md",
+    "scripts/nation_balance.py",
     "scripts/nation_data.py",
     "scripts/nation_sheet.py",
     "scripts/nation_state.py",
     "scripts/nation_words.py",
     "tests/small_game.py",
+    "tests/test_nation_balance.py",
     "tests/test_nation_sheet.py"
   ],
   "skills": [

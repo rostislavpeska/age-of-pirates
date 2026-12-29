@@ -147,12 +147,11 @@ class Nation:
                     continue
                 seen.add(u)
                 found.setdefault(u, at)
-                for _, _, _, kind, what in self.start.buttons(u, at):
-                    if kind == 'unit':
-                        found.setdefault(what, at)
-                        if found is getattr(self, 'first', None):
-                            self.makers[what].setdefault(u, at)
-                        todo.append(what)
+                for *_, what in self.start.buttons(u, at, only='unit'):
+                    found.setdefault(what, at)
+                    if found is getattr(self, 'first', None):
+                        self.makers[what].setdefault(u, at)
+                    todo.append(what)
 
     def _spawned(self, unit):
         """units that an ability of this unit trains by itself"""
@@ -526,27 +525,14 @@ class Sheet:
         """the attacks of a soldier: the ranged, the hand and the siege attack that its first stances use"""
         def tell(u):
             out = collections.OrderedDict()
-            for logic, word in (('ranged', 'Ranged attack'), ('hand', 'Hand attack'), ('building', 'Attack on buildings')):
-                using = [(a, self.w.stances(u, a)[0]) for a in u.actions if self.w.logic(u, a) == logic and u.on(a)]
-                using = [(a, names) for a, names in using if names]
-                if using:
-                    order = [(t.text or '').strip() for t in u.tactics]
-                    a, names = min(using, key=lambda x: (order.index(x[1][0]), -self.priority(u, x[1][0], x[0])))
-                    text = self.w.attack(u, a)
-                    if text:
-                        out[word] = '%s: %s' % (word, text)
+            for logic, action in self.w.own_attacks(u).items():
+                word = {'ranged': 'Ranged attack', 'hand': 'Hand attack', 'building': 'Attack on buildings'}[logic]
+                text = self.w.attack(u, action)
+                if text:
+                    out[word] = '%s: %s' % (word, text)
             return out
         entries = self.n.timeline(unit, tell, first)
         self.by_age(entries, entries[0][0])
-
-    @staticmethod
-    def priority(unit, stance, action):
-        for t in unit.tactics:
-            if (t.text or '').strip() == stance:
-                for x in t.findall('action'):
-                    if low(x.text) == action:
-                        return number(x.get('priority'), 0)
-        return 0
 
     def inside(self, unit):
         """who fits into a building or a ship"""

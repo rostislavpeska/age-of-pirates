@@ -6,9 +6,10 @@ import sys
 import xml.etree.ElementTree as ET
 from typing import Dict, List, Optional, Tuple
 
-# Paths default relative to repository root (this script assumed to be run from repo root)
-DEFAULT_PROTOMODS = os.path.join('data', 'protomods.xml')
-DEFAULT_PROTOY = os.path.join('scripts', 'source', 'protoy.xml')
+# The numbers come from the installed game with the mods on top, through the reader of the skill aoe3de-nation-sheet.
+# scripts/source/protoy.xml is an old copy: it is read only when --protoy names it.
+REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+NATION_SHEET = os.path.join(REPO, '.claude', 'skills', 'aoe3de-nation-sheet', 'scripts')
 
 ARMOR_TYPES = {"Ranged", "Hand", "Siege"}
 
@@ -16,6 +17,8 @@ ARMOR_TYPES = {"Ranged", "Hand", "Siege"}
 SPACIAL_ABILITIES = {
     "BroadsideAttack",
 }
+# Attacks of a stance that the player has to choose, and those against treasure guardians; without the tactics file only their names tell them apart
+OTHER_STANCES = ("defend", "standground", "cover", "stagger", "trample", "guardian")
 
 class Attack:
     def __init__(self, name: str):
@@ -41,6 +44,7 @@ class Unit:
         self.armors: Dict[str, float] = {"Ranged": 0.0, "Hand": 0.0, "Siege": 0.0}
         self.unittype: List[str] = []
         self.attacks: List[Attack] = []
+        self.own: List[str] = []         # the attacks it uses by itself, from its tactics file; empty when that is not known
         self.maxvelocity: Optional[float] = None
         self.costs: Dict[str, float] = {}
         # Population-related fields for PopCoeficient
@@ -300,6 +304,29 @@ def load_units(paths: List[str]) -> Dict[str, Unit]:
     return units
 
 
+def load_live(mods: List[str], names: List[str], game: Optional[str] = None) -> Dict[str, Unit]:
+    """the named units as the installed game has them with the mods on top, the mod with the highest priority first;
+    game: a folder of plain XML files in its place, for tests"""
+    if NATION_SHEET not in sys.path:
+        sys.path.append(NATION_SHEET)
+    import nation_data
+    import nation_state
+    import nation_words
+    try:
+        data = nation_data.Data(mods, game)
+    except nation_data.NoGame as e:
+        print(f"Error: the original game is not on this machine ({e}). Name a protoy.xml of today with --protoy.", file=sys.stderr)
+        sys.exit(2)
+    units: Dict[str, Unit] = {}
+    for name in names:
+        record = data.units.get(name.lower())
+        if record is not None:
+            units[name] = parse_unit(record)
+            whole = nation_state.Unit(nation_state.NoNation(data), name.lower(), len(nation_state.ROMAN) - 1)
+            units[name].own = list(nation_words.Words.own_attacks(whole, normal=True).values())
+    return units
+
+
 def effective_damage(attacker: Unit, attack: Attack, defender: Unit) -> float:
     # Compute applicable multipliers
     mult = 1.0
@@ -356,6 +383,9 @@ def choose_attack_vs(attacker: Unit, defender: Unit, prefer_ranged: bool = True)
         candidates = [a for a in candidates if not _attack_is_building_or_ship_only(a.name)]
     # Exclude special/ability-style attacks from auto-pick
     candidates = [a for a in candidates if a.name not in SPACIAL_ABILITIES]
+    # Only what the unit uses by itself: its first stance, or no name of another stance when the tactics file is not known
+    normal = [a for a in candidates if (a.name.lower() in attacker.own if attacker.own else not a.name.lower().startswith(OTHER_STANCES))]
+    candidates = normal or candidates
     if not candidates:
         raise ValueError(f"Unit {attacker.name} has no damaging attacks")
     # Prefer ranged
@@ -371,32 +401,39 @@ def main():
     ap = argparse.ArgumentParser(description="Compute 1v1 TTK between two AoE3DE units using proto XMLs.")
     ap.add_argument('unit_a', help='Attacker A unit name (e.g., zpMercHussiteWagon)')
     ap.add_argument('unit_b', help='Attacker B unit name (e.g., zpSteamTank)')
-    ap.add_argument('--protomods', default=DEFAULT_PROTOMODS, help='Path to data/protomods.xml')
-    ap.add_argument('--protoy', default=DEFAULT_PROTOY, help='Path to scripts/source/protoy.xml')
+    ap.add_argument('--mod', action='append', help='Folder that holds data/, the mod with the highest priority first (default: this repository)')
+    ap.add_argument('--game', help='A folder of plain XML files instead of the installed game (for tests)')
+    ap.add_argument('--protoy', help='Read this protoy.xml instead of the installed game')
+    ap.add_argument('--protomods', help='With --protoy: the units of this protomods.xml that --protoy does not have')
     ap.add_argument('--attack-a', help='Force attack name for unit A (defaults to best ranged)')
     ap.add_argument('--attack-b', help='Force attack name for unit B (defaults to best ranged)')
     ap.add_argument('--show-attacks', action='store_true', help='List all parsed attacks for both units')
     ap.add_argument('--kiting', action='store_true', help='Enable simple kiting model using range and speed')
     args = ap.parse_args()
+    sys.stdout.reconfigure(encoding='utf-8')   # the report has a sign that not every console code page knows
 
-    search_paths = []
-    # Base first, then overrides (later overrides earlier)
-    if os.path.isfile(args.protoy):
-        search_paths.append(args.protoy)
-    if os.path.isfile(args.protomods):
-        search_paths.append(args.protomods)
-
-    if not search_paths:
-        print("Error: could not find proto XMLs. Specify --protoy and/or --protomods.", file=sys.stderr)
-        sys.exit(1)
-
-    units = load_units(search_paths)
+    if args.protoy:
+        search_paths = [p for p in (args.protoy, args.protomods) if p]
+        for p in search_paths:
+            if not os.path.isfile(p):
+                ap.error(f"no file {p}")
+        units = load_units(search_paths)
+        source = ' + '.join(search_paths)
+    elif args.protomods:
+        ap.error("--protomods goes with --protoy; for the installed game name the folder of the mod with --mod")
+    else:
+        mods = args.mod or [REPO]
+        for m in mods:
+            if not os.path.isdir(os.path.join(m, 'data')):
+                ap.error(f"no data folder in {m}")
+        units = load_live(mods, [args.unit_a, args.unit_b], args.game)
+        source = f"{args.game or 'the installed game'} with {len(mods)} mod(s)"
 
     if args.unit_a not in units:
-        print(f"Error: unit '{args.unit_a}' not found in given XMLs", file=sys.stderr)
+        print(f"Error: unit '{args.unit_a}' not found in {source}", file=sys.stderr)
         sys.exit(1)
     if args.unit_b not in units:
-        print(f"Error: unit '{args.unit_b}' not found in given XMLs", file=sys.stderr)
+        print(f"Error: unit '{args.unit_b}' not found in {source}", file=sys.stderr)
         sys.exit(1)
 
     ua = units[args.unit_a]
@@ -434,8 +471,7 @@ def main():
 
     # Report
     print("\n=== 1v1 Combat Calculator ===")
-    print(f"Source protoy: {args.protoy if os.path.isfile(args.protoy) else 'N/A'}")
-    print(f"Source protomods: {args.protomods if os.path.isfile(args.protomods) else 'N/A'}")
+    print(f"Source: {source}")
 
     def armor_str(u: Unit):
         return f"Ranged={u.armors.get('Ranged',0):.2f}, Hand={u.armors.get('Hand',0):.2f}, Siege={u.armors.get('Siege',0):.2f}"
