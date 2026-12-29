@@ -30,7 +30,7 @@ FORMAT = 1
 MAPS = ('randmaps', 'game/randmaps')
 POST = 'tradingpost'
 LIFE = dict(hunt='huntable', herd='herdable', fish='abstractfish', whale='abstractwhale', mine='abstractmine', sunken='abstractunderwatermine')
-REVOLUTION = 'deindependence'                                               # what every revolution switches on
+INDEPENDENCE = 'deindependence'                                             # active only in matches of the type Independence, never after a revolution
 UPGRADE = {'nativedance', 'ypnativeimprovement'}                          # both flags and a new button: the one expansion of natives
 AGE = {name: at for at, name in enumerate(('', 'colonialize', 'fortressize', 'industrialize', 'imperialize'))}
 
@@ -486,8 +486,8 @@ class Wiki:
         big = [t for t in offers if UPGRADE <= flags(self.data.techs[t]) and self.buttons(t, 'commandadd')]
         units = [i for u in dict.fromkeys(self.enables[n] + self._units_of_the_map(n, ran)) if u in post for _, real in self.orders.get(u, [(1, u)]) for i in [self.unit(real)] if i]
         x = dict(units=list(dict.fromkeys(units)), technologies=list(collections.OrderedDict((self.words.tech(t), self.tech(t)) for t in reversed(offers) if t not in power and t not in big and t not in self.choices).values())[::-1], abilities=[self.tech(t) for t in offers if t in power], expansion=[self.tech(t) for t in big])
-        after = [t for t in x['technologies'] if t.split(':')[1] in self.waits.get(REVOLUTION, ())]
-        x.update(technologies=[t for t in x['technologies'] if t not in after], after_revolution=after)
+        only = [t for t in x['technologies'] if t.split(':')[1] in self.waits.get(INDEPENDENCE, ())]
+        x.update(technologies=[t for t in x['technologies'] if t not in only], only_in_independence_mode=only)
         looks = {}
         for e in (e for r in ran if r in self.data.new for e in self.effects(r)):
             way, kind = low(e.get('type')), low(e.get('subtype'))

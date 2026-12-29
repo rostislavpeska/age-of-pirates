@@ -187,13 +187,13 @@ def test_a_unit_that_the_map_gives_to_the_natives(tmp_path, folders):
     assert not [n['id'] for n in seen.things.values() if n['kind'] == 'native' and 'unit:stray' in str(n['variations'])] and 'mortar' not in seen.to('civ:elk', 'trains')
 
 
-def test_a_technology_that_waits_for_a_revolution_stands_apart(tmp_path, folders):
+def test_a_technology_of_the_independence_mode_stands_apart(tmp_path, folders):
     s = small_islands
     free = s.tech('DEIndependence') + s.tech('FreeRum', 222).replace('<effects>', '<prereqs><techstatus status="Active">DEIndependence</techstatus></prereqs><effects>')
     mod = {**s.MOD, 'data/techtreemods.xml': s.MOD['data/techtreemods.xml'].replace(s.status('obtainable', 'Rum'), s.status('obtainable', 'Rum') + s.status('obtainable', 'FreeRum')).replace('</techtreemods>', free + '</techtreemods>'),
            'data/protomods.xml': s.MOD['data/protomods.xml'].replace('<tech row="1" page="2" column="0">Rum</tech>', '<tech row="1" page="2" column="0">Rum</tech><tech row="1" page="2" column="5">FreeRum</tech>')}
     corsairs, = look((s.write(tmp_path / 'mod', mod), folders[1])).things['civ:corsairs']['variations']
-    assert (corsairs['technologies'], corsairs['after_revolution']) == (['tech:rum'], ['tech:freerum'])
+    assert (corsairs['technologies'], corsairs['only_in_independence_mode']) == (['tech:rum'], ['tech:freerum'])
 
 
 def test_every_native_has_variations_and_they_cover_its_maps(islands, storm):
@@ -351,7 +351,7 @@ def test_known_facts_of_the_real_mod(real):
     assert real.to('tech:zpconsulatepiratesblackbeard', 'trains') == {'zpspcqueenanne'}
     assert any('Privateer' in x or 'privateer' in x for x in real.things['tech:zpconsulatepiratesblackbeard']['says'])
     assert real.things['map:zplondon']['facts']['size'][0] == 360
-    apart = {n['id']: {t for v in n['variations'] for t in v.get('after_revolution', [])} for n in real.things.values() if n['kind'] == 'native'}
+    apart = {n['id']: {t for v in n['variations'] for t in v.get('only_in_independence_mode', [])} for n in real.things.values() if n['kind'] == 'native'}
     assert {n: ts for n, ts in apart.items() if ts} == {'civ:habsburg': {'tech:denathabsburghajduks', 'tech:denathabsburgmagyarhussars'}, 'civ:bourbon': {'tech:denatbourbonfencingschool'}}
     inventors = {m: v['units'] for v in real.things['civ:zpscientists']['variations'] for m in v['maps']}
     assert all('unit:zpsiegerifle' in inventors[m] and 'unit:zpwokousteamer' not in inventors[m] for m in ('map:zpbluemountains', 'map:zpwildwest', 'map:zpiceland'))
