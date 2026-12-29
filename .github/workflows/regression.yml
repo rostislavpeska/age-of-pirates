@@ -1,0 +1,24 @@
+name: Map, tool and AI regression tests
+on: push
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        suite: [mapcheck, tools, aitest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install pytest pillow numpy opencv-python-headless lz4
+      - run: python -m pytest scripts/${{ matrix.suite }}/tests -q -rsx

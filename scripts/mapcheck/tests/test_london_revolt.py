@@ -210,7 +210,10 @@ class TestMapMods:
             assert block(lm, n) == block(par, n), n
         assert block(lm, "zpSPCCityHouse") == '<unit name="zpSPCCityHouse"> <flag>DoNotShowOnMiniMap</flag> <flag>StartOnNoUpdate</flag> </unit>'
         for n in ("zpNatEUPropFencDarkBrickB", "zpNatEUPropFencDarkBrick", "zpPropsColony", "zpNativeHouseOrthodox", "zpPropStatueHomeCity", "zpHCFountainC", "zpNatEUPropObelisk"):
-            assert block(lm, n) == '<unit name="%s"> <flag>NoIdleActions</flag> <flag>StartOnNoUpdate</flag> </unit>' % n, n
+            # 22649401 made only the monastery wings unselectable.
+            extra = "<flag>NotSelectable</flag> " if n == "zpNativeHouseOrthodox" else ""
+            actual = re.sub(r"<!--.*?--> ", "", block(lm, n))
+            assert actual == '<unit name="%s"> <flag>NoIdleActions</flag> <flag>StartOnNoUpdate</flag> %s</unit>' % (n, extra), n
 
     def test_no_chimney_smoke(self):
         # user 2026-09-22: Paris's GPU rule - every house proto London places on a smoking animfile gets the no-smoke twin

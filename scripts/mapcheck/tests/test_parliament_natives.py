@@ -372,11 +372,15 @@ class TestSideRecords:
 
 # ------------------------------------------------------------------- London
 class TestLondon:
+    def test_no_root_map_overrides(self):
+        if not STEAM.is_dir():
+            pytest.skip("requires the installed RandMaps directory")
+        # HARD RULE (2026-09-19): a .mods.xml lives in the repo only - a root copy crashes the game
+        assert not list(STEAM.glob("*.mods.xml")), "per-map .mods.xml files in the Steam Game root crash the game"
+
     def test_mods_file_barricades_weaker_than_paris_and_the_european_ferry(self):
         p = REPO / "randmaps/zplondon.mods.xml"
         assert p.exists() and _crlf(p), p
-        # HARD RULE (2026-09-19): a .mods.xml lives in the repo only - a root copy crashes the game
-        assert not list(STEAM.glob("*.mods.xml")), "per-map .mods.xml files in the Steam Game root crash the game"
         t = p.read_bytes().decode("utf-8")
         for w in ("WallConnector", "WallStraight1", "WallStraight2", "WallStraight3", "WallStraight4", "WallStraight5"):
             assert '<unit name="%s">' % w in t, w

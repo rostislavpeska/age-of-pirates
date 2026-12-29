@@ -37,6 +37,10 @@ SCRATCH_DIR = os.path.abspath(
 )
 
 BLENDER_PORT = 9876
+needs_checkout = pytest.mark.skipif(
+    not os.path.isdir(os.path.abspath(os.path.join(KOREAN_MOD_TEXTURE_DIR, *([os.pardir] * 5)))),
+    reason="requires the sibling mod checkout",
+)
 
 
 def query_blender(code_str, timeout=10.0):
@@ -62,6 +66,7 @@ def query_blender(code_str, timeout=10.0):
     return resp.get('result', {})
 
 
+@needs_checkout
 def test_game_mod_ddt_assets():
     """Verify all 4 DXT1 .ddt files exist in the Korean mod directory with correct size."""
     expected_panels = ['korean_bg_matA_basecolor', 'korean_bg_matB_basecolor',
@@ -223,6 +228,7 @@ result = {'seam_checks': seam_checks}
             assert uv['u1'] < 0.05, f"Seam {pair} right boundary U not near 0.0: {uv['u1']}"
 
 
+@needs_checkout
 def test_korean_homecity_camera_contract():
     """Regression gate: Ensure Korea Home City strictly uses the WoL Aztec cathedral camera angle."""
     import xml.etree.ElementTree as ET
