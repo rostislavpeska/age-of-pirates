@@ -56,20 +56,51 @@ def test_banner_card_from_the_kit(tmp_path):
     for symbol in bannercard.symbols():
         assert max(Image.open(os.path.join(bannercard.KIT, symbol + '.png')).size) == 440
     out = str(tmp_path / 'army.png')
-    assert bannercard.main([out, '--cloth', '#841a1c', '--put', 'arrow:680,320,630', '--put', 'flail:560,740,300,-10,m']) == 0
+    assert bannercard.main([out, '--cloth', '#841a1c', '--army', 'arrow', 'horse+flail']) == 0
     off, on = rgb(tmp_path / 'army_off.png'), rgb(tmp_path / 'army_on.png')
     assert off.shape == (128, 128, 3) and abs(off - on).max() > 60
-    assert off[20:112, 100:113, 0].mean() > 2 * off[20:112, 100:113, 1].mean() - 40      # the cloth has the ordered colour
+    assert off[84:112, 84:113, 0].mean() > 2 * off[84:112, 84:113, 1].mean() - 40      # the cloth has the ordered colour
 
 
 def test_banner_card_refuses_an_unknown_symbol(tmp_path):
     with pytest.raises(SystemExit):
-        bannercard.main([str(tmp_path / 'x.png'), '--put', 'dragon:500,500,500'])
+        bannercard.main([str(tmp_path / 'x.png'), '--army', 'dragon'])
+
+
+# the original banner armies: which troop stands lower left, which upper right (measured 2026-12-29)
+ORIGINAL = [('horse+flail', 'spear'), ('arrow', 'spear'), ('arrow', 'horse'), ('horse+arrow', 'spear'), ('musket', 'horse+axe'), ('musket', 'spear'),
+            ('horse+arrow', 'horse')]
+
+
+@pytest.mark.parametrize('front,back', ORIGINAL + [('arrow', 'horse+spear'), ('horse+arrow', 'horse+flail')])
+def test_an_army_has_the_composition_of_the_original(tmp_path, front, back):
+    assert bannercard.places([front, back]) == bannercard.places([back, front]) == [('front', front), ('back', back)]
+    out = str(tmp_path / 'army.png')
+    assert bannercard.main([out, '--cloth', '#2f58a8', '--army', back, front, '--kind', 'unit']) == 0
+    assert bannercard.main(['--check', out]) == 0
+    first, last = bannercard.compose([front]), bannercard.compose([front, back])
+    assert len(last) == sum(2 if '+' in t else 1 for t in (front, back)) and len(first) == (2 if '+' in front else 1)
+    assert all(turn == 0 for name, _, _, _, turn, _ in last if name == 'horseshoe')
+
+
+def test_a_crossed_banner_is_found(tmp_path):
+    wrong = bannercard.art('#2f58a8', [('spear', 940, 550, 550, 0, False), ('musket', 900, 530, 560, 0, False)])
+    wrong.resize((110, 110)).save(tmp_path / 'art.png')
+    icon = Image.new('RGB', (128, 128))
+    icon.paste(Image.open(tmp_path / 'art.png'), (9, 9))
+    icon.save(tmp_path / 'crossed.png')
+    assert bannercard.main(['--check', str(tmp_path / 'crossed.png')]) == 1
+
+
+@pytest.mark.parametrize('troops', [['arrow', 'musket', 'spear'], ['arrow', 'arrow'], ['arrow', 'musket'], ['spear', 'axe'], ['horse+rice'], ['arrow+spear']])
+def test_an_army_the_original_never_shows_is_refused(tmp_path, troops):
+    with pytest.raises(SystemExit):
+        bannercard.main([str(tmp_path / 'x.png'), '--army', *troops])
 
 
 def test_the_cloth_reaches_the_blue_rim(tmp_path):
     out = str(tmp_path / 'army.png')
-    bannercard.main([out, '--cloth', '#c02020', '--put', 'arrow:300,550,550'])
+    bannercard.main([out, '--cloth', '#c02020', '--army', 'arrow'])
     off = rgb(tmp_path / 'army_off.png')
     for line in (off[30:98, 12], off[30:98, 115], off[12, 30:98], off[115, 30:98]):
         assert (line[:, 0] > 1.5 * line[:, 2]).mean() > .9             # red cloth, not a dark or grey band
