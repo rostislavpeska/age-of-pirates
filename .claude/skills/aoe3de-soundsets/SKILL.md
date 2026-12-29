@@ -1,6 +1,6 @@
 ---
 name: aoe3de-soundsets
-description: "Wire and diagnose AoE3 DE soundsets, per-unit sounds and civilization voices, and make a generated character voice with its checks. Use for silent units, wrong voices, ship voices (a soldier line mixed with the ship sound), generating or cutting voice lines, or importing and checking new sound assets."
+description: "Wire and diagnose AoE3 DE soundsets, per-unit sounds and civilization voices, and make a generated character voice with its checks. Use for silent units, wrong voices, ship voices (a soldier line mixed with the ship sound), generating or cutting voice lines, the chat lines of a computer leader (chatsets.xml), or importing and checking new sound assets."
 ---
 
 # AoE3DE soundsets and unit sounds
@@ -174,6 +174,50 @@ The word in the brackets decides whether there is a voice at all. The same speak
   have quiet words, and one of the three soldier Move lines is 5.5 dB over their mean.
 - `speech_to_text` reads files only from the folder its server allows, and writes `[laughs]` into the text; the gate ignores
   what is in brackets.
+
+## Leader chat lines
+
+What a computer leader says and writes to a player ("your army is small", "may I resign?"). Read from the files 2026-12-29; two
+workshop mods with a talking leader of their own use the same route.
+
+1. `game/ai/personalities/<leader>.personality` names a set: `<chatset>zpKing</chatset>`.
+2. The set stands in `game/ai/chatsets.xml`: `<Chatset name="zpKing">`, in it `<Tag type="AIChat" name="ToEnemyIntro"
+   priority="Background">` with one or more `<Sentence>` of `<String>`, `<Sound>chats\name.mp3</Sound>`, `<StringID>`. Several
+   sentences: the game picks one. `ToEnemyMayIResign` and the resign tags to an ally have `priority="Emergency"`.
+3. The sound is `sound/chats/name.mp3`, the text on the screen comes from the string table by its number.
+4. The AI script decides when a tag is sent and to whom: search `sendStatement(` and the tag's constant in `game/ai/core`. Write a
+   line only after reading its trigger: `ToEnemyHeAdvancesAhead` is said when he ages up first, not when he is richer.
+
+- **`chatsets.xml` is one whole file.** No additive name for it was found in the program, so a mod ships a full copy with its set
+  added. Build that copy from the installed game with a script and keep it out of git (43,500 lines of the game's text). It goes
+  stale with each game update, and of two active mods with the file only one counts.
+- A tag that is missing from the set is silence, no error.
+- A leader who met the player before sends mostly no greeting. For a test use a leader the player never met, or change the
+  difficulty.
+
+Make the lines with `voice_tool.py` and `"kind": "leader"` in the voice file (its first lines show how). Same steps as a
+character, with these differences: whole sentences in place of eight syllables, `level ... --leader` writes the MP3, and `check`
+holds length, voice and loudness against 240 chat lines of six leaders of the game:
+
+| | Half | 95 of 100 | Limit in the tool |
+|---|---|---|---|
+| Length | 6.1 s | under 9.7 s | 12.2 s (99 of 100), about 24 words |
+| Real voice | 0.77 | over 0.63 | 0.60 (99 of 100) |
+| Loudest 200 ms | -11.9 dB | -20.6 to -7.0 | -12.8 +- 1 |
+| Words (speech body) | -23.2 dB | -30.2 to -14.4 | -26.5 to -20.5 |
+
+The game's leaders differ by 13 dB among themselves, so the target is the level of the newer ones (Christian, Garibaldi,
+Sobieski: -13 / -24), the same for every line of one leader. Format of the game: MP3, mono, 44.1 kHz, 80 kbit/s.
+
+A round of 64 lines (2026-12-29): eleven scenes of six or seven lines, one take each, then two small retakes; about 10,800 credits,
+all English words right in the first take. What the retakes were for:
+- A line that is loud from end to end has words over the limit. `level` lowers its softer syllables a little; when the check still
+  fails, record it again with a slower, calmer mood word.
+- A foreign word in an English line is spoken better when the script has it in its own letters (Hangul in place of `dwijuk-bakjuk`).
+  The text on the screen keeps the Latin letters. Then cut the word out alone and run
+  `speech_to_text` with that language (`kor`), once alone and once in its sentence. That shows the word is understood. It accepts a
+  weaker take too, so it says nothing about the accent: the line stays a FAIL until a native speaker has heard it.
+- Two sessions on one account share one counter. Count your own characters too, or the difference looks like your cost.
 
 ## Prepare one short line (`eleven_multilingual_v2`)
 

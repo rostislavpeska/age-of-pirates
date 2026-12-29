@@ -6,6 +6,7 @@
     python voice_tool.py shorten IN.wav first|last|fit OUT.wav               keep one sentence of a cut line, or all words
                                                                              with shorter pauses and at most 10% faster
     python voice_tool.py level  CUTS OUT [--reference FOLDER] [--like PATTERN]   game WAVs, as loud as the reference voice
+    python voice_tool.py level  CUTS OUT --leader                            game MP3s, as loud as the leaders of the game
     python voice_tool.py check  VOICE.json [--root FOLDER] [--reference FOLDER] [--like PATTERN]
                                                                              finished files: exit 1 = not for the game
 
@@ -23,6 +24,10 @@ VOICE.json:
                             "accept": {"length": "why this one may be longer"}}}}
 Line names are KIND_NUMBER; the kind picks the reference lines. `accept` takes quiet, length and fragment, each with a
 reason. Words, format, loudness and clicks have no exception.
+
+"kind": "leader" in the file = the chat lines of a computer leader: whole sentences in MP3. Line names are free (use the chat
+tag), and length, voice and loudness are held against numbers measured on the game's leaders, so no reference folder is
+needed. English numbers count as the same word in digits and in letters: speech_to_text writes 49 for forty-nine.
 """
 import argparse
 import base64
@@ -62,6 +67,19 @@ SCENE_PAUSE = 0.55          # seconds; in 13 takes a [long pause] was 0.57 to 1.
 PAUSE_LEAD = 0.03           # the shortest pause between blocks must be this much longer than the longest one inside a block
 FIT = (0.6, 1.8)            # length of a cut against its share of the text; 0.77 to 1.55 in 39 good cuts
 
+# A computer leader: 240 chat lines of six leaders of the base game, measured 2026-12-29 (SKILL.md, "Leader chat lines").
+LEADER = {
+    'form': ('mp3', 1, 44100),
+    'bitrate': '80k',
+    'voiced': 0.60,         # 99 of 100 lines of the game are above it
+    'seconds': 12.2,        # 99 of 100 are shorter
+    'aim': 9.7,             # 95 of 100
+    'words': 24,            # about 2.5 words a second
+    'peak': MAX_PEAK_DB - 1,                # before the MP3 is made: the coding adds up to 1 dB to a peak
+    'target': (-12.8, -23.5, -20.5),        # loudest 200 ms, speech body, most for the body: the level of the newer leaders
+}
+UNIT = {'voiced': MIN_VOICED, 'seconds': MAX_SECONDS}
+
 # Mood words that made the voice lose its tone (measured: SKILL.md, "Mood words").
 QUIET = re.compile(r'\b(whisper\w*|hush\w*|quiet\w*|soft\w*|murmur\w*|mutter\w*|low|under (?:his|her|their) breath|breath held)\b', re.I)
 TAG = re.compile(r'\[[^\]]*\]')
@@ -72,6 +90,8 @@ ACCEPTABLE = {'quiet', 'length', 'fragment'}
 
 def load_voice(path):
     voice = json.loads(Path(path).read_text(encoding='utf-8'))
+    if voice.get('kind', 'unit') not in ('unit', 'leader'):
+        raise SystemExit('kind is "unit" or "leader", not %s' % voice['kind'])
     for name, line in voice['lines'].items():
         accept = line.get('accept', {})
         unknown = set(accept) - ACCEPTABLE
@@ -91,12 +111,36 @@ def bare(text):
     return ''.join(c for c in TAG.sub('', text).lower() if c.isalnum())
 
 
+ONES = ('zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen '
+        'eighteen nineteen').split()
+TENS = 'twenty thirty forty fifty sixty seventy eighty ninety'.split()
+
+
+def in_letters(n):
+    if n < 20:
+        return ONES[n]
+    if n < 100:
+        return TENS[n // 10 - 2] + ('' if n % 10 == 0 else ' ' + ONES[n % 10])
+    if n < 1000:
+        return ONES[n // 100] + ' hundred' + ('' if n % 100 == 0 else ' ' + in_letters(n % 100))
+    return str(n)
+
+
+def same_words(heard, line, language=''):
+    """Is it the same sentence? In English 49 is forty-nine."""
+    if language == 'en':
+        heard, line = (re.sub(r'\d+', lambda m: in_letters(int(m.group(0))), TAG.sub('', s)) for s in (heard, line))
+    return bare(heard) == bare(line)
+
+
 def syllables(text):
     return len(re.findall('[가-힣]', text))
 
 
 def weight(text):
-    return syllables(text) or len(bare(text))
+    """How long a line is: syllables in Korean, letters in English. An English line may hold one Korean word."""
+    korean, letters = syllables(text), len(bare(text))
+    return korean if 2 * korean > letters else letters
 
 
 def scene_text(blocks):
@@ -138,7 +182,11 @@ def check_script(voice, tries=1, limit=None):
             want = voice['lines'][name]['text']
             if bare(spoken(block['act'])) != bare(want):
                 bad.append('%s: %s says "%s", the line is "%s"' % (scene, name, spoken(block['act']), want))
-            if syllables(want) > MAX_SYLLABLES and 'length' not in accept:
+            if voice.get('kind') == 'leader':
+                if len(want.split()) > LEADER['words'] and 'length' not in accept:
+                    bad.append('%s: %d words. The game: 95 of 100 leader lines are under %.1f s, about %d words'
+                               % (name, len(want.split()), LEADER['aim'], LEADER['words']))
+            elif syllables(want) > MAX_SYLLABLES and 'length' not in accept:
                 bad.append('%s: %d syllables, about %.1f s. The game: 95 of 100 lines are under %.2f s. Shorten to %d'
                            % (name, syllables(want), syllables(want) * 0.2, AIM_SECONDS, MAX_SYLLABLES))
     for name in voice['lines']:
@@ -173,6 +221,19 @@ def write_wav(path, x, rate):
         w.setsampwidth(2)
         w.setframerate(rate)
         w.writeframes(np.round(np.clip(x, -1, 32767 / 32768) * 32768).astype('<i2').tobytes())
+
+
+def write_mp3(path, x, rate, bitrate):
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(rate), '-ac', '1', '-i', '-', '-map_metadata', '-1',
+                    '-c:a', 'libmp3lame', '-b:a', bitrate, str(path)], input=x.astype(np.float32).tobytes(), check=True)
+
+
+def sound_form(path):
+    """(codec, channels, rate) as ffprobe reads them from the file, whatever its name says."""
+    out = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'a:0', '-show_entries', 'stream=codec_name,channels,sample_rate',
+                          '-of', 'json', str(path)], capture_output=True, check=True).stdout
+    s = json.loads(out)['streams'][0]
+    return s['codec_name'], int(s['channels']), int(s['sample_rate'])
 
 
 def loudness(x, rate):
@@ -360,64 +421,93 @@ def targets(folder, like, kinds):
     return out
 
 
-def level(x, target):
-    """One gain sets the loudest 200 ms. Then only quiet speech is lifted, never silence, until the body fits."""
+def level(x, target, rate=GAME_RATE, peak=MAX_PEAK_DB):
+    """One gain sets the loudest 200 ms. Then only quiet speech is lifted, never silence, until the body fits;
+    words louder than the third number of the target are lowered the same way. Last, only the
+    peaks are rounded off: a curve over the whole line made it up to 2.5 dB louder than the reference (2026-12-29)."""
     top, body = target[:2]
 
     def to_top(y):
-        return y * 10 ** ((top - loudness(y, GAME_RATE)[1]) / 20)
+        return y * 10 ** ((top - loudness(y, rate)[1]) / 20)
 
     def lift(y, amount):
-        w = np.hanning(int(0.10 * GAME_RATE))
+        w = np.hanning(int(0.10 * rate))
         under = np.clip(top - 10 * np.log10(np.maximum(np.convolve(y ** 2, w / w.sum(), 'same'), 1e-12)), 0, None)
         return y * 10 ** (amount * np.minimum(under, 20) * np.clip((38 - under) / 12, 0, 1) / 20)
 
     x = to_top(x)
-    if loudness(x, GAME_RATE)[2] < body:
+    if loudness(x, rate)[2] < body:
         lo, hi = 0.0, 0.75
         for _ in range(14):
             mid = (lo + hi) / 2
-            if loudness(to_top(lift(x, mid)), GAME_RATE)[2] < body:
+            if loudness(to_top(lift(x, mid)), rate)[2] < body:
                 lo = mid
             else:
                 hi = mid
         x = to_top(lift(x, hi))
-    roof = 10 ** (MAX_PEAK_DB / 20)
-    return np.tanh(x / roof * 1.2) * roof / np.tanh(1.2) if np.abs(x).max() > roof else x
+    elif len(target) > 2 and loudness(x, rate)[2] > target[2]:      # a line that is loud from end to end: the same the other way
+        lo, hi = 0.0, 0.5
+        for _ in range(14):
+            mid = (lo + hi) / 2
+            if loudness(to_top(lift(x, -mid)), rate)[2] > target[2]:
+                lo = mid
+            else:
+                hi = mid
+        x = to_top(lift(x, -hi))
+    roof, knee = 10 ** (peak / 20), 10 ** ((peak - 4) / 20)
+    for _ in range(8):                                    # rounding a peak takes a little from the loudest part: give it back
+        if np.abs(x).max() <= roof:
+            break
+        high = np.abs(x) > knee
+        x[high] = np.sign(x[high]) * (knee + (roof - knee) * np.tanh((np.abs(x[high]) - knee) / (roof - knee)))
+        if abs(loudness(x, rate)[1] - top) < 0.1:
+            break
+        x = to_top(x)
+    if len(target) > 2:                                   # loud from end to end: no quiet part is left to lower, so all of it goes down,
+        over = loudness(x, rate)[2] - target[2]           # when 0.3 dB do it: the loudest part may be 1 dB off, MP3 takes 0.5 of that
+        x = x * 10 ** (-(0.3 if 0 < over <= 0.5 else 0) / 20)
+    return np.clip(x, -roof, roof)
 
 
 # ---------------------------------------------------------------- the finished files
 
-def check_line(name, line, root, target):
+def check_line(name, line, root, target, language='', leader=False):
     """([problem], the measured numbers as text)."""
     accept, bad = line.get('accept', {}), []
     path = Path(root) / line['file']
     if not path.is_file():
         return ['no file %s' % line['file']], ''
-    form, x = read_wav(path)
-    if form != (1, 16, GAME_RATE):
-        return ['%d channel, %d bit, %d Hz; the game takes 1, 16, %d' % (form + (GAME_RATE,))], ''
+    if leader:
+        form, rate, limits = sound_form(path), LEADER['form'][2], LEADER
+        if form != LEADER['form']:
+            return ['%s, %d channel, %d Hz; the leaders of the game are %s, %d, %d' % (form + LEADER['form'])], ''
+        x = decode(path, rate)
+    else:
+        (form, x), rate, limits = read_wav(path), GAME_RATE, UNIT
+        if form != (1, 16, GAME_RATE):
+            return ['%d channel, %d bit, %d Hz; the game takes 1, 16, %d' % (form + (GAME_RATE,))], ''
     heard = line.get('heard', '')
     if not bare(heard):
         bad.append('no "heard": send the finished file through speech_to_text')
-    elif bare(heard) != bare(line['text']):
+    elif not same_words(heard, line['text'], language):
         bad.append('heard "%s", the line is "%s"' % (heard, line['text']))
-    peak, top, body = loudness(x, GAME_RATE)
-    seconds, voiced = speech(x, GAME_RATE)
-    if voiced < MIN_VOICED and 'quiet' not in accept:
-        bad.append('little real voice: %.2f, %.2f needed. Whispered, or mostly voiceless sounds. Listen to it' % (voiced, MIN_VOICED))
-    if seconds > MAX_SECONDS and 'length' not in accept:
-        bad.append('%.2f s; 99 of 100 lines of the game are under %.1f' % (seconds, MAX_SECONDS))
+    peak, top, body = loudness(x, rate)
+    seconds, voiced = speech(x, rate)
+    if voiced < limits['voiced'] and 'quiet' not in accept:
+        bad.append('little real voice: %.2f, %.2f needed. Whispered, or mostly voiceless sounds. Listen to it' % (voiced, limits['voiced']))
+    if seconds > limits['seconds'] and 'length' not in accept:
+        bad.append('%.2f s; 99 of 100 lines of the game are under %.1f' % (seconds, limits['seconds']))
     if peak > MAX_PEAK_DB:
         bad.append('peak %.1f dB, at most %.0f' % (peak, MAX_PEAK_DB))
     if target and abs(top - target[0]) > TOP_TOLERANCE_DB:
         bad.append('loudest part %+.1f dB against the reference' % (top - target[0]))
     if target and not target[1] - BODY_TOLERANCE_DB <= body <= max(target[1] + BODY_TOLERANCE_DB, target[2]):
         bad.append('words %+.1f dB against the reference' % (body - target[1]))
-    edge = int(0.005 * GAME_RATE)
+    edge = int(0.005 * rate)
     if max(np.abs(x[:edge]).max(), np.abs(x[-edge:]).max()) * 32768 > EDGE:
         bad.append('a click at the start or the end')
-    fragment = inspect_wav.inspect(path)['fragment']
+    samples = np.round(np.clip(x, -1, 32767 / 32768) * 32768).astype(int).tolist()
+    fragment = inspect_wav.leading_fragment(inspect_wav.speech_runs(samples, rate)[0])
     if fragment and 'fragment' not in accept:
         bad.append('%.2f s of sound, then %.2f s of quiet, then the line: a leftover, or a first syllable. Listen to it' % fragment)
     return bad, '%.2f s  voice %.2f  peak %.1f  loudest %.1f  words %.1f' % (seconds, voiced, peak, top, body)
@@ -450,6 +540,7 @@ def main(argv=None):
     for s in (c, d):
         s.add_argument('--reference', default=str(REFERENCE))
         s.add_argument('--like', default=LIKE)
+    c.add_argument('--leader', action='store_true')
     a = p.parse_args(argv)
 
     if a.do == 'script':
@@ -474,8 +565,9 @@ def main(argv=None):
     elif a.do == 'cut':
         rows, bad = cut(load_voice(a.voice)['scenes'][a.scene], decode(a.take, CUT_RATE))
         os.makedirs(a.out, exist_ok=True)
+        width = max([9] + [len(r['line']) for r in rows])
         for r in rows:
-            print('%-9s %.2f s  quiet before %.2f, after %.2f  fit %.2f' % (r['line'], r['seconds'], r['before'], r['after'], r['fit']))
+            print('%-*s %.2f s  quiet before %.2f, after %.2f  fit %.2f' % (width, r['line'], r['seconds'], r['before'], r['after'], r['fit']))
             write_wav(Path(a.out) / ('%s__%s.wav' % (r['line'], Path(a.take).stem)), r['samples'], CUT_RATE)
     elif a.do == 'shorten':
         y = decode(a.line, CUT_RATE)
@@ -485,6 +577,14 @@ def main(argv=None):
         return 0
     elif a.do == 'level':
         files = sorted(Path(a.cuts).glob('*.wav'))
+        if a.leader and files:
+            os.makedirs(a.out, exist_ok=True)
+            rate = LEADER['form'][2]
+            for f in files:
+                out = Path(a.out) / (f.stem + '.mp3')
+                write_mp3(out, level(decode(f, rate), LEADER['target'], rate, LEADER['peak']), rate, LEADER['bitrate'])
+                print('%-60s peak %.1f  loudest %.1f  words %.1f' % ((out.name,) + loudness(decode(out, rate), rate)))
+            return 0
         want = targets(a.reference, a.like, {f.name.split('_')[0] for f in files})
         if not files or not want:
             raise SystemExit('no cuts in %s' % a.cuts if not files else 'no reference voice in %s' % a.reference)
@@ -496,14 +596,17 @@ def main(argv=None):
         return 0
     else:
         voice = load_voice(a.voice)
-        want, bad = targets(a.reference, a.like, {n.split('_')[0] for n in voice['lines']}), []
+        leader, bad = voice.get('kind') == 'leader', []
+        want = not leader and targets(a.reference, a.like, {n.split('_')[0] for n in voice['lines']})
+        width = max([9] + [len(n) for n in voice['lines']])
         for name, line in voice['lines'].items():
-            wrong, numbers = check_line(name, line, a.root, want and want[name.split('_')[0]])
-            print('%-9s %-5s %s' % (name, 'FAIL' if wrong else 'ok', numbers))
+            target = LEADER['target'] if leader else want and want[name.split('_')[0]]
+            wrong, numbers = check_line(name, line, a.root, target, voice.get('language', ''), leader)
+            print('%-*s %-5s %s' % (width, name, 'FAIL' if wrong else 'ok', numbers))
             for key, why in line.get('accept', {}).items():
                 print('          accepted, %s: %s' % (key, why))
             bad += ['%s: %s' % (name, w) for w in wrong]
-        open_points = [] if want else ['loudness. No reference voice %s in %s' % (a.like, a.reference)]
+        open_points = [] if want or leader else ['loudness. No reference voice %s in %s' % (a.like, a.reference)]
         if not str(voice.get('native_speaker', '')).strip():
             open_points.append('the language. No native speaker has read and heard the lines')
         for o in open_points:

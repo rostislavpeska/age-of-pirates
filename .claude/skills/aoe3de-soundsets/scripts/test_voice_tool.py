@@ -208,6 +208,127 @@ class NotChecked(unittest.TestCase):
         self.assertEqual(self.run_check(lambda d: d['lines']['Select_1'].pop('heard')), 1)
 
 
+class Level(unittest.TestCase):
+    """The level step hits its target, also when a peak touches the ceiling (2026-12-29: such a line came out 2 dB too loud)."""
+
+    def test_peaks_do_not_make_the_line_louder(self):
+        for rate in (GAME, CUT):
+            x = Finished.pad(buzz(1.5, rate), rate)
+            for at in range(rate // 4, rate, rate // 4):
+                x[at:at + rate // 500] *= 4                                   # four hard peaks of 2 ms
+            peak, top, _ = v.loudness(v.level(x, (-12.8, -40.0), rate), rate)
+            self.assertAlmostEqual(top, -12.8, delta=0.3)
+            self.assertLessEqual(peak, v.MAX_PEAK_DB + 0.01)
+
+    def test_words_that_are_too_loud_come_down_and_the_loudest_part_stays(self):
+        loud, soft = buzz(0.5, CUT), buzz(0.5, CUT, 0.09)                     # 7 dB apart, no quiet word in between
+        x = Finished.pad(np.concatenate([loud, soft] * 4), CUT)
+        plain = v.loudness(v.level(x, (-12.8, -40.0), CUT), CUT)
+        _, top, body = v.loudness(v.level(x, (-12.8, -40.0, plain[2] - 0.8), CUT), CUT)
+        self.assertAlmostEqual(body, plain[2] - 0.8, delta=0.3)
+        self.assertAlmostEqual(top, -12.8, delta=0.3)
+
+    def test_a_line_without_a_quiet_part_goes_down_as_a_whole_but_only_a_little(self):
+        x = Finished.pad(buzz(1.5, CUT), CUT)
+        plain = v.loudness(v.level(x, (-12.8, -40.0), CUT), CUT)
+        for over, down in ((0.2, 0.3), (2.0, 0.0)):
+            _, top, body = v.loudness(v.level(x, (-12.8, -40.0, plain[2] - over), CUT), CUT)
+            self.assertAlmostEqual(body, plain[2] - down, delta=0.05)
+            self.assertAlmostEqual(top, plain[1] - down, delta=0.05)
+
+
+class Leader(unittest.TestCase):
+    """The chat lines of a computer leader: whole sentences, MP3, held against the leaders of the game."""
+    TEXT = 'I shot fifty arrows this morning. Forty-nine hit. The last one is for you.'
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+
+    def voice(self, **line):
+        return {'voice': 'king', 'kind': 'leader', 'language': 'en', 'model': 'eleven_v4', 'native_speaker': 'an English speaker, 1 January 2027',
+                'scenes': {'hall': [{'act': '[warm, full voice] Come in, come in.'}, {'line': 'ToEnemyIntro', 'act': '[proud, full voice] ' + self.TEXT},
+                                    {'act': 'Sit down.'}]},
+                'lines': {'ToEnemyIntro': dict({'text': self.TEXT, 'heard': self.TEXT, 'file': 'out/ToEnemyIntro__1.mp3'}, **line)}}
+
+    def make(self, gain=1.0):
+        """Three sentences with pauses, through the level step as the tool runs it."""
+        parts = [rest(0.1, CUT)]
+        for seconds in (1.6, 0.9, 1.4):
+            parts += [v.fade(buzz(seconds, CUT, 0.05), CUT), rest(0.4, CUT)]
+        x = np.concatenate(parts)
+        for at in range(CUT // 2, len(x) - CUT, CUT // 5):
+            x[at:at + CUT // 500] *= 6                                     # hard peaks: the MP3 must stay under the ceiling too
+        (self.root / 'cuts').mkdir()
+        v.write_wav(self.root / 'cuts' / 'ToEnemyIntro__1.wav', x, CUT)
+        self.assertEqual(v.main(['level', str(self.root / 'cuts'), str(self.root / 'out'), '--leader']), 0)
+        if gain != 1.0:
+            f = self.root / 'out' / 'ToEnemyIntro__1.mp3'
+            v.write_mp3(f, v.decode(f, CUT) * gain, CUT, v.LEADER['bitrate'])
+
+    def result(self, voice):
+        (self.root / 'v.json').write_text(json.dumps(voice), encoding='utf-8')
+        return v.main(['check', str(self.root / 'v.json'), '--root', str(self.root), '--reference', str(self.root)])
+
+    def wrong(self, voice):
+        return v.check_line('ToEnemyIntro', voice['lines']['ToEnemyIntro'], self.root, (-12.8, -14.0, -11.0), 'en', True)[0]     # a tone is steadier than speech
+
+    def test_the_script_counts_words_not_syllables(self):
+        self.assertEqual(v.check_script(self.voice())[0], [])
+        long = ' '.join(['again'] * 25) + '.'
+        voice = self.voice(text=long)
+        voice['scenes']['hall'][1]['act'] = long
+        self.assertIn('25 words', v.check_script(voice)[0][0])
+
+    def test_level_writes_the_format_and_the_loudness_of_the_game(self):
+        self.make()
+        f = self.root / 'out' / 'ToEnemyIntro__1.mp3'
+        self.assertEqual(v.sound_form(f), ('mp3', 1, 44100))
+        peak, top, _ = v.loudness(v.decode(f, CUT), CUT)
+        self.assertAlmostEqual(top, v.LEADER['target'][0], delta=0.5)
+        self.assertLess(peak, v.MAX_PEAK_DB)
+        self.assertEqual(self.wrong(self.voice()), [])
+
+    def test_a_loud_line_wrong_words_and_a_wav_with_another_name_fail(self):
+        self.make(gain=0.5)
+        self.assertIn('loudest part', self.wrong(self.voice())[0])
+        self.assertIn('the line is', self.wrong(self.voice(heard=self.TEXT.replace('last', 'next')))[0])
+        v.write_wav(self.root / 'out' / 'x.wav', buzz(3.0, CUT), CUT)
+        (self.root / 'out' / 'x.wav').replace(self.root / 'out' / 'ToEnemyIntro__1.mp3')
+        self.assertIn('pcm_s16le', self.wrong(self.voice())[0])
+
+    def test_loudness_needs_no_reference_folder_and_a_missing_reader_is_no_pass(self):
+        self.make()
+        voice = self.voice()
+        voice['native_speaker'] = ''
+        keep, v.LEADER['target'] = v.LEADER['target'], (-12.8, -14.0, -11.0)
+        try:
+            self.assertEqual(self.result(self.voice()), 0)
+            self.assertEqual(self.result(voice), 2)
+            self.assertEqual(self.result(self.voice(heard='')), 1)
+        finally:
+            v.LEADER['target'] = keep
+
+    def test_english_numbers_in_digits_are_the_same_words(self):
+        heard = 'I shot 50 arrows this morning. 49 hit. The last one is for you.'
+        self.assertTrue(v.same_words(heard, self.TEXT, 'en'))
+        self.assertFalse(v.same_words(heard.replace('49', '48'), self.TEXT, 'en'))
+        self.assertFalse(v.same_words(heard, self.TEXT, 'ko'))
+        self.assertEqual([v.in_letters(n) for n in (0, 19, 20, 49, 100, 215)],
+                         ['zero', 'nineteen', 'twenty', 'forty nine', 'one hundred', 'two hundred fifteen'])
+
+    def test_one_korean_word_does_not_shrink_an_english_line(self):
+        latin, mixed = 'My town is dwijuk-bakjuk! All upside down!', 'My town is 뒤죽박죽! All upside down!'
+        self.assertGreater(v.weight(mixed), 0.7 * v.weight(latin))           # was 4: the cutter took the next line with it
+        self.assertEqual(v.weight('돌격하라!'), 4)
+
+    def test_an_unknown_kind_stops(self):
+        (self.root / 'v.json').write_text(json.dumps(dict(self.voice(), kind='king')), encoding='utf-8')
+        with self.assertRaises(SystemExit):
+            v.load_voice(self.root / 'v.json')
+
+
 class RealVoices(unittest.TestCase):
     """The Korean soldier in sound/korean: right format and length, a clear voice in eight of nine lines."""
 

@@ -19,10 +19,10 @@
     {
       "id": "ffmpeg",
       "kind": "executable",
-      "commands": ["ffmpeg"],
+      "commands": ["ffmpeg", "ffprobe"],
       "requiredFor": ["import-audio", "mix-ship-voice", "make-voice"],
       "optional": true,
-      "note": "Converts downloaded .ogg voice lines and generated takes to PCM 16-bit mono WAV. Not needed to check finished files."
+      "note": "Converts downloaded .ogg voice lines and generated takes to PCM 16-bit mono WAV. Not needed to check finished WAV files; the MP3 lines of a leader need it, and ffprobe, for their check."
     },
     {
       "id": "numpy",
