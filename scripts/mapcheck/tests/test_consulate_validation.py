@@ -274,6 +274,19 @@ def test_korea_has_a_switcher_wherever_the_asian_civs_do():
     assert not lacking, "%d maps: %s" % (len(lacking), ", ".join(lacking))
 
 
+def test_the_shared_rule_of_the_unknown_knows_korea():
+    """The Unknown has no switchers of its own: "ZP Native AutoSetup: 00 General" (triggerdata.xml) turns the standard cards
+    off and one set per Asian civilization on. Without Korea there its consulate was empty (found 2026-12-29). The name is
+    compared as text: cCivzpKoreans exists only with the add-on, and an unknown constant stops every trigger."""
+    data = (REPO / "data/trigger/triggerdata.xml").read_text(encoding="utf-8")
+    rule = data[data.index("rule Human_Features active"):data.index("rule Italian_Ballance", data.index("rule Human_Features active"))]
+    sets = re.findall(r"cTech(zpTurnConsulateOn\w+)", rule)
+    assert sets == ["zpTurnConsulateOnChinese", "zpTurnConsulateOnIndian", "zpTurnConsulateOnJapanese", "zpTurnConsulateOnKorean"]
+    assert not {s for s in sets if s.lower() not in {k.lower() for k in SETS}}
+    assert 'kbGetCivName(kbGetCivForPlayer(playerID)) == "zpKoreans"' in rule
+    assert "cCivzpKoreans" not in data
+
+
 def test_the_addon_pin_matches_the_addon():
     """ADDON_CARDS and ADDON_ARMS are what ../age-of-pirates-koreans ships; skipped where that checkout is absent"""
     if not ADDON_TECHTREE.is_file():
