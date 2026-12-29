@@ -60,6 +60,19 @@ def test_override_changes_the_base_so_only_a_new_value_lifts_a_ban(folders, amou
     assert ('They hunt' in sheet(folders)) == bool(rate)
 
 
+def test_a_technology_that_a_later_age_closes_takes_its_effects_back(folders):
+    """only with its flag; and a unit without a bonus does full damage, so half of it less is half the damage"""
+    rule = ('<tech name="FirstAgeOnly" type="Normal"><status>OBTAINABLE</status><researchpoints>0</researchpoints><flag>Shadow</flag>%s<effects><effect type="Data" amount="-0.50" '
+            'subtype="DamageBonus" unittype="Huntable" allactions="1" relativity="Absolute"><target type="ProtoUnit">Barn</target></effect></effects></tech>')
+    change(folders[1], 'data/techtreey.xml', '<tech name="ThirdAge"', rule % '<flag>DEForceUnapplyIfActive</flag>' + '<tech name="ThirdAge"')
+    change(folders[1], 'data/techtreey.xml', '<effect type="TechStatus" status="obtainable">BetterGuards</effect>',
+           '<effect type="TechStatus" status="obtainable">BetterGuards</effect><effect type="TechStatus" status="unobtainable">FirstAgeOnly</effect>')
+    bonus = lambda age: start(folders).unit('Barn', age).now('bonus', 'RangedAttack', 'Huntable')
+    assert (bonus(0), bonus(1)) == (0.5, None)
+    change(folders[1], 'data/techtreey.xml', '<flag>DEForceUnapplyIfActive</flag>', '')
+    assert (bonus(0), bonus(1)) == (0.5, 0.5)
+
+
 def test_a_charged_attack_has_a_line_of_its_own(tmp_path):
     """the sweep of 18 has the higher priority, but the hand attack is the blow of 9; the limit of 54 grows with the damage, so it stays three times the damage"""
     mod, game = small_game.armed()

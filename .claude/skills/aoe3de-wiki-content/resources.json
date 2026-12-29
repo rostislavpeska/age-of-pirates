@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    "SKILL.md",
+    "scripts/map_script.py",
+    "scripts/wiki_data.py",
+    "tests/small_islands.py",
+    "tests/test_wiki_data.py"
+  ],
+  "skills": [
+    "aoe3de-nation-sheet",
+    "aoe3de-bar-archives",
+    "aoe3de-multi-mod",
+    "native-politician",
+    "extended-native",
+    "map-profile"
+  ],
+  "external": [
+    {
+      "id": "python",
+      "kind": "executable",
+      "requiredFor": [
+        "facts",
+        "tests"
+      ],
+      "optional": false,
+      "note": "Python 3.10 or newer; reading the archives needs what aoe3de-bar-archives needs.",
+      "commands": [
+        "python",
+        "python3"
+      ],
+      "modules": []
+    },
+    {
+      "id": "aoe3de-installation",
+      "kind": "capability",
+      "requiredFor": [
+        "facts"
+      ],
+      "optional": false,
+      "note": "The original data is read from the installed game; most tests use a small invented game and run without it."
+    }
+  ]
+}
