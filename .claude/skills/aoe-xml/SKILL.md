@@ -133,6 +133,8 @@ and the **`rm-unit-bench`** skill for a new unit/building (offline pre-flight + 
   sections of [the shared XML reference](../aoe3de-reference/references/data_xml_guide.md)
   to read for attribute semantics. AoP-specific placement/nugget/map-override
   observations remain in `docs/data_xml_guide.md`.
+- `references/livestock-pens.md` - how animals fatten and how to make a building a pen: the animal's own list decides, not the
+  building. Read it before touching a pen, a herd animal or a mill.
 - `references/art-xml.md` - animfile grammar (components, anims, attachments, logic types, decal, materialvariant),
   `.material` grammar and texture profile, `_snds.xml` grammar and generation rules, path resolution table.
 
