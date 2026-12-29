@@ -50,8 +50,7 @@ INDEX_VERSION = 2
 IGNORE = {'default', 'default_doublesided', 'destructible', 'destructible_doublesided'}
 PROVEN = ('cut', 'ignore')
 # AoP findings of the first sweep (2026-10-10), reported to the owner, untouched until he decides: printed as WARN
-KNOWN = {('art/buildings/basilica/venice_basilica_age4_con.material', 'matc'),
-         ('art/buildings/props/pirate_harbor/fishingnet_01.material', 'matA'),
+KNOWN = {('art/buildings/props/pirate_harbor/fishingnet_01.material', 'matA'),
          ('art/buildings/props/pirate_harbor/fishingnet_02.material', 'matA'),
          ('art/buildings/spc/cherokee_warhut/cherokee_warhut_con.material', 'mata')}
 
