@@ -463,6 +463,9 @@ def level(x, target, rate=GAME_RATE, peak=MAX_PEAK_DB):
         if abs(loudness(x, rate)[1] - top) < 0.1:
             break
         x = to_top(x)
+    if len(target) > 2:                                   # loud from end to end: no quiet part is left to lower, so all of it goes down,
+        over = loudness(x, rate)[2] - target[2]           # when 0.3 dB do it: the loudest part may be 1 dB off, MP3 takes 0.5 of that
+        x = x * 10 ** (-(0.3 if 0 < over <= 0.5 else 0) / 20)
     return np.clip(x, -roof, roof)
 
 

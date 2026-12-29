@@ -228,6 +228,14 @@ class Level(unittest.TestCase):
         self.assertAlmostEqual(body, plain[2] - 0.8, delta=0.3)
         self.assertAlmostEqual(top, -12.8, delta=0.3)
 
+    def test_a_line_without_a_quiet_part_goes_down_as_a_whole_but_only_a_little(self):
+        x = Finished.pad(buzz(1.5, CUT), CUT)
+        plain = v.loudness(v.level(x, (-12.8, -40.0), CUT), CUT)
+        for over, down in ((0.2, 0.3), (2.0, 0.0)):
+            _, top, body = v.loudness(v.level(x, (-12.8, -40.0, plain[2] - over), CUT), CUT)
+            self.assertAlmostEqual(body, plain[2] - down, delta=0.05)
+            self.assertAlmostEqual(top, plain[1] - down, delta=0.05)
+
 
 class Leader(unittest.TestCase):
     """The chat lines of a computer leader: whole sentences, MP3, held against the leaders of the game."""
