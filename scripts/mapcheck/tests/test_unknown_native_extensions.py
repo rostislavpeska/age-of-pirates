@@ -42,6 +42,16 @@ def test_maya_extension_data_chain():
     assert re.search(r'status="obtainable">zpNatMayaInfluence<', hub)
 
 
+def test_the_koreans_are_treated_as_an_asian_nation():
+    """villagers of a start without a Town Center, the foreign explorer, the monastery wagon, the factory and tavern fixes;
+    the shrine, dojo and cherry wagons stay as for every nation that is not Japanese, the free cherry wagon stays Japan's"""
+    lines = [l for l in _lines() if '"zpKoreans"' in l]
+    assert len(lines) == 5
+    assert ['"Chinese"' in l or '"Japanese"' in l for l in lines] == [True] * 5
+    nomad = _lines().index(next(l for l in lines if '"Chinese") ||' in l and '"Japanese"' not in l))
+    assert '"ypSettlerAsian"' in _lines()[nomad + 1]
+
+
 @pytest.mark.local("steam")
 def test_root_twin_matches(steam_twin):
     steam_twin(UNKNOWN, "0zpunknown.xs")

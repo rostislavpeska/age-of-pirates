@@ -8126,7 +8126,7 @@ void main(void)
 			int villagerID = rmCreateObjectDef("villager"+i);
 			if (rmGetPlayerCiv(i) ==  rmGetCivID("XPIroquois") || rmGetPlayerCiv(i) ==  rmGetCivID("XPSioux") || rmGetPlayerCiv(i) ==  rmGetCivID("XPAztec") || rmGetPlayerCiv(i) ==  rmGetCivID("DEInca"))
 				rmAddObjectDefItem(villagerID, "SettlerNative", 1, 0);
-			else if (rmGetPlayerCiv(i) ==  rmGetCivID("Chinese"))
+			else if (rmGetPlayerCiv(i) ==  rmGetCivID("Chinese") || rmGetPlayerCiv(i) ==  rmGetCivID("zpKoreans"))
 				rmAddObjectDefItem(villagerID, "ypSettlerAsian", 1, 0);
 			else if (rmGetPlayerCiv(i) ==  rmGetCivID("Indians"))	
 				rmAddObjectDefItem(villagerID, "ypSettlerIndian", 1, 0);
@@ -10511,7 +10511,7 @@ void main(void)
 						}
 					}
 				}
-				else if (rmGetPlayerCiv(i) ==  rmGetCivID("Japanese"))	
+				else if (rmGetPlayerCiv(i) ==  rmGetCivID("Japanese") || rmGetPlayerCiv(i) ==  rmGetCivID("zpKoreans"))	
 				{
 					if (whichCiv <= 2)
 					{
@@ -13653,7 +13653,7 @@ void main(void)
 				rmSetTriggerEffectParamInt("PlayerID", i);
 				rmSetTriggerEffectParamInt("Status", 2);
 			}
-			else if (rmGetPlayerCiv(i) == rmGetCivID("Chinese") || rmGetPlayerCiv(i) == rmGetCivID("Japanese") || rmGetPlayerCiv(i) == rmGetCivID("Indians"))
+			else if (rmGetPlayerCiv(i) == rmGetCivID("Chinese") || rmGetPlayerCiv(i) == rmGetCivID("Japanese") || rmGetPlayerCiv(i) == rmGetCivID("zpKoreans") || rmGetPlayerCiv(i) == rmGetCivID("Indians"))
 			{
 				rmCreateTrigger("monasterywagon"+i);
 				rmSwitchToTrigger(rmTriggerID("monasterywagon"+i));
@@ -14934,7 +14934,7 @@ void main(void)
 		rmSetTriggerEffectParamInt("PlayerID", i);
 		rmSetTriggerEffectParamInt("Status", 2);
 
-			if (rmGetPlayerCiv(i) == rmGetCivID("XPAztec") || rmGetPlayerCiv(i) == rmGetCivID("XPSioux") || rmGetPlayerCiv(i) == rmGetCivID("XPIroquois") || rmGetPlayerCiv(i) == rmGetCivID("DEInca") || rmGetPlayerCiv(i) == 	rmGetCivID("Japanese") || rmGetPlayerCiv(i) == rmGetCivID("Indians") || rmGetPlayerCiv(i) == rmGetCivID("DEHausa") || rmGetPlayerCiv(i) == rmGetCivID("DEEthiopians"))
+			if (rmGetPlayerCiv(i) == rmGetCivID("XPAztec") || rmGetPlayerCiv(i) == rmGetCivID("XPSioux") || rmGetPlayerCiv(i) == rmGetCivID("XPIroquois") || rmGetPlayerCiv(i) == rmGetCivID("DEInca") || rmGetPlayerCiv(i) == 	rmGetCivID("Japanese") || rmGetPlayerCiv(i) == rmGetCivID("zpKoreans") || rmGetPlayerCiv(i) == rmGetCivID("Indians") || rmGetPlayerCiv(i) == rmGetCivID("DEHausa") || rmGetPlayerCiv(i) == rmGetCivID("DEEthiopians"))
 		{
 			rmCreateTrigger("noneurofactorytechs"+i);
 			rmSwitchToTrigger(rmTriggerID("noneurofactorytechs"+i));
@@ -15950,7 +15950,7 @@ void main(void)
 		rmSetTriggerEffectParamInt("PlayerID", i);
 		rmSetTriggerEffectParamInt("Status", 2);		
 
-		if (rmGetPlayerCiv(i) == rmGetCivID("XPAztec") || rmGetPlayerCiv(i) == rmGetCivID("XPSioux") || rmGetPlayerCiv(i) == rmGetCivID("XPIroquois") || rmGetPlayerCiv(i) == rmGetCivID("DEInca") || rmGetPlayerCiv(i) == rmGetCivID("Chinese") || rmGetPlayerCiv(i) == rmGetCivID("Japanese") || rmGetPlayerCiv(i) == rmGetCivID("Indians") || rmGetPlayerCiv(i) == rmGetCivID("DEHausa") || rmGetPlayerCiv(i) == rmGetCivID("DEEthiopians") || rmGetPlayerCiv(i) == rmGetCivID("DEItalians"))
+		if (rmGetPlayerCiv(i) == rmGetCivID("XPAztec") || rmGetPlayerCiv(i) == rmGetCivID("XPSioux") || rmGetPlayerCiv(i) == rmGetCivID("XPIroquois") || rmGetPlayerCiv(i) == rmGetCivID("DEInca") || rmGetPlayerCiv(i) == rmGetCivID("Chinese") || rmGetPlayerCiv(i) == rmGetCivID("Japanese") || rmGetPlayerCiv(i) == rmGetCivID("zpKoreans") || rmGetPlayerCiv(i) == rmGetCivID("Indians") || rmGetPlayerCiv(i) == rmGetCivID("DEHausa") || rmGetPlayerCiv(i) == rmGetCivID("DEEthiopians") || rmGetPlayerCiv(i) == rmGetCivID("DEItalians"))
 		{
 			rmCreateTrigger("activatetaverns"+i);
 			rmSwitchToTrigger(rmTriggerID("activatetaverns"+i));
