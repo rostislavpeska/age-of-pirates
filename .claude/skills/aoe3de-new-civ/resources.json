@@ -16,7 +16,8 @@
     "icon-forge",
     "image-harness",
     "workflow-journal",
-    "aoe3de-multi-mod"
+    "aoe3de-multi-mod",
+    "aoe3de-nation-sheet"
   ],
   "external": [
     {
