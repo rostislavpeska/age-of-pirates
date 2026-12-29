@@ -1,6 +1,6 @@
 ---
 name: icon-forge
-description: "Prepare and composite AoE3 DE icons and portraits using the appropriate visual recipe and frame. Includes ship portraits: fixed camera position on the stock water background. Also makes banner army pictures by a fixed composition law, and switchable on/off cards with the green check (tactic buttons). Use before generating icon art, unit or ship portraits, banner armies, or adding borders, disabled variants or on/off pairs."
+description: "Prepare and composite AoE3 DE icons and portraits using the appropriate visual recipe and frame. Includes ship portraits: fixed camera position on the stock water background. Also makes banner army and fleet (anchor) pictures by a fixed composition law, and switchable on/off cards with the green check (tactic buttons). Use before generating icon art, unit or ship portraits, banner armies, or adding borders, disabled variants or on/off pairs."
 ---
 
 # Icons: art direction, border, set review
@@ -144,6 +144,23 @@ python .claude/skills/icon-forge/scripts/bannercard.py --check <finished banners
   Exploration, 1 = Colonial, 2 = Fortress, 3 = Industrial). The original Summer Palace locks its Territorial, Imperial and
   Forbidden Armies with 2; no tech is needed. The disabled picture there is simply the off picture.
 - Guard: `scripts/test_toggle.py` compares the check with 11 finished cards of the mod.
+
+## Fleets: an anchor with two crossed weapons
+
+A shipment of ships **with troops**, or of **several kinds of ships**, is a fleet. It shows the anchor and over it one weapon
+twice, as an X, like the American, pirate, corsair and Maltese fleets of this mod. One kind of ship alone keeps the
+portrait of that ship. An improvement of ships is no fleet: it shows its own object.
+
+```bash
+python .claude/skills/icon-forge/scripts/bannercard.py <dir>/<name>.png --cloth "#1b4c66" --fleet spear --kind unit
+```
+
+- **Weapon:** `cannon` for a fleet of warships; `spear` or `musket` when it carries such troops.
+- **Place, size and metal** are fixed in `bannercard.py` (FLEET, IVORY): anchor 84 x 94 px, the X on its shank, the paler
+  ivory of the four fleet icons instead of the gold of the banner armies. Never by hand.
+- **Cloth:** one colour for each fleet of a nation. **Frame:** silver, as for every shipment of units.
+- `bannerdraw.py` draws the anchor and the cannon of the kit; a change of their shape is made there.
+- Compare the result with `consulate_american_fleet.png` at 128 and 64 px before you hand it over.
 
 ## Where the output goes
 

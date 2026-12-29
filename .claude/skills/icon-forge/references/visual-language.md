@@ -23,6 +23,7 @@ Reference sets, look at them before a new set:
 | builds infrastructure or changes limits and logistics | **a small scene** or a top-down landscape | `irrigation_channels`, `elephant_limit`, `faster_shipments` | `new_river_company` (water mill) |
 | is civic or political (charter, treaty, levy, nation) | **documents, seals, coins, heraldry** | `portuguese_expedition`, `por_army_icon_64` | `trained_bands` (bandolier with the St George cross), `excise_ordinance` (sealed scroll) |
 | is a mode the player switches on and off (a card with a green check) | see SKILL.md, "Switchable cards" | gilded symbols on a banner cloth, from the kit in `banner/` | `aztecaltar/*_off`, `cossack_dragoons_off` |
+| is a fleet: ships with troops, or several kinds of ships | SKILL.md, "Fleets": the tool composes it | ivory anchor with two crossed weapons on a banner cloth | `consulate_american_fleet`, `pirates_fleet_big` |
 | is an army of two troops (banner army, its card, its shipment) | SKILL.md, "Banner armies": the tool composes it | gilded symbols on a banner cloth, shooter lower left, hand weapon or rider upper right | Summer Palace cards, Chinese banner armies |
 | is an aura or a group effect | **the group or its source**, on a strongly coloured backdrop | `disciple_aura` (orange robes on purple) | |
 
