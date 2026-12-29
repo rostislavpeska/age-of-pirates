@@ -33,6 +33,7 @@ python .claude/skills/aoe3de-nation-sheet/scripts/nation_sheet.py <Civ> --mod <f
 - `--check` ends with 0 when the sheet is current, 1 when it is older than the data (it prints the lines that differ),
   2 when the original game is not on this machine.
 - `--trace` answers "where does this value come from": every effect on the unit in order, then the value and the record.
+- A file name that ends in `.json` gives the same facts as data, for `--out` and for `--check`.
 - One nation takes a few seconds. The original game is read straight from its archives; nothing is extracted.
 
 ## What belongs where
@@ -45,6 +46,28 @@ python .claude/skills/aoe3de-nation-sheet/scripts/nation_sheet.py <Civ> --mod <f
 - Keep both in the repository that owns the nation. This skill stays free of any one nation.
 - The decisions file names a number only when the number itself was the decision, and quotes nobody word for word.
 - The two disagree: the data is wrong or the decision is old. Ask; do not bend the sheet.
+
+## The same facts as data
+
+For a website or a tool, write a `.json` file instead of reading the Markdown. The script collects the facts once and makes the
+readable sheet from that data, so the two cannot differ. Nobody types a fact a second time.
+
+`{format, nation, title, about, sections: [{id, title, content}]}`. A `content` is a list, in reading order:
+
+| kind | Holds |
+|---|---|
+| `text`, `fact` | `text`: a paragraph, or one fact as a sentence |
+| `item` | a card, an upgrade, an army: `name`, `note`, `text`, `records`, `values` |
+| `entry` | a building, a unit, a wonder, an age: `title`, `records`, `values`, and a `content` of its own |
+| `table`, `names` | `head` and `rows`; name on the screen -> records |
+
+- `values` holds the plain numbers (cost, seconds, hitpoints, limit, population, speed, armour) for an info box. Of a unit it is a
+  list: the first is complete, a later one holds only what that `age` changes. Of a wonder: one for each age it can be built in.
+- An army that stands for its soldiers has `brings` and no hitpoints of its own.
+- Attacks and abilities stand only in sentences, because their conditions belong to them ("only while units are inside").
+- `id` stays the same when a title changes. `format` goes up when a field changes its meaning or goes.
+- The data has names, numbers and the script's own sentences, plus the help text of buttons that a mod made. No help text, picture
+  or sound of the original game is in it.
 
 ## Keep it current
 
@@ -68,7 +91,7 @@ assert Sheet(Nation(data, CIV)).text() == SHEET.read_text(encoding='utf-8'), 'ma
 | `nation_data.py` | the game with the mods on top; how records merge |
 | `nation_state.py` | runs the start and the age-ups; `unit(name, age)` gives the values at that age |
 | `nation_words.py` | turns effects and abilities into plain sentences |
-| `nation_sheet.py` | puts the page together; the command line |
+| `nation_sheet.py` | collects the facts as data, makes the page from it; the command line |
 
 - The civ entry names one technology for each age. Its effects run in order; one that activates another technology runs
   that one at once, whole.

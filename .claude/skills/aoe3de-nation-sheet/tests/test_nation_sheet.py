@@ -1,4 +1,5 @@
 """The script against a small invented game (small_game.py), and against known facts of the real one where it is installed."""
+import json
 import re
 import sys
 from pathlib import Path
@@ -118,6 +119,35 @@ def test_slash_joins_only_texts_that_differ_in_numbers():
     assert slash(['8 damage', '12 hitpoints']) is None
 
 
+# ---- the same facts as data ---------------------------------------------------------------------------------------------
+def part(doc, key, title):
+    return next(x for s in doc['sections'] if s['id'] == key for x in s['content'] if x.get('title') == title)
+
+
+def test_the_readable_sheet_is_made_from_the_data_alone(folders):
+    """through a JSON file and back: nothing of the page comes from anywhere else"""
+    found = nation_sheet.collect('River', [folders[0]], folders[1])
+    assert nation_sheet.page(json.loads(nation_sheet.dump(found.data()))) == found.text() == sheet(folders)
+
+
+def test_the_data_has_plain_numbers_for_each_age(folders):
+    doc = nation_sheet.collect('River', [folders[0]], folders[1]).data()
+    barn, guard = part(doc, 'buildings', 'Barn'), part(doc, 'units', 'Guard')
+    assert (doc['format'], doc['nation'], barn['records'], guard['records']) == (1, 'River', ['Barn'], ['Guard'])
+    assert barn['values'][0]['cost'] == {'wood': 100} and barn['values'][0]['limit'] == 10
+    first, later = guard['values']
+    assert (first['age'], first['hitpoints'], first['seconds'], first['cost']) == (2, 200, 30, {'food': 80}) and later == {'age': 3, 'hitpoints': 250}
+    card = next(x for x in part(doc, 'cards', 'Age II')['content'] if x['name'] == '4 Guards')
+    assert card['values']['times'] == 2 and card['text'] == 'Sends 4 Guard'
+
+
+def test_an_army_has_no_hitpoints_of_its_own(folders):
+    found = nation_sheet.collect('River', [folders[0]], folders[1])
+    found.w.armies['guard'] = [(3, 'peasant')]
+    first = found.values('guard', 1)[0]
+    assert list(first['brings'].values()) == [3] and first['cost'] == {'food': 80} and not {'hitpoints', 'speed', 'armour'} & set(first)
+
+
 # ---- the check ----------------------------------------------------------------------------------------------------------
 def test_the_check_fails_when_the_sheet_is_older_than_the_data(folders, tmp_path, capsys):
     mod, game = folders
@@ -131,6 +161,15 @@ def test_the_check_fails_when_the_sheet_is_older_than_the_data(folders, tmp_path
     assert nation_sheet.main(args + ['--check', str(out)]) == 1
     told = capsys.readouterr().out
     assert 'older than the data' in told and '+| Barn | 12 |' in told
+
+
+def test_a_json_file_is_written_and_checked_the_same_way(folders, tmp_path, capsys):
+    mod, game = folders
+    out, args = tmp_path / 'sheet.json', ['River', '--mod', mod, '--game', game]
+    assert nation_sheet.main(args + ['--out', str(out)]) == 0 and json.loads(out.read_text(encoding='utf-8'))['title'] == 'River People'
+    assert nation_sheet.main(args + ['--check', str(out)]) == 0
+    change(mod, 'data/techtreemods.xml', 'amount="-10"', 'amount="-8"')
+    assert nation_sheet.main(args + ['--check', str(out)]) == 1 and 'older than the data' in capsys.readouterr().out
 
 
 def test_the_sheet_holds_no_path_and_no_carriage_return(folders, tmp_path):

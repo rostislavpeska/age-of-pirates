@@ -5,11 +5,14 @@
     python nation_sheet.py <Civ> --mod <folder> [--mod <folder> ...] --check sheet.md   # exit 1 when it is out of date
     python nation_sheet.py <Civ> --mod <folder> --trace <unit or technology>            # where a value comes from
 
+A file name that ends in .json gives the same facts as data, for a website or a tool. The readable sheet is made from that data.
+
 --mod names a folder that holds `data/`, the mod with the highest priority first. Without --mod the original game alone.
 The sheet has no date and no path in it, so the same data always gives the same text and a test can compare it.
 """
 import argparse
 import collections
+import json
 import re
 import sys
 from pathlib import Path
@@ -20,6 +23,11 @@ from nation_state import AGES, ROMAN, Start, kind_of, low, targets  # noqa: E402
 from nation_words import NOTHING, ON_THE_MAP, TYPES, Words, capital, join, n, pretty, resource, slash, times  # noqa: E402
 
 LAST = len(AGES) - 1
+FORMAT = 1                                       # of the data; a new number when a field changes its meaning or goes
+ABOUT = ('A script made this page from the game data. Nobody writes into it by hand; a test fails when it is older than the data.',
+         'What it counts: the start of the nation and every age-up, each with everything it switches on, in the order of the game. '
+         'What it does not count: cards that were not sent, upgrades that were not bought, and the special rules of single maps.',
+         'Times are in seconds, rates are per second. "Limit" is how many a player may have at once. "×2 against" multiplies the damage.')
 NO_EFFECT = 'no effect of its own in the data'
 VALUE = {'hitpoints': 'hitpoints', 'limit': 'limit', 'train': 'training time', 'build': 'building time', 'population': 'population it takes',
          'room': 'population room', 'speed': 'speed', 'sight': 'sight', 'age': 'earliest age', 'holds': 'units it can hold', 'work': 'work speed'}
@@ -233,27 +241,114 @@ def count(number_of, what):
 
 
 # ---- the sheet --------------------------------------------------------------------------------------------------------
+def plain(value):
+    """a number without the noise of a float: 80, 0.84"""
+    value = round(value, 6)
+    return int(value) if value == int(value) else value
+
+
+# ---- the readable page, made from the data ----------------------------------------------------------------------------
+def page(doc):
+    out = ['# %s: what they have once the start has run' % doc['title'], '', '<!-- Made by the skill aoe3de-nation-sheet from the game data. Do not edit: run it again. -->']
+    for text in doc['about']:
+        out += [text, '']
+    for s in doc['sections']:
+        out += ['## ' + s['title'], ''] + lines_of(s['content'])
+    return re.sub(r'\n{3,}', '\n\n', '\n'.join(out)).strip() + '\n'
+
+
+def lines_of(content):
+    out, listed = [], ('fact', 'item')
+    for i, b in enumerate(content):
+        if b['kind'] == 'fact':
+            out.append('- %s%s' % (b['text'], b.get('end', '.')))
+        elif b['kind'] == 'item':
+            out.append('- %s**%s**%s%s.' % (b['before'], b['name'], b['note'], ': ' + b['text'] if b['text'] else ''))
+        elif b['kind'] == 'text':
+            out.append(b['text'])
+        elif b['kind'] == 'table':
+            out += ['| %s |' % ' | '.join(b['head']), '|' + '---|' * len(b['head'])] + ['| %s |' % ' | '.join(r) for r in b['rows']]
+        elif b['kind'] == 'names':
+            out.append('**%s**: %s.' % (b['title'], '; '.join('%s = `%s`' % (k, '`, `'.join(v)) for k, v in b['names'].items())))
+        elif b['kind'] == 'entry':
+            out += ['### %s%s' % (b['title'], ' (`%s`)' % b['records'][0] if b.get('twin') else ''), ''] + lines_of(b['content'])
+        if b['kind'] not in listed or i + 1 == len(content) or content[i + 1]['kind'] not in listed:
+            out.append('')
+    return out
+
+
+def dump(doc):
+    return json.dumps(doc, ensure_ascii=False, indent=1) + '\n'
+
+
 class Sheet:
+    """data() collects every fact once; text() is the same as a readable page, made from that data and from nothing else."""
+
     def __init__(self, nation):
         self.n, self.w, self.s = nation, nation.words, nation.start
-        self.out = []
+        self.doc, self.at, self.here = None, [], []
 
-    def add(self, *lines):
-        self.out += lines
+    def data(self):
+        """{format, nation, title, about, sections: [{id, title, content}]}; what stands in a content: see the skill"""
+        if self.doc is None:
+            civ = self.s.civ
+            self.doc = dict(format=FORMAT, nation=self.s.name, title=self.n.data.text(civ.findtext('displaynameid')) or self.s.name, about=list(ABOUT), sections=[])
+            for part in (self.glance, self.begin, self.villagers, self.buildings, self.wonders, self.units, self.by_card, self.upgrades, self.age_ups, self.cards,
+                         self.allies, self.limits, self.open_rules, self.not_known, self.records):
+                part()
+        return self.doc
 
     def text(self):
-        civ = self.s.civ
-        self.title = self.n.data.text(civ.findtext('displaynameid')) or self.s.name
-        self.add('# %s: what they have once the start has run' % self.title, '',
-                 '<!-- Made by the skill aoe3de-nation-sheet from the game data. Do not edit: run it again. -->',
-                 'A script made this page from the game data. Nobody writes into it by hand; a test fails when it is older than the data.', '',
-                 'What it counts: the start of the nation and every age-up, each with everything it switches on, in the order of the game. '
-                 'What it does not count: cards that were not sent, upgrades that were not bought, and the special rules of single maps.', '',
-                 'Times are in seconds, rates are per second. "Limit" is how many a player may have at once. "×2 against" multiplies the damage.', '')
-        for part in (self.glance, self.begin, self.villagers, self.buildings, self.wonders, self.units, self.by_card, self.upgrades, self.age_ups, self.cards,
-                     self.allies, self.limits, self.open_rules, self.not_known, self.records):
-            part()
-        return re.sub(r'\n{3,}', '\n\n', '\n'.join(self.out)).strip() + '\n'
+        return page(self.data())
+
+    # ---- where a fact goes ------------------------------------------------------------------------------------------
+    def section(self, key, title):
+        self.at = self.here = []
+        self.doc['sections'].append(dict(id=key, title=title, content=self.here))
+
+    def entry(self, title, content=(), **more):
+        """a part of a section with a name of its own: a building, a unit, an age"""
+        self.here = list(content)
+        self.at.append(dict(kind='entry', title=title, **more, content=self.here))
+
+    def say(self, text):
+        self.here.append(dict(kind='text', text=text))
+
+    def fact(self, text, end='.'):
+        self.here.append(dict(kind='fact', text=text, **({} if end == '.' else {'end': end})))
+
+    def item(self, name, note='', text='', before='', **more):
+        """a fact with a name: a card, an upgrade, an army. The sheet writes: before **name** note: text"""
+        self.here.append(dict(kind='item', name=name, before=before, note=note, text=text, **more))
+
+    def table(self, head, rows):
+        self.here.append(dict(kind='table', head=list(head), rows=[list(r) for r in rows]))
+
+    def values(self, unit, age, made=True, extra=()):
+        """[{age, hitpoints, cost, ...}] of a unit: the first is complete, a later one holds only what that age changes (None: gone)"""
+        army = self.w.armies.get(unit, ())                                  # it only stands for its soldiers: its own hitpoints would be a wrong fact
+
+        def tell(u):
+            out = {k: plain(u.now(k)) for k in (('limit', 'population') if army else ('hitpoints', 'limit', 'population', 'room', 'holds', 'speed')) if u.now(k)}
+            armour = {k: plain(v) for (k,), v in sorted(u.all('armor').items()) if v}
+            if army:
+                out['brings'] = {self.w.unit(x): int(c) for c, x in army}
+            elif armour:
+                out['armour'] = armour
+            if made:
+                out['cost'] = {resource(k): plain(v) for (k,), v in u.all('cost').items() if v > 0}
+                out['seconds'] = plain(u.now('build' if self.n.is_building(unit) else 'train', default=0))
+            return out
+        if extra:
+            return [dict(age=age + 1, **tell(self.s.unit(unit, age, extra)))]
+        return [dict(age=a + 1, **{k: None if v == '' else v for k, v in now.items()}) for a, now in self.n.timeline(unit, tell, age)]
+
+    def price(self, element):
+        return {resource(c.get('resourcetype')): plain(number(c.text)) for c in element.findall('cost') if number(c.text, 0)}
+
+    def record(self, name):
+        found = self.s.data.units.get(name)
+        return (self.s.data.techs[name] if found is None else found).get('name')
 
     # ---- pieces -----------------------------------------------------------------------------------------------------
     def by_age(self, entries, first):
@@ -272,21 +367,21 @@ class Sheet:
                 elif i:
                     lines.append('From Age %s it no longer has: %s' % (ROMAN[age], steps[i - 1][1][:1].lower() + steps[i - 1][1][1:]))
         for line in lines:
-            self.add('- %s.' % line)
+            self.fact(line)
 
     def glance(self):
         n_, w = self.n, self.w
         names = lambda units: join([w.unit(u) for u in units])
         u = self.s.unit(n_.settler, 0)
         wonders = [x for x in n_.first if 'abstractwonder' in self.s.data.types(x)]
-        self.add('## At a glance', '',
-                 '- Villagers: at most %s. They %s. They %s.' % (n(u.now('limit', default=0)), 'hunt' if self.hunts(u) else 'do not hunt', 'take food from herd animals' if self.herds(u) else
-                                                                'take no food from herd animals'),
-                 '- Buildings: %s.' % names(x for x in n_.first if n_.is_building(x) and x not in wonders))
+        self.section('glance', 'At a glance')
+        self.fact('Villagers: at most %s. They %s. They %s' % (n(u.now('limit', default=0)), 'hunt' if self.hunts(u) else 'do not hunt', 'take food from herd animals' if self.herds(u) else
+                                                               'take no food from herd animals'))
+        self.fact('Buildings: %s' % names(x for x in n_.first if n_.is_building(x) and x not in wonders))
         if wonders:
-            self.add('- Wonders: %s.' % names(wonders))
-        self.add('- Units: %s.' % names(x for x in n_.first if not n_.is_building(x) and x != n_.settler),
-                 '- %s, %s%s.' % (count(len(n_.cards), 'home city card'), count(len(n_.upgrades), 'upgrade'), ', allies: %s' % join([w.tech(a['record']) for a in n_.allies]) if n_.allies else ''), '')
+            self.fact('Wonders: %s' % names(wonders))
+        self.fact('Units: %s' % names(x for x in n_.first if not n_.is_building(x) and x != n_.settler))
+        self.fact('%s, %s%s' % (count(len(n_.cards), 'home city card'), count(len(n_.upgrades), 'upgrade'), ', allies: %s' % join([w.tech(a['record']) for a in n_.allies]) if n_.allies else ''))
 
     @staticmethod
     def hunts(u):
@@ -299,31 +394,30 @@ class Sheet:
 
     def begin(self):
         civ, w = self.s.civ, self.w
-        self.add('## The start', '')
+        self.section('start', 'The start')
         for title, tag in (('With a Town Center', 'townstartingunit'), ('Always', 'startingunit')):
             count = collections.Counter(low(u.text) for u in civ.findall(tag))
             if count:
-                self.add('- %s: %s.' % (title, join(['%d %s%s' % (c, w.unit(u), w.content(u, c) if u in self.s.data.units else '') for u, c in count.items()])))
+                self.fact('%s: %s' % (title, join(['%d %s%s' % (c, w.unit(u), w.content(u, c) if u in self.s.data.units else '') for u, c in count.items()])))
         for line in w.lines([e for _, _, e in self.s.player(0)], 0):
-            self.add('- %s.' % line)
-        self.add('', '### What the start changes', '',
-                 'The record of a unit alone is not the truth. These values are different in Age I, once the start of this nation has run:', '')
+            self.fact(line)
+        self.entry('What the start changes')
+        self.say('The record of a unit alone is not the truth. These values are different in Age I, once the start of this nation has run:')
         rows = collections.OrderedDict()
         for unit in list(self.n.first):
             text = self.differences(unit)
             if text:
-                rows.setdefault(text, []).append(w.unit(unit))
-        for text, names in rows.items():
-            self.add('- **%s**: %s.' % (join(names), text))
+                rows.setdefault(text, []).append(unit)
+        for text, units in rows.items():
+            self.item(join([w.unit(u) for u in units]), text=text, records=[self.record(u) for u in units])
         if not rows:
-            self.add('- Nothing.')
-        self.add('', '### What a new age changes by itself', '')
+            self.fact('Nothing')
+        self.entry('What a new age changes by itself')
         for age in range(1, len(AGES)):
             effects = [e for a, _, e in self.s.log if a == age and kind_of(e) not in ('techstatus', 'enable', 'commandadd', 'commandremove', 'actionenable')]
             for line in w.lines(effects, age):
                 if line != NOTHING:
-                    self.add('- Age %s: %s.' % (ROMAN[age], line[:1].lower() + line[1:] if line.split(':')[0] in TYPES.values() else line))
-        self.add('')
+                    self.fact('Age %s: %s' % (ROMAN[age], line[:1].lower() + line[1:] if line.split(':')[0] in TYPES.values() else line))
 
     def differences(self, unit):
         """the values of a unit in Age I that the start changed, old -> new"""
@@ -362,10 +456,11 @@ class Sheet:
 
     def villagers(self):
         w, u = self.w, self.s.unit(self.n.settler, 0)
-        self.add('## Villagers', '', '%s: %s, %s s, limit %s, %s hitpoints.' % (
-            w.unit(self.n.settler), w.price(u), n(u.now('train', default=0)), n(u.now('limit', default=0)), n(u.now('hitpoints', default=0))), '',
-            '| They gather from | Rate per second |', '|---|---|')
-        rates, rows, never = u.all('rate'), collections.OrderedDict(), []
+        self.section('villagers', 'Villagers')
+        self.doc['sections'][-1].update(records=[self.record(self.n.settler)], values=self.values(self.n.settler, 0))
+        self.say('%s: %s, %s s, limit %s, %s hitpoints.' % (
+            w.unit(self.n.settler), w.price(u), n(u.now('train', default=0)), n(u.now('limit', default=0)), n(u.now('hitpoints', default=0))))
+        rates, rows, never, told = u.all('rate'), collections.OrderedDict(), [], []
         for key, v in rates.items():
             if len(key) < 2 or not u.on(key[0]) or low((u.actions[key[0]].findtext('type') if u.actions.get(key[0]) is not None else '')) != 'gather':
                 continue
@@ -377,19 +472,19 @@ class Sheet:
         for (built, _, place, res), v in sorted(rows.items()):
             what = capital(place) + (' (%s)' % resource(res) if res else '')
             if v:
-                self.add('| %s | %s |' % (what, n(v)))
+                told.append((what, n(v)))
             else:
                 never.append(what if built else what[:1].lower() + what[1:])
-        self.add('')
-        self.add('- Hunting: %s.' % ('yes, they kill wild animals and take the food' if self.hunts(u) else 'no'))
-        self.add('- Food from herd animals: %s.' % ('yes' if self.herds(u) else 'no'))
+        self.table(('They gather from', 'Rate per second'), told)
+        self.fact('Hunting: %s' % ('yes, they kill wild animals and take the food' if self.hunts(u) else 'no'))
+        self.fact('Food from herd animals: %s' % ('yes' if self.herds(u) else 'no'))
         if never:
-            self.add('- They take nothing from: %s.' % join(never))
+            self.fact('They take nothing from: %s' % join(never))
         self.grown(self.n.settler)
         for text in self.w.abilities(u, ('hand', 'ranged', 'building')).values():
-            self.add('- %s.' % text)
+            self.fact(text)
         self.attacks(self.n.settler)
-        self.add('- They build: %s.' % join([w.unit(b) for b in self.n.first if self.n.settler in self.n.makers[b] and self.n.is_building(b)]), '')
+        self.fact('They build: %s' % join([w.unit(b) for b in self.n.first if self.n.settler in self.n.makers[b] and self.n.is_building(b)]))
 
     def facts(self, u, building, made=True):
         """the plain values of one unit in one line"""
@@ -462,7 +557,7 @@ class Sheet:
             return
         who = join([self.w.who(c.text) for c in record.findall('contain') if self.w.members(c.text)])
         if who:
-            self.add('- Holds %s units inside: %s.' % (n(first or room), who))
+            self.fact('Holds %s units inside: %s' % (n(first or room), who))
 
     def animals(self, unit):
         """places for animals that fatten, and how fast each one does"""
@@ -479,10 +574,10 @@ class Sheet:
         if speed and places:
             text = join(['%s %s' % (self.w.unit(a), n(speed[a])) for a in mine])
             rest = sorted({v for a, v in speed.items() if a not in mine})
-            self.add('- Fattens herd animals, %s at a time. Food per second for each animal: %s.' % (
+            self.fact('Fattens herd animals, %s at a time. Food per second for each animal: %s' % (
                 n(places), '; '.join(x for x in (text, 'other herd animals of the map %s' % (n(rest[0]) if len(rest) == 1 else '%s to %s' % (n(rest[0]), n(rest[-1]))) if rest else '') if x)))
         elif places and any(self.w.source(k[1]) and unit in self.w.members(k[1]) for k in self.s.unit(self.n.settler, 0).all('rate') if len(k) > 1 and k[0] == 'gather'):
-            self.add('- %s villagers can work at one.' % n(places))
+            self.fact('%s villagers can work at one' % n(places))
 
     def makes(self, unit):
         by_age = collections.OrderedDict()
@@ -496,25 +591,25 @@ class Sheet:
             if not self.n.is_building(made):
                 by_age.setdefault(age, []).append(self.w.unit(made))
         if by_age:
-            self.add('- Trains: %s.' % '; '.join('from Age %s %s' % (ROMAN[a], join(by_age[a])) for a in sorted(by_age)))
+            self.fact('Trains: %s' % '; '.join('from Age %s %s' % (ROMAN[a], join(by_age[a])) for a in sorted(by_age)))
 
     def researches(self, units):
         here = {b[4] for u in units for b in self.s.buttons(u, LAST, usable=False) if b[3] == 'tech'}
         names = [self.w.tech(t['record']) for t in self.n.upgrades if t['record'] in here]
         if names:
-            self.add('- Upgrades here: %s.' % join(names))
+            self.fact('Upgrades here: %s' % join(names))
 
     def building(self, unit, age, origin=''):
         u = self.s.unit(unit, age)
         makers = [m for m in self.n.makers[unit] if m != unit]
-        self.add('- From Age %s: %s.' % (ROMAN[age], self.facts(u, True)))
+        self.fact('From Age %s: %s' % (ROMAN[age], self.facts(u, True)))
         if origin:
-            self.add('- %s.' % origin)
+            self.fact('%s' % origin)
         elif self.n.settler not in makers and makers:
-            self.add('- Built by: %s, not by villagers.' % join([self.w.unit(m) for m in makers]))
+            self.fact('Built by: %s, not by villagers' % join([self.w.unit(m) for m in makers]))
         shared = self.n.shared_limit(unit)
         if shared:
-            self.add('- The limit counts together with: %s.' % join(shared))
+            self.fact('The limit counts together with: %s' % join(shared))
         self.grown(unit, age)
         self.inside(unit)
         self.tell_abilities(unit, (), age)
@@ -526,32 +621,34 @@ class Sheet:
     def extras(self, unit, age):
         """powers, and buttons that a mod made"""
         for p in self.w.powers(unit):
-            self.add('- Power: %s.' % p)
+            self.fact('Power: %s' % p)
         stances = {low(t.findtext('protounitcommand')) for t in self.s.unit(unit, age).tactics}
         for _, _, _, kind, what in self.s.buttons(unit, LAST):
             if kind == 'command' and what in self.s.data.new and what not in stances and what in self.s.data.commands:
                 text = self.s.data.text(self.s.data.commands[what].findtext('rollovertextid'))
                 if text:
-                    self.add('- Button: "%s"' % text)
+                    self.fact('Button: "%s"' % text, end='')       # the mod's own words, with their own full stop
 
     def sections(self, items, tell):
         """one section for each name; the same name twice with the same facts is told once"""
         found = collections.OrderedDict()
-        for unit, *rest in items:
-            block, self.out = self.out, []
-            tell(unit, *rest)
-            block, self.out = self.out, block
-            found.setdefault(self.w.unit(unit), collections.OrderedDict()).setdefault(tuple(block), []).append(unit)
+        for unit, age, *rest in items:
+            keep, self.here = self.here, []
+            tell(unit, age, *rest)
+            block, self.here = self.here, keep
+            same = found.setdefault(self.w.unit(unit), collections.OrderedDict()).setdefault(tuple(b['text'] for b in block), dict(units=[], age=age, block=block))
+            same['units'].append(unit)
         for title, blocks in found.items():
-            for lines, units in blocks.items():
-                self.add('### %s' % title + (' (`%s`)' % self.s.data.units[units[0]].get('name') if len(blocks) > 1 else ''), '', *lines)
+            for x in blocks.values():
+                units = x['units']
+                made = self.n.is_building(units[0]) or bool(self.n.makers.get(units[0]))
+                self.entry(title, x['block'], records=[self.record(u) for u in units], twin=len(blocks) > 1, values=self.values(units[0], x['age'], made))
                 if len(units) > 1:
                     limit = self.s.unit(units[0], LAST).now('limit')
-                    self.add('- There are %d of this name with the same values%s.' % (len(units), ', each with its own limit' if limit else ''))
-                self.add('')
+                    self.fact('There are %d of this name with the same values%s' % (len(units), ', each with its own limit' if limit else ''))
 
     def buildings(self):
-        self.add('## Buildings', '')
+        self.section('buildings', 'Buildings')
         items = [(u, a) for u, a in sorted(self.n.first.items(), key=lambda x: x[1]) if self.n.is_building(u) and 'abstractwonder' not in self.s.data.types(u)]
         for u, a in self.n.extra.items():
             if self.n.is_building(u) and 'abstractwonder' not in self.s.data.types(u):
@@ -567,21 +664,24 @@ class Sheet:
                 by_name.setdefault(self.w.unit(unit), []).append((unit, age))
         if not by_name:
             return
-        self.add('## Wonders', '', 'Villagers build a wonder to reach the next age. "1 / 2 / 3 (built in Age I / II / III)" shows how the value grows with the age in which the wonder is built.', '')
+        self.section('wonders', 'Wonders')
+        self.say('Villagers build a wonder to reach the next age. "1 / 2 / 3 (built in Age I / II / III)" shows how the value grows with the age in which the wonder is built.')
         prices = collections.OrderedDict()
         for name, levels in by_name.items():
             text = []
             for x, a in levels:
                 u = self.s.unit(x, a)
-                text.append('- Age %s to %s: %s, %s s.' % (ROMAN[a], ROMAN[min(a + 1, LAST)], self.w.price(u), n(u.now('build', default=0))))
+                text.append('Age %s to %s: %s, %s s' % (ROMAN[a], ROMAN[min(a + 1, LAST)], self.w.price(u), n(u.now('build', default=0))))
             prices.setdefault(tuple(text), []).append(name)
         for text, names in prices.items():
-            self.add('Price%s:' % ('' if len(prices) == 1 else ' of ' + join(names)), '', *text, '')
+            self.say('Price%s:' % ('' if len(prices) == 1 else ' of ' + join(names)))
+            for line in text:
+                self.fact(line)
         for name, levels in by_name.items():
             unit, age = levels[0]
             u = self.s.unit(unit, age)
-            self.add('### %s' % name, '')
-            self.add('- %s hitpoints, limit %s.' % (n(u.now('hitpoints', default=0)), n(u.now('limit', default=0))))
+            self.entry(name, records=[self.record(x) for x, _ in levels], values=[self.values(x, a)[0] for x, a in levels])
+            self.fact('%s hitpoints, limit %s' % (n(u.now('hitpoints', default=0)), n(u.now('limit', default=0))))
             built = {x: (self.n.age_tech[x],) if x in self.n.age_tech else () for x, _ in levels}
             gifts = collections.OrderedDict()
             for x, a in levels:
@@ -590,7 +690,7 @@ class Sheet:
                         key = re.sub(r'\d+(\.\d+)?', '#', line)
                         gifts.setdefault(key, []).append((a, line))
             for found in gifts.values():
-                self.add('- When it is finished: %s.' % self.levels(found, levels))
+                self.fact('When it is finished: %s' % self.levels(found, levels))
             self.inside(unit)
             deeds, opens = collections.OrderedDict(), {}     # ability -> [(age in which the wonder was built, text)], and the later age that opens it
             for x, a in levels:
@@ -602,21 +702,20 @@ class Sheet:
                                 opens[action] = max(later, opens.get(action, 0))
             for action, found in deeds.items():
                 text = self.levels(sorted(found), levels)
-                self.add('- %s.' % ('From Age %s: %s' % (ROMAN[opens[action]], text[:1].lower() + text[1:]) if action in opens else text))
+                self.fact('%s' % ('From Age %s: %s' % (ROMAN[opens[action]], text[:1].lower() + text[1:]) if action in opens else text))
             self.extras(unit, age)
             for x, _ in levels[1:]:
                 more = [p for p in self.w.powers(x) if p not in self.w.powers(unit)]
                 for p in more:
-                    self.add('- Power: %s.' % p)
+                    self.fact('Power: %s' % p)
             made = collections.OrderedDict()
             for x, _ in levels:
                 for m, makers in self.n.makers.items():
                     if x in makers and not self.n.is_building(m):
                         made[m] = min(made.get(m, 9), makers[x])
             if made:
-                self.add('- Trains: %s.' % '; '.join('from Age %s %s' % (ROMAN[a], join([self.w.unit(m) for m in made if made[m] == a])) for a in sorted(set(made.values()))))
+                self.fact('Trains: %s' % '; '.join('from Age %s %s' % (ROMAN[a], join([self.w.unit(m) for m in made if made[m] == a])) for a in sorted(set(made.values()))))
             self.researches([x for x, _ in levels])
-            self.add('')
 
     @staticmethod
     def levels(found, levels):
@@ -631,25 +730,25 @@ class Sheet:
 
     def unit_block(self, unit, age, made_at):
         u = self.s.unit(unit, age)
-        self.add('- From Age %s%s: %s.' % (ROMAN[age], made_at, self.facts(u, False, bool(self.n.makers.get(unit)))))
+        self.fact('From Age %s%s: %s' % (ROMAN[age], made_at, self.facts(u, False, bool(self.n.makers.get(unit)))))
         army = self.w.army(unit)
         if army:
-            self.add('- One order brings %s.' % army)
+            self.fact('One order brings %s' % army)
         shared = self.n.shared_limit(unit) if u.now('limit') else ()
         if shared:
-            self.add('- The limit counts together with: %s.' % join(shared))
+            self.fact('The limit counts together with: %s' % join(shared))
         self.grown(unit, age)
         self.attacks(unit, age)
         self.tell_abilities(unit, ('hand', 'ranged', 'building'), age)
         sea = [(self.w.source(k[1]), v) for k, v in u.all('rate').items() if k[0] == 'gather' and len(k) == 2 and v and unit != self.n.settler and self.w.source(k[1])
                and u.on('gather') and u.actions.get('gather') is not None and low(u.actions['gather'].findtext('type')) == 'gather' and 'herdable' not in u.types]
         if sea:
-            self.add('- Gathers per second: %s.' % join(['%s from %s' % (n(v), p) for p, v in sea]))
+            self.fact('Gathers per second: %s' % join(['%s from %s' % (n(v), p) for p, v in sea]))
         self.extras(unit, age)
         self.inside(unit)
         ups = [t for t in self.n.upgrades if self.changed(unit, t['record'])]
         if ups:
-            self.add('- Upgrades: %s.' % join(['%s (Age %s)' % (self.w.tech(t['record']), ROMAN[t['age']]) for t in ups]))
+            self.fact('Upgrades: %s' % join(['%s (Age %s)' % (self.w.tech(t['record']), ROMAN[t['age']]) for t in ups]))
 
     def changed(self, unit, tech):
         """True when a technology really changes a value of this unit"""
@@ -660,7 +759,7 @@ class Sheet:
         return shown(a) != shown(b)
 
     def units(self):
-        self.add('## Units', '')
+        self.section('units', 'Units')
         items = []
         for unit, age in sorted(self.n.first.items(), key=lambda x: x[1]):
             if self.n.is_building(unit) or unit == self.n.settler:
@@ -682,46 +781,49 @@ class Sheet:
                 rows.setdefault(unit, []).append('Wonder: %s' % join([self.w.unit(x) for x in wonders]))
         if not rows:
             return
-        self.add('## Units and wagons that come only with a card or a wonder', '')
+        self.section('sent', 'Units and wagons that come only with a card or a wonder')
         for unit, origin in rows.items():
             u = self.s.unit(unit, self.n.extra.get(unit, 0))
             if 'abstractwagon' in u.types:
                 text = 'builds %s' % join([self.w.unit(b[4]) for b in self.s.buttons(unit, LAST, usable=False) if b[3] == 'unit' and b[4] in self.w.have], last=' or ')
             else:
                 text = self.facts(u, False, made=False)
-            self.add('- **%s**: %s. %s.' % (self.w.unit(unit), text, '. '.join(origin)))
-        self.add('')
+            self.item(self.w.unit(unit), text='%s. %s' % (text, '. '.join(origin)), records=[self.record(unit)], values=self.values(unit, self.n.extra.get(unit, 0), False))
 
-    def item(self, t):
+    def technology(self, t, before=''):
         """one technology with price, time and effect"""
         record = self.s.data.techs[t['record']]
         time, price = number(record.findtext('researchpoints'), 0), self.w.cost(record) or 'free'
         after = join([self.w.tech(a) for a in t['after'] if self.w.has_name(a)])
-        return '- **%s**, Age %s, %s%s%s: %s.' % (self.w.tech(t['record']), ROMAN[t['age']], price, ', %s s' % n(time) if time else '', ', after ' + after if after else '',
-                                                 '; '.join(self.n.deeds(t['record'], t['age'])) or NO_EFFECT)
+        return dict(name=self.w.tech(t['record']), note=', Age %s, %s%s%s' % (ROMAN[t['age']], price, ', %s s' % n(time) if time else '', ', after ' + after if after else ''),
+                    text='; '.join(self.n.deeds(t['record'], t['age'])) or NO_EFFECT, before=before, records=[self.record(t['record'])],
+                    values=dict(age=t['age'] + 1, cost=self.price(record), seconds=plain(time), after=[self.w.tech(a) for a in t['after'] if self.w.has_name(a)]))
 
     def upgrades(self):
-        self.add('## Upgrades', '')
+        self.section('upgrades', 'Upgrades')
         by_host = collections.OrderedDict()
         for t in self.n.upgrades:
             by_host.setdefault(join(dict.fromkeys(self.w.unit(h) for h in t['hosts'])), []).append(t)
         for host, techs in by_host.items():
-            self.add('### At: %s' % host, '')
-            routes, told = collections.OrderedDict(), set()
+            self.entry('At: %s' % host)
+            routes, told = collections.OrderedDict(), {}
             for t in techs:
                 record = self.s.data.techs[t['record']]
                 kinds = {kind_of(e) for e in self.w.effects(t['record'])}
                 if kinds and kinds <= {'upgradetraderoute', 'upgradealltraderoutes'}:
                     step = max(number(e.get('amount'), 0) for e in self.w.effects(t['record']))
-                    routes.setdefault((step, t['age'], self.w.cost(record), number(record.findtext('researchpoints'), 0)), []).append(self.w.tech(t['record']))
+                    routes.setdefault((step, t['age'], self.w.cost(record), number(record.findtext('researchpoints'), 0)), []).append(t['record'])
                     continue
-                line = self.item(t)
+                x = self.technology(t)
+                line = x['name'], x['note'], x['text']
                 if line not in told:
-                    self.add(line)
-                told.add(line)
-            for (step, age, price, time), names in sorted(routes.items()):
-                self.add('- **Trade route, step %s**, Age %s, %s, %s s. The name depends on the map: %s.' % (n(step), ROMAN[age], price, n(time), join(names)))
-            self.add('')
+                    self.item(**x)
+                    told[line] = self.here[-1]
+                else:
+                    told[line]['records'] += x['records']
+            for (step, age, price, time), techs in sorted(routes.items()):
+                self.item('Trade route, step %s' % n(step), ', Age %s, %s, %s s. The name depends on the map' % (ROMAN[age], price, n(time)), join([self.w.tech(x) for x in techs]),
+                          records=[self.record(x) for x in techs], values=dict(age=age + 1, cost=self.price(self.s.data.techs[techs[0]]), seconds=plain(time), after=[]))
 
     def age_ups(self):
         """politicians: age-up technologies that are not wonders"""
@@ -733,20 +835,21 @@ class Sheet:
                 if ages and self.w.has_name(name) and name in self.n.data.politicians and to.capitalize() in AGES:
                     rows.append((AGES.index(to.capitalize()), name))
         if rows:
-            self.add('## Age-ups', '')
+            self.section('ageups', 'Age-ups')
             for age, name in sorted(rows):
-                self.add('- To Age %s, **%s**: %s.' % (ROMAN[age], self.w.tech(name), '; '.join(self.w.lines([e for e in self.w.effects(name) if low(e.get('status')) != 'unobtainable'], age - 1)) or 'nothing more'))
-            self.add('')
+                self.item(self.w.tech(name), '', '; '.join(self.w.lines([e for e in self.w.effects(name) if low(e.get('status')) != 'unobtainable'], age - 1)) or 'nothing more',
+                          'To Age %s, ' % ROMAN[age], records=[self.record(name)], values=dict(age=age + 1))
 
     def cards(self):
         if not self.n.cards:
             return
-        self.add('## Home city cards', '', '%d cards. The number in brackets is how often a card can be sent.' % len(self.n.cards), '')
+        self.section('cards', 'Home city cards')
+        self.say('%d cards. The number in brackets is how often a card can be sent.' % len(self.n.cards))
         for age in range(len(AGES)):
             cards = [c for c in self.n.cards if c['age'] == age]
             if not cards:
                 continue
-            self.add('### Age %s' % ROMAN[age], '')
+            self.entry('Age %s' % ROMAN[age])
             for c in cards:
                 record = self.s.data.techs[c['record']]
                 notes = [times(c['count']) + (', again without limit in the last age' if c['again'] and c['count'] != '-1' else '')]
@@ -756,8 +859,9 @@ class Sheet:
                     notes.append('from home city level %d' % c['level'])
                 if c['needs']:
                     notes.append('after %s' % self.w.tech(c['needs']))
-                self.add('- **%s** (%s): %s.' % (self.w.tech(c['record']), '; '.join(notes), '; '.join(self.n.deeds(c['record'], age)) or self.leads_to(c)))
-            self.add('')
+                self.item(self.w.tech(c['record']), ' (%s)' % '; '.join(notes), '; '.join(self.n.deeds(c['record'], age)) or self.leads_to(c), records=[self.record(c['record'])],
+                          values=dict(age=age + 1, times=None if c['count'] == '-1' else int(number(c['count'], 1)), again_in_last_age=c['again'], level=c['level'],
+                                      cost={k: v for k, v in self.price(record).items() if 'shipment' not in k}, after=[self.w.tech(c['needs'])] if c['needs'] else []))
 
     def leads_to(self, card):
         """for a card without an effect in the data"""
@@ -769,7 +873,8 @@ class Sheet:
     def allies(self):
         if not self.n.allies:
             return
-        self.add('## Allies at the consulate', '', 'The player picks one of them.', '')
+        self.section('allies', 'Allies at the consulate')
+        self.say('The player picks one of them.')
         told = {}
         for a in self.n.allies:
             plain = [e for e in self.w.effects(a['record']) if kind_of(e) != 'enable' and low(e.get('type')) != 'techstatus']
@@ -777,11 +882,11 @@ class Sheet:
             told[a['record']] = [x for x in dict.fromkeys(deeds) if x != NOTHING and not x.startswith(('Unlocks: ', 'Opens: '))]
         shared = [x for x in told[self.n.allies[0]['record']] if len(told) > 1 and all(x in y for y in told.values())]
         for line in shared:
-            self.add('- With every ally: %s.' % (line[:1].lower() + line[1:]))
-        self.add('')
+            self.fact('With every ally: %s' % (line[:1].lower() + line[1:]))
         for a in self.n.allies:
             record, armies, techs = self.s.data.techs[a['record']], [], []
-            self.add('### %s' % self.w.tech(a['record']), '', '- From Age %s: %s.' % (ROMAN[a['age']], self.w.cost(record) or 'free'))
+            self.entry(self.w.tech(a['record']), records=[self.record(a['record'])], values=[dict(age=a['age'] + 1, cost=self.price(record))])
+            self.fact('From Age %s: %s' % (ROMAN[a['age']], self.w.cost(record) or 'free'))
             for e in self.w.effects(a['record']):
                 if kind_of(e) == 'enable' and number(e.get('amount'), 0) > 0:
                     armies += [t for t in targets(e) if t in self.s.data.units]
@@ -793,15 +898,16 @@ class Sheet:
             armies = [u for u in armies if u in buttons] or armies
             for line in told[a['record']]:
                 if line not in shared:
-                    self.add('- %s.' % line)
+                    self.fact(line)
             for u in dict.fromkeys(armies):
-                unit = self.s.unit(u, int(self.s.unit(u, LAST).now('age', default=0)), (a['record'],))
+                first = int(self.s.unit(u, LAST).now('age', default=0))
+                unit = self.s.unit(u, first, (a['record'],))
                 army = self.w.army(u)
-                self.add('- Soldiers: **%s**%s, from Age %s, %s, %s s%s.' % (self.w.unit(u), ' (%s)' % army if army and army != '1 ' + self.w.unit(u) else '', ROMAN[int(unit.now('age', default=0))],
-                                                                           self.w.price(unit), n(unit.now('train', default=0)), ', limit %s' % n(unit.now('limit')) if unit.now('limit') else ''))
+                self.item(self.w.unit(u), '%s, from Age %s, %s, %s s%s' % (' (%s)' % army if army and army != '1 ' + self.w.unit(u) else '', ROMAN[int(unit.now('age', default=0))], self.w.price(unit),
+                                                                          n(unit.now('train', default=0)), ', limit %s' % n(unit.now('limit')) if unit.now('limit') else ''),
+                          before='Soldiers: ', records=[self.record(u)], values=self.values(u, first, True, (a['record'],)))
             for t in dict.fromkeys(techs):
-                self.add('- Technology: ' + self.item(dict(record=t, age=self.age_of(t), after=[]))[2:])
-            self.add('')
+                self.item(**self.technology(dict(record=t, age=self.age_of(t), after=[]), 'Technology: '))
 
     def age_of(self, tech):
         """the age that the conditions of a technology ask for"""
@@ -814,7 +920,7 @@ class Sheet:
         return max(ages)
 
     def limits(self):
-        self.add('## Limits', '', '| Unit or building | Limit | Raised by |', '|---|---|---|')
+        self.section('limits', 'Limits')
         raised = collections.defaultdict(list)
         wonders = [dict(record=t, name=self.w.unit(x)) for x, t in self.n.age_tech.items() if x in self.n.first]
         rules = [dict(record=t, name=self.w.when(t).replace('When the player has ', '')) for t in self.s.unknown]
@@ -833,9 +939,7 @@ class Sheet:
                 text = values[0][1] + ''.join(', Age %s %s' % (ROMAN[a], v) for a, v in values[1:])
                 shared = self.n.shared_limit(unit)
                 rows[self.w.unit(unit), text + (' together with %s' % join(shared) if shared else ''), join(raised[unit])] = 1
-        for row in rows:
-            self.add('| %s | %s | %s |' % row)
-        self.add('')
+        self.table(('Unit or building', 'Limit', 'Raised by'), rows)
 
     def _all_effects(self, tech, seen=()):
         for e in self.w.effects(tech):
@@ -849,40 +953,46 @@ class Sheet:
         for name in self.s.unknown:
             lines = self.w.lines(self.w.effects(name), self.s.unknown[name])
             if lines and lines[0] != NOTHING:
-                rows.append('- %s: %s.' % (self.w.when(name), '; '.join(x[:1].lower() + x[1:] for x in lines)))
+                rows.append('%s: %s' % (self.w.when(name), '; '.join(x[:1].lower() + x[1:] for x in lines)))
         if rows:
-            self.add('## Rules that wait for something in the match', '', *rows, '')
+            self.section('rules', 'Rules that wait for something in the match')
+            for row in rows:
+                self.fact(row)
 
     def not_known(self):
-        self.add('## What the script does not work out', '')
+        self.section('unknown', 'What the script does not work out')
         for u in self.n.first:
             for e in self.s.unit(u, LAST).skipped:
                 self.w.loose.setdefault('effect "%s"' % (e.get('subtype') or e.get('type')), 'on %s' % self.w.unit(u))
         for kind, example in sorted(self.w.loose.items()):
-            self.add('- %s, for example: %s.' % (capital(kind), example))
-        self.add('- Special rules of single maps, treaty and other game modes.',
-                 '- Whether a fact is good for the game: that is for the player to judge.', '')
+            self.fact('%s, for example: %s' % (capital(kind), example))
+        self.fact('Special rules of single maps, treaty and other game modes')
+        self.fact('Whether a fact is good for the game: that is for the player to judge')
 
     def records(self):
-        self.add('## Names in the data', '', 'For whoever changes the files. The name on the screen, then the record.', '')
-        names = collections.OrderedDict()
-        for u in list(self.n.first) + [u for u in self.n.extra]:
-            names.setdefault(self.w.unit(u), []).append(self.s.data.units[u].get('name'))
-        self.add('**Units and buildings**: ' + '; '.join('%s = `%s`' % (k, '`, `'.join(v)) for k, v in sorted(names.items())) + '.', '')
-        for title, items in (('Upgrades', self.n.upgrades), ('Cards', self.n.cards), ('Allies', self.n.allies)):
-            names = collections.OrderedDict()
-            for item in items:
-                names.setdefault(self.w.tech(item['record']), []).append(self.s.data.techs[item['record']].get('name'))
+        self.section('names', 'Names in the data')
+        self.say('For whoever changes the files. The name on the screen, then the record.')
+        units = [(self.w.unit(u), u) for u in list(self.n.first) + list(self.n.extra)]
+        for title, items in [('Units and buildings', units)] + [(k, [(self.w.tech(x['record']), x['record']) for x in v]) for k, v in
+                                                                (('Upgrades', self.n.upgrades), ('Cards', self.n.cards), ('Allies', self.n.allies))]:
+            names = collections.defaultdict(list)
+            for name, record in items:
+                names[name].append(self.record(record))
             if names:
-                self.add('**%s**: ' % title + '; '.join('%s = `%s`' % (k, '`, `'.join(v)) for k, v in sorted(names.items())) + '.', '')
+                self.here.append(dict(kind='names', title=title, names=dict(sorted(names.items()))))
+
+
+def collect(civ, mods, game=None):
+    """the sheet of a nation: .data() for a program, .text() for a reader"""
+    data = Data(mods, game)
+    if civ.lower() not in data.civs:
+        raise SystemExit('no nation %r in the data; there are: %s' % (civ, ', '.join(sorted(data.civs))))
+    return Sheet(Nation(data, civ))
 
 
 def make(civ, mods, game=None):
     """the text of the sheet"""
-    data = Data(mods, game)
-    if civ.lower() not in data.civs:
-        raise SystemExit('no nation %r in the data; there are: %s' % (civ, ', '.join(sorted(data.civs))))
-    return Sheet(Nation(data, civ)).text()
+    return collect(civ, mods, game).text()
 
 
 def trace(civ, mods, name, game=None):
@@ -916,8 +1026,8 @@ def main(argv=None):
     p.add_argument('civ')
     p.add_argument('--mod', action='append', default=[], help='folder that holds data/, the mod with the highest priority first')
     p.add_argument('--game', help='a folder of plain XML files instead of the installed game (for tests)')
-    p.add_argument('--out')
-    p.add_argument('--check')
+    p.add_argument('--out', help='.md for the readable sheet, .json for the same facts as data')
+    p.add_argument('--check', help='a file that --out wrote')
     p.add_argument('--trace')
     a = p.parse_args(argv)
     sys.stdout.reconfigure(encoding='utf-8')
@@ -928,7 +1038,8 @@ def main(argv=None):
         if a.trace:
             print(trace(a.civ, a.mod, a.trace, a.game))
             return 0
-        text = make(a.civ, a.mod, a.game)
+        found = collect(a.civ, a.mod, a.game)
+        text = dump(found.data()) if (a.check or a.out or '').lower().endswith('.json') else found.text()
     except NoGame as e:
         print('The original game is not on this machine: %s' % e, file=sys.stderr)
         return 2
