@@ -169,11 +169,11 @@ and the like) have no grant in vanilla and need none. `abilitytool.py plan`
 emits the line when vanilla grants the original; `verify` fails when it is
 missing.
 
-## F. The extension shadow tech - must be at the TOP of techtreemods
+## F. The extension shadow tech
 
-`UNOBTAINABLE` + `<flag>Shadow</flag>`, placed beside `zpAustrianHabsburgs` /
-`zpExtendedInuits`. **Command-swap techs do not take effect from further down
-the file.**
+Use `UNOBTAINABLE` and `<flag>Shadow</flag>`. Keep the existing extensions in their
+[protected order](../aoe-xml/references/top-records.md). For new swaps follow the
+[data editing standards](../aoe-xml/references/data-xml.md#data-editing-standards).
 
 ```xml
 <effect type="CommandRemove" command="deNat<X>Ability"> ... </effect>

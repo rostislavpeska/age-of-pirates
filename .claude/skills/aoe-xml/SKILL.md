@@ -28,19 +28,17 @@ Both families load once per process: **every change needs a full game restart** 
 
 ## Placement convention (unless the user says otherwise)
 
-New records go at the **end of the real content, directly above the file's first long TEST / commented block**,
-ids continuing the real sequence. Never beside an older related record.
+Follow the [data editing standards](references/data-xml.md#data-editing-standards) and check the
+[protected order](references/top-records.md) before inserting anything.
 
 | file | insert above | id / key |
 |---|---|---|
-| `data/protomods.xml` | `<!--TEST AND TEMPORARY CONTENT-->` | `id` = `dbid` = last real id + 1 (21175 today) |
+| `data/protomods.xml` | `<!--TEST AND TEMPORARY CONTENT-->` | `id` = `dbid` |
 | `data/techtreemods.xml` | `<!--TEST TECHS-->` | techs are keyed by `name` |
-| `data/strings/english/stringmods.xml` | the Christmas/test comment block at the end of NEW STRINGS | `_locid` = last real id + 1 (503439 today); display, editor, rollover as separate ids |
+| `data/strings/english/stringmods.xml` | the Christmas/test comment block at the end of NEW STRINGS | `_locid`; display, editor, rollover as separate ids |
 | `data/protounitcommandmods.xml`, `abilities/abilitymods.xml`, `randomnamemods.xml`, `nuggetmods.xml` ... | end of file, before any trailing comment block | keyed by `name` (abilitymods: the lower-case proto name as the element) |
 | `sound/<proto lowercase>_snds.xml` | own file | file name = lower-case proto name |
 | `art/<area>/<name>/` | own folder: `<name>.xml` + `<name>.material` (+ `.gr2`, `textures/` only for mod-made textures) | animfile path in the proto = `<area>\<name>\<name>.xml` |
-
-**Top-of-file exceptions exist**: records the rest of the file depends on (ownership/probe techs, shadow techs that many later records reference, `mergeMode='replace'` overrides of vanilla ids) sit at the top and the file's own header comment says so. Read the first 60 lines of the file before inserting; ask when the user has not said where a record belongs and it is not a plain addition.
 
 Overriding a vanilla record: same id, `mergeMode='replace'` (protomods has one: `CommunityPlaza`). Never re-declare a vanilla id without it.
 

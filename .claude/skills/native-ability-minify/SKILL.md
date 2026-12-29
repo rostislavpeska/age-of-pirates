@@ -95,9 +95,8 @@ Both variants exist at once. Which one the player can cast is decided by the
 The vanilla `<ability>` is rewritten with `mergemode="replace"` to point at the
 Big gate — it *keeps* `usebigabilitybutton3`. Only the new twin drops it.
 
-The extension shadow tech then does the swap, and it belongs near the **top** of
-`techtreemods.xml` alongside `zpSpanishHabsburgs` / `zpAustrianHabsburgs`.
-Command-swap techs do not take effect from further down the file.
+The extension shadow tech does the swap. Follow the
+[placement guidance for new swaps](../aoe-xml/references/data-xml.md#data-editing-standards).
 
 ```xml
 <effect type="CommandRemove" command="deNatInuitArcticAcclimation">
