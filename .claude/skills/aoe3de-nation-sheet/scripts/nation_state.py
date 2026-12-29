@@ -189,25 +189,26 @@ class Start:
                         out[low(e.get(key))] = e.get('newname')
         return out
 
-    def buttons(self, name, age, usable=True):
-        """[(page, column, row, kind, what)]: kind is 'unit', 'tech' or 'command'; only what this nation can use at this age, or all of them"""
+    def buttons(self, name, age, usable=True, only=None):
+        """[(page, column, row, kind, what)]: kind is 'unit', 'tech' or 'command'; only what this nation can use at this age, or all of them.
+        only='unit' leaves the other kinds out: a walk over everything that can be trained then takes a fraction of the time"""
         unit = self.unit(name, age)
         if unit is None:
             return []
         out = collections.OrderedDict()
         for tag, kind in (('train', 'unit'), ('tech', 'tech'), ('command', 'command')):
-            for b in unit.record.findall(tag):
+            for b in unit.record.findall(tag) if only in (None, kind) else ():
                 out[kind, low(b.text)] = place(b)
         for _, _, e in unit.effects:
             what = low(e.get('type'))
             if what in ('commandadd', 'commandremove'):
                 for attribute, kind in (('proto', 'unit'), ('tech', 'tech'), ('command', 'command')):
-                    if e.get(attribute):
+                    if e.get(attribute) and only in (None, kind):
                         if what == 'commandadd':
                             out[kind, low(e.get(attribute))] = place(e)
                         else:
                             out.pop((kind, low(e.get(attribute))), None)
-            elif kind_of(e) == 'addtrain':
+            elif kind_of(e) == 'addtrain' and only in (None, 'unit'):
                 out['unit', low(e.get('unittype'))] = place(e)
         return sorted((at + (kind, what) for (kind, what), at in out.items() if not usable or self._usable(kind, what, age)))
 
@@ -218,6 +219,16 @@ class Start:
         if kind == 'tech':
             return self.status_at(what, age) == 'obtainable'
         return True
+
+
+class NoNation:
+    """in the place of Start: Unit(NoNation(data), name, age) is a unit as its record says, without the technologies of a nation"""
+
+    def __init__(self, data):
+        self.data = data
+
+    def effects_on(self, *_):
+        return []
 
 
 def place(e):

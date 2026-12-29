@@ -51,6 +51,7 @@ STAT = {'hitpoints': 'hitpoints', 'trainpoints': 'training time', 'buildpoints':
         'damageforallhandlogicactions': 'hand damage', 'damageforallrangedlogicactions': 'ranged damage', 'conversionresistance': 'resistance to conversion'}
 SILENT = {'updatevisual', 'copyunitportraitandicon', 'copytechicon', 'unithelpoverride', 'setname', 'textoutput', 'textoutputtechname', 'texteffectoutput',
           'sound', 'setage', 'setunittype', 'displayedrange', 'setcivrelation', 'attackpriority', 'initialresource', 'forbidtech', 'replaceunit', 'uiaction'}
+POWER = 0.5                                      # seconds: no unit attacks this fast by itself; the shots of a power are 0.05 seconds apart
 # auras: what the action changes
 AURA = {'gatherrate': 'gather', 'buildrate': 'build', 'autogatherrate': 'trickle', 'damage': 'damage', 'maxhp': 'hitpoints', 'basehp': 'hitpoints', 'speed': 'speed',
         'trainrate': 'train', 'workrate': 'work', 'rof': 'time between attacks', 'los': 'sight', 'armor': 'armour'}
@@ -238,8 +239,8 @@ class Words:
             parts.append('every %s s' % n(unit.now('rof', a)))
         if unit.now('damagearea', a):
             parts.append('hits an area of %s' % n(unit.now('damagearea', a)))
-        shots = number(x.findtext('displayednumberprojectiles'), 1) if x is not None else 1
-        if shots and shots > 1:
+        shots = self.shots(unit, a)
+        if shots > 1:
             parts.append('shown with %s shots' % n(shots))
         bonus = collections.OrderedDict()
         for (act, on), v in sorted(unit.all('bonus').items()):
@@ -249,7 +250,14 @@ class Words:
             parts.append('×%s against %s' % (n(v), join(bonus[v], 6)))
         return ', '.join(parts)
 
-    def stances(self, unit, action):
+    @staticmethod
+    def shots(unit, action):
+        """how many shots one attack has; each of them does the full damage"""
+        x = unit.actions.get(action)
+        return x is not None and number(x.findtext('displayednumberprojectiles'), 1) or 1
+
+    @staticmethod
+    def stances(unit, action):
         """(the stances that are open at this age and use the action, True if the first open stance is one of them)"""
         opened = []
         for t in unit.tactics:
@@ -262,6 +270,32 @@ class Words:
                 opened.append((name, {low(x.text) for x in t.findall('action')}))
         using = [name for name, actions in opened if low(action) in actions]
         return using, bool(opened) and low(action) in opened[0][1], len(opened)
+
+    @classmethod
+    def own_attacks(cls, unit, normal=False):
+        """{'ranged': action, 'hand': action, 'building': action}: the attacks a unit uses by itself. Of each kind the one with the highest priority in
+        the first of its stances that has one. normal=True passes over what is no normal attack: one that works only against treasure guardians, one that has to
+        charge first, and the shots of a power, which the data repeat every 0.05 seconds (a broadside, a ram)."""
+        def special(a):
+            x = unit.actions.get(a)
+            return ((unit.now('rof', a) or 1) < POWER or {k[2] for k in unit.value if k[:2] == ('rate', a)} == {'guardian'}
+                    or x is not None and number(x.findtext('chargeaction'), 0))
+        order, out = [(t.text or '').strip() for t in unit.tactics], {}
+        for logic in ('ranged', 'hand', 'building'):
+            using = [(a, cls.stances(unit, a)[0]) for a in unit.actions if cls.logic(unit, a) == logic and unit.on(a)]
+            using = [(a, names[0]) for a, names in using if names and not (normal and special(a))]
+            if using:
+                out[logic] = min(using, key=lambda x: (order.index(x[1]), -cls.priority(unit, x[1], x[0])))[0]
+        return out
+
+    @staticmethod
+    def priority(unit, stance, action):
+        for t in unit.tactics:
+            if (t.text or '').strip() == stance:
+                for x in t.findall('action'):
+                    if low(x.text) == action:
+                        return number(x.get('priority'), 0)
+        return 0
 
     def stance_name(self, unit, stance):
         for t in unit.tactics:

@@ -1,6 +1,6 @@
 ---
 name: aoe3de-nation-sheet
-description: "Read this before stating any fact about a playable AoE3 DE nation (what villagers gather, what a building shoots, limits, costs, cards), and use it to write or refresh a nation's sheet: one page worked out from the game data after the whole start has run. Use for 'can they hunt', 'does this house shoot', nation documentation, or a failing nation-sheet test."
+description: "Read this before stating any fact about a playable AoE3 DE nation (what villagers gather, what a building shoots, limits, costs, cards), and use it to write or refresh a nation's sheet: one page worked out from the game data after the whole start has run. Also compares every soldier, cannon and warship of a nation with the original units of the same job. Use for 'can they hunt', 'does this house shoot', 'is this unit too strong', a balance table, nation documentation, or a failing nation-sheet test."
 ---
 
 # Nation sheet
@@ -35,6 +35,23 @@ python .claude/skills/aoe3de-nation-sheet/scripts/nation_sheet.py <Civ> --mod <f
 - `--trace` answers "where does this value come from": every effect on the unit in order, then the value and the record.
 - A file name that ends in `.json` gives the same facts as data, for `--out` and for `--check`.
 - One nation takes a few seconds. The original game is read straight from its archives; nothing is extracted.
+
+## Is a unit too strong? The balance table
+
+```powershell
+python .claude/skills/aoe3de-nation-sheet/scripts/nation_balance.py <Civ> --mod <folder> --out <table.md or table.json>
+python .claude/skills/aoe3de-nation-sheet/scripts/nation_balance.py <Civ> --mod <folder> --unit <unit>
+```
+
+- It changes nothing. Beside each soldier, cannon and warship it sets the original units with the same job: lowest, middle, highest,
+  the closest one, and a mark where the unit lies outside all of them. Once for its first age, once for Age IV, with the level
+  upgrades of that age on both sides. Then fights, one against one and with armies of equal cost.
+- The unit types of the game give the job (`JOBS` in the script). A unit without a job is named at the end of the table.
+- **The table is full of numbers of the original game: keep it out of Git.** About 20 seconds for a nation.
+- A number that surprises you is first a question about the script. Two such cases are built in now: some attacks have several
+  shots (`displayednumberprojectiles`, each does the full damage), and the broadside of a ship is a power, not its normal attack.
+- What it leaves out stands at the top of every table: area damage, missed shots, powers, home city cards, and how people play.
+- Only two units, base values, one attack each: `scripts/tools/ttk_calc.py <unit> <unit>` of this repository. It reads the same live data.
 
 ## What belongs where
 
@@ -92,6 +109,7 @@ assert Sheet(Nation(data, CIV)).text() == SHEET.read_text(encoding='utf-8'), 'ma
 | `nation_state.py` | runs the start and the age-ups; `unit(name, age)` gives the values at that age |
 | `nation_words.py` | turns effects and abilities into plain sentences |
 | `nation_sheet.py` | collects the facts as data, makes the page from it; the command line |
+| `nation_balance.py` | compares the units of a nation with the original ones; the fights |
 
 - The civ entry names one technology for each age. Its effects run in order; one that activates another technology runs
   that one at once, whole.
@@ -119,7 +137,8 @@ assert Sheet(Nation(data, CIV)).text() == SHEET.read_text(encoding='utf-8'), 'ma
 - Whether a fact is good for the game is for the player to judge.
 
 Before this was written, these were searched and reused where they fit: `aoe3de-bar-archives` (reads the archives),
-`aoe3de-anim-viewer` `proto_resolve.py` (merges unit records). Nothing here followed a start or described a nation.
+`aoe3de-anim-viewer` `proto_resolve.py` (merges unit records). Nothing here followed a start or described a nation. Before the
+balance table: `ttk_calc.py` compares two records, and nothing compared a nation with the others.
 
 Related: **aoe3de-new-civ** (build a nation), **aoe3de-multi-mod** (which mod wins), **aoe3de-bar-archives**,
 **aoe3de-reference**.

@@ -7,8 +7,8 @@ UNIT_A = "zpSPCQueenAnne"
 UNIT_B = "deMercDhow"
 
 # Optional overrides (set to None to use defaults inside ttk_calc)
-PROTOMODS = None  # e.g., r"data/protomods.xml"
-PROTOY = None     # e.g., r"scripts/source/protoy.xml"
+PROTOY = None     # None reads the installed game with this mod on top; else a protoy.xml, extracted today
+PROTOMODS = None  # only with PROTOY, e.g., r"data/protomods.xml"
 
 # Force a specific protoaction name per unit (leave as None to auto-pick best non-special attack)
 # Valid values must match an attack name present on the unit (see --show-attacks). If specified but
