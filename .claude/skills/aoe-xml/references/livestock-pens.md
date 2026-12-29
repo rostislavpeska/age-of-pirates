@@ -47,7 +47,7 @@ Minutes until a goat is full (50 to 300 food), calculated with its own growth ad
 
 | Building | What it is |
 |---|---|
-| `zpSPCTownMill` (Paris, London, Florence and other city maps) | captured, cannot be destroyed; 10 places; gives the owner's whole team 2 food per second by itself (`parisbuilding.tactics`, `autogatherteam`); a magnet; trains nothing. The animals' lists name it at half the pen speed |
+| `zpSPCTownMill` (Paris, London, Florence and other city maps) | captured, cannot be destroyed; 10 places; gives the owner's whole team 2 food per second by itself (`parisbuilding.tactics`, `autogatherteam`); a magnet; trains nothing. Every animal eats there at half its own pen speed, and every improvement that names the Livestock Pen names the mill with the same percentage: always half the pen (guard: `test_herd_pen_speeds.py`) |
 | `zpSPCAztecGranary` | the same idea, 2.5 food per second, trains sheep, full pen speed |
 | `zpLivestockPenClone` | a copy of the pen, full pen speed |
 
@@ -55,10 +55,10 @@ All 17 herd animals carry the three names in `protomods.xml`.
 
 Known faults, nothing changed yet:
 
-- Goat and Cow have the sheep's numbers at the mill (0.25, half a pen would be 0.375 and 0.5) and at the granary (0.5, a pen is 0.75 and 1).
-- No improvement names these buildings. The granary even sells Selective Breeding, which does nothing for the animals that eat there.
+- Goat and Cow have the sheep's 0.5 at the granary (a pen is 0.75 and 1). The same fault at the mill is repaired.
+- No improvement names the granary. It even sells Selective Breeding, which does nothing for the animals that eat there.
 - Our records for Sheep, Goat and Cow write `GatherHacienda` without the Hacienda. If the game replaces the list, these three get nothing at a
-  Mexican Hacienda. Not seen in a match; the other animals keep both.
+  Mexican Hacienda. Not seen in a match; the other animals keep both. The Cow also has the sheep's numbers there (wood 0.15 instead of 0.25).
 
 ## Recipe: make a house a pen
 

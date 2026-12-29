@@ -38124,6 +38124,9 @@
       <effect type="Data" amount="1.25" subtype="WorkRate" action="Gather" unittype="ypVillage" relativity="BasePercent">
         <target type="ProtoUnit">Herdable</target>
       </effect>
+      <effect type="Data" amount="1.25" subtype="WorkRate" action="Gather" unittype="zpSPCTownMill" relativity="BasePercent" hidetooltip="">
+        <target type="ProtoUnit">Herdable</target>
+      </effect>
       <effect type="Data" amount="1.25" subtype="InventoryRate" action="GatherHacienda" unittype="deHacienda" relativity="BasePercent">
         <target type="ProtoUnit">Herdable</target>
       </effect>
@@ -39293,6 +39296,45 @@
       </effect>
       <effect type="Data" amount="7.00" subtype="BuildLimit" relativity="Absolute">
         <target type="ProtoUnit">zpNatWelshLongbowman</target>
+      </effect>
+    </effects>
+  </tech>
+  <!-- Livestock improvements of the original at the captured town mill (zpSPCTownMill: Paris, London, Florence and other cities). An
+       improvement names every pen one by one. The mill gives half the speed of a Livestock Pen, and each percentage is a part of that
+       half, so the mill stays at half the pen at every step. Welsh Drovers has its line in its own record.
+       Test: scripts/tools/tests/test_herd_pen_speeds.py -->
+  <tech name="SelectiveBreeding">
+    <effects>
+      <effect mergemode="add" type="Data" action="Gather" amount="1.25" subtype="WorkRate" unittype="zpSPCTownMill" relativity="BasePercent" hidetooltip="">
+        <target type="ProtoUnit">Herdable</target>
+      </effect>
+    </effects>
+  </tech>
+  <tech name="HCFatterSheepTeam">
+    <effects>
+      <effect mergemode="add" type="Data" action="Gather" amount="1.20" subtype="WorkRate" unittype="zpSPCTownMill" relativity="BasePercent" hidetooltip="">
+        <target type="ProtoUnit">Herdable</target>
+      </effect>
+    </effects>
+  </tech>
+  <tech name="HCStockyards">
+    <effects>
+      <effect mergemode="add" type="Data" action="Gather" amount="1.30" subtype="WorkRate" unittype="zpSPCTownMill" relativity="BasePercent" hidetooltip="">
+        <target type="ProtoUnit">Herdable</target>
+      </effect>
+    </effects>
+  </tech>
+  <tech name="NatXPNavajoShepherds">
+    <effects>
+      <effect mergemode="add" type="Data" action="Gather" amount="1.30" subtype="WorkRate" unittype="zpSPCTownMill" relativity="BasePercent" hidetooltip="">
+        <target type="ProtoUnit">Herdable</target>
+      </effect>
+    </effects>
+  </tech>
+  <tech name="YPNatUdasiNewYear">
+    <effects>
+      <effect mergemode="add" type="Data" action="Gather" amount="1.10" subtype="WorkRate" unittype="zpSPCTownMill" relativity="BasePercent" hidetooltip="">
+        <target type="ProtoUnit">Herdable</target>
       </effect>
     </effects>
   </tech>
