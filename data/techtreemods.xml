@@ -115,6 +115,28 @@
     </effects>
   </tech>
 
+  <!-- The native Hongyipao cannon has its Veteran step from the Fortress Age on, free, as the Cuirassier of the original game
+       (VeteranCuirassierShadow): every player gets it once, however the cannon comes. The Guard step is Notorious Wokou
+       (zpNatHonoredWokou); Bloodthirsty Wokou does not raise the cannon.
+       KEEP AT THE TOP OF THE FILE - see the note on zpNeutralCathedralSelectableP1. -->
+  <tech name="zpVeteranKoreanBombardShadow" type="Normal">
+    <dbid>408221</dbid>
+    <researchpoints>0.0000</researchpoints>
+    <status>OBTAINABLE</status>
+    <flag>Shadow</flag>
+    <prereqs>
+      <techstatus status="Active">Fortressize</techstatus>
+    </prereqs>
+    <effects>
+      <effect type="Data" amount="1.20" subtype="Hitpoints" relativity="BasePercent">
+        <target type="ProtoUnit">zpKoreanBombard</target>
+      </effect>
+      <effect type="Data" amount="1.20" subtype="Damage" allactions="1" relativity="BasePercent">
+        <target type="ProtoUnit">zpKoreanBombard</target>
+      </effect>
+    </effects>
+  </tech>
+
   <tech name="zpNatDryDock" type="Normal">
     <dbid>40320</dbid>
     <displaynameid>500768</displaynameid>
@@ -4052,6 +4074,12 @@
 			<techstatus status ="active">zpNatDisciplinedWokou</techstatus>
 		</prereqs>
 		<effects>
+      <effect type="Data" amount="1.40" subtype="Hitpoints" relativity="BasePercent">
+        <target type="ProtoUnit">zpKoreanBombard</target>
+      </effect>
+      <effect type="Data" amount="1.40" subtype="Damage" allactions="1" relativity="BasePercent">
+        <target type="ProtoUnit">zpKoreanBombard</target>
+      </effect>
 			<effect type ="Data" amount ="1.40" subtype ="Hitpoints" relativity ="BasePercent">
 				<target type ="ProtoUnit">zpNatWokouPirate</target></effect>
 			<effect type ="Data" amount ="1.40" subtype ="Damage" allactions ="1" relativity ="BasePercent">
