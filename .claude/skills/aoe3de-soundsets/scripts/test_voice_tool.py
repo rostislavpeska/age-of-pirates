@@ -220,6 +220,14 @@ class Level(unittest.TestCase):
             self.assertAlmostEqual(top, -12.8, delta=0.3)
             self.assertLessEqual(peak, v.MAX_PEAK_DB + 0.01)
 
+    def test_words_that_are_too_loud_come_down_and_the_loudest_part_stays(self):
+        loud, soft = buzz(0.5, CUT), buzz(0.5, CUT, 0.09)                     # 7 dB apart, no quiet word in between
+        x = Finished.pad(np.concatenate([loud, soft] * 4), CUT)
+        plain = v.loudness(v.level(x, (-12.8, -40.0), CUT), CUT)
+        _, top, body = v.loudness(v.level(x, (-12.8, -40.0, plain[2] - 0.8), CUT), CUT)
+        self.assertAlmostEqual(body, plain[2] - 0.8, delta=0.3)
+        self.assertAlmostEqual(top, -12.8, delta=0.3)
+
 
 class Leader(unittest.TestCase):
     """The chat lines of a computer leader: whole sentences, MP3, held against the leaders of the game."""
@@ -301,6 +309,11 @@ class Leader(unittest.TestCase):
         self.assertFalse(v.same_words(heard, self.TEXT, 'ko'))
         self.assertEqual([v.in_letters(n) for n in (0, 19, 20, 49, 100, 215)],
                          ['zero', 'nineteen', 'twenty', 'forty nine', 'one hundred', 'two hundred fifteen'])
+
+    def test_one_korean_word_does_not_shrink_an_english_line(self):
+        latin, mixed = 'My town is dwijuk-bakjuk! All upside down!', 'My town is 뒤죽박죽! All upside down!'
+        self.assertGreater(v.weight(mixed), 0.7 * v.weight(latin))           # was 4: the cutter took the next line with it
+        self.assertEqual(v.weight('돌격하라!'), 4)
 
     def test_an_unknown_kind_stops(self):
         (self.root / 'v.json').write_text(json.dumps(dict(self.voice(), kind='king')), encoding='utf-8')

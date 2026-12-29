@@ -138,7 +138,9 @@ def syllables(text):
 
 
 def weight(text):
-    return syllables(text) or len(bare(text))
+    """How long a line is: syllables in Korean, letters in English. An English line may hold one Korean word."""
+    korean, letters = syllables(text), len(bare(text))
+    return korean if 2 * korean > letters else letters
 
 
 def scene_text(blocks):
@@ -420,7 +422,8 @@ def targets(folder, like, kinds):
 
 
 def level(x, target, rate=GAME_RATE, peak=MAX_PEAK_DB):
-    """One gain sets the loudest 200 ms. Then only quiet speech is lifted, never silence, until the body fits. Last, only the
+    """One gain sets the loudest 200 ms. Then only quiet speech is lifted, never silence, until the body fits;
+    words louder than the third number of the target are lowered the same way. Last, only the
     peaks are rounded off: a curve over the whole line made it up to 2.5 dB louder than the reference (2026-12-29)."""
     top, body = target[:2]
 
@@ -442,6 +445,15 @@ def level(x, target, rate=GAME_RATE, peak=MAX_PEAK_DB):
             else:
                 hi = mid
         x = to_top(lift(x, hi))
+    elif len(target) > 2 and loudness(x, rate)[2] > target[2]:      # a line that is loud from end to end: the same the other way
+        lo, hi = 0.0, 0.5
+        for _ in range(14):
+            mid = (lo + hi) / 2
+            if loudness(to_top(lift(x, -mid)), rate)[2] > target[2]:
+                lo = mid
+            else:
+                hi = mid
+        x = to_top(lift(x, -hi))
     roof, knee = 10 ** (peak / 20), 10 ** ((peak - 4) / 20)
     for _ in range(8):                                    # rounding a peak takes a little from the loudest part: give it back
         if np.abs(x).max() <= roof:

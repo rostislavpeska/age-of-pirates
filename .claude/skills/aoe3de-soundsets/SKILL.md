@@ -209,6 +209,15 @@ holds length, voice and loudness against 240 chat lines of six leaders of the ga
 The game's leaders differ by 13 dB among themselves, so the target is the level of the newer ones (Christian, Garibaldi,
 Sobieski: -13 / -24), the same for every line of one leader. Format of the game: MP3, mono, 44.1 kHz, 80 kbit/s.
 
+A round of 64 lines (2026-12-29): eleven scenes of six or seven lines, one take each, then two small retakes; about 10,800 credits,
+all English words right in the first take. What the retakes were for:
+- A line that is loud from end to end has words over the limit. `level` lowers its softer syllables a little; when the check still
+  fails, record it again with a slower, calmer mood word.
+- A foreign word in an English line is spoken better when the script has it in its own letters (Hangul in place of `dwijuk-bakjuk`).
+  The text on the screen keeps the Latin letters. `speech_to_text` cannot judge it: that line stays a FAIL until a native speaker
+  has heard it.
+- Two sessions on one account share one counter. Count your own characters too, or the difference looks like your cost.
+
 ## Prepare one short line (`eleven_multilingual_v2`)
 
 For a single line beside an existing voice, when the model takes `previous_text` and `<break>`. A whole character is made in
