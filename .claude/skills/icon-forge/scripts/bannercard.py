@@ -1,18 +1,25 @@
 #!/usr/bin/env python3
-"""A banner card: pale gold symbols on one coloured cloth, in the style of the Chinese banner armies, as off/on pair.
+"""A banner card: pale gold symbols on one coloured cloth, composed like the banner armies of the original game.
 
     python bannercard.py --list
-    python bannercard.py <dir>/<name>.png --cloth "#881616" --put horseshoe:700,560,400 --put flail:620,560,420,-10
+    python bannercard.py <dir>/<name>.png --cloth "#881616" --army horse+arrow horse+flail
+    python bannercard.py <dir>/<name>.png --cloth "#24508c" --army musket spear --kind unit
+    python bannercard.py --check <icon.png> [<icon.png> ...]
 
+      --army TROOP [TROOP]
+                        the troops on the card: a weapon (arrow, musket, spear, axe, flail) for a troop on foot, "horse" for a
+                        plain rider, "horse+WEAPON" for an armed one. Two troops at most. The order does not matter: the tool
+                        gives each one its place (LAW below). There is no way to place a symbol by hand.
+                        One symbol alone (rice, basket, a tool) stands in the middle.
       --cloth COLOUR    the middle tone of the cloth; the folds are made darker and lighter from it
-      --put SYMBOL:SIZE,X,Y[,TURN][,m]
-                        one symbol: its longest side, its centre, degrees to the left, "m" = mirrored. The picture is
-                        1100 x 1100, the whole opening of the frame; what goes over the edge is cut. Symbols are laid in the given order.
-      --art             write only the picture without frame and check to <dir>/<name>.png
+      --kind KIND       switch (default): the off/on pair of a tactic card, <name>_off.png and <name>_on.png;
+                        unit, tech, team, building: one icon <name>.png in that frame
+      --art             write only the picture without frame to <dir>/<name>.png
+      --check           measure finished icons of two troops; exit 1 when one breaks the composition
 
-Writes <name>_off.png and <name>_on.png (iconforge.py --toggle). The cloth and the symbols are in ../banner: our own
-paintings, pale gold on transparent, one light from the upper left. A new symbol: SKILL.md, "Switchable cards".
-Audit 2026-12-28: reuse_search found no cloth, symbol kit or composer.
+The cloth and the symbols are in ../banner: our own paintings, pale gold on transparent, one light from the upper left.
+Audit 2026-12-28: reuse_search found no cloth, symbol kit or composer. 2026-12-29: --army and --check replace --put; free
+coordinates gave crossed, oversized symbols in the wrong corners.
 """
 import argparse
 import os
@@ -67,14 +74,94 @@ def art(colour, symbols):
     return Image.fromarray(pic.clip(0, 255).round().astype(np.uint8))
 
 
-def put(text):
-    name, _, rest = text.partition(':')
-    v = [q.strip() for q in rest.split(',')]
-    mirrored = v[-1] == 'm'
-    v = [float(q) for q in (v[:-1] if mirrored else v)]
-    if name not in symbols() or len(v) not in (3, 4):
-        raise argparse.ArgumentTypeError(f'{text!r}: SYMBOL:SIZE,X,Y[,TURN][,m] with one of {", ".join(symbols())}')
-    return (name, *v[:3], v[3] if len(v) == 4 else 0, mirrored)
+# THE LAW: where a symbol lies, measured on 9 Chinese banner armies, 3 home city armies and 5 Dojo armies of the original
+# (2026-12-29). Left, top, right, bottom in shares of the opening; what lies outside is cut by the frame.
+#   front = lower left: the troop that shoots, pointing to the upper right. back = upper right: hand weapon or rider, pointing
+#   to the upper left. The upper left and the lower right corner stay bare cloth. The two never cross.
+FOOT = {
+    'front': {'arrow': (-.04, .55, .46, 1.04), 'musket': (-.02, .42, .67, .98)},
+    'back': {'spear': (.29, -.03, 1.04, .72), 'axe': (.36, .00, 1.04, .60)},
+    'one': {'arrow': (.00, .28, .72, 1.00), 'musket': (.05, .20, .94, .84), 'spear': (.14, .06, .98, .90), 'axe': (.14, .16, .88, .84),
+            'flail': (.20, .16, .82, .86)},
+}
+SHOE = {'front': (.03, .42, .51, .97), 'back': (.50, .03, .98, .58), 'one': (.24, .20, .76, .80)}        # upright, never turned
+ARMED = {'front': (.03, .43, .51, .98), 'back': (.50, .14, .98, .69), 'one': (.24, .22, .76, .82)}       # lower: the weapon rises above it
+OVER = {'arrow': (.56, .03, -.09, 12), 'musket': (.62, .00, -.03, 8), 'spear': (.64, .02, -.09, 12), 'axe': (.54, .02, -.09, 12),
+        'flail': (.55, .02, -.09, 6)}                       # on the horseshoe: longest side, shift right and up, degrees steeper
+MIDDLE = (.15, .15, .85, .85)
+SHOOTS = ('arrow', 'musket')
+UP_LEFT = ('spear', 'axe', 'hoe')                           # these kit pictures point to the upper left, the others to the upper right
+
+
+def places(troops):
+    """Which troop stands in front and which behind: [(place, troop)], in the order they are laid."""
+    for t in troops:
+        horse, _, weapon = t.partition('+')
+        if horse != 'horse' and (weapon or horse not in symbols()) or horse == 'horse' and '+' in t and weapon not in OVER:
+            raise ValueError(f'{t!r}: use a weapon ({", ".join(sorted(OVER))}), horse, or horse+WEAPON')
+    if len(troops) == 1:
+        return [('one', troops[0])]
+    if len(troops) != 2 or troops[0] == troops[1]:
+        raise ValueError('an army shows one or two different troops, never more: the original has no banner with three')
+    weapon = lambda t: t.split('+')[-1]
+    front = [t for t in troops if weapon(t) in SHOOTS]
+    if len(front) == 2:                                      # two that shoot: the one on foot stands in front, the rider behind
+        front = [t for t in front if not t.startswith('horse')]
+    if not front:                                            # nobody shoots: an armed rider stands in front
+        front = [t for t in troops if '+' in t]
+    front = front[0] if front else None
+    back = next((t for t in troops if t != front), None)
+    if front is None or not (front.startswith('horse') or front in FOOT['front']) or not (back.startswith('horse') or back in FOOT['back']):
+        raise ValueError(f'{" and ".join(troops)}: the original has no banner with this pair, so there is no measured place for it')
+    return [('front', front), ('back', back)]
+
+
+def compose(troops):
+    """The symbols of an army as (symbol, longest side, x, y, turn, mirrored) on the W x H picture."""
+    def in_box(symbol, box, mirrored=False):
+        x0, y0, x1, y1 = box
+        w, h = Image.open(os.path.join(KIT, symbol + '.png')).size
+        k = min((x1 - x0) * W / w, (y1 - y0) * H / h)
+        return symbol, max(w, h) * k, (x0 + x1) / 2 * W, (y0 + y1) / 2 * H, 0, mirrored
+    out = []
+    for place, troop in places(troops):
+        left = place == 'back'
+        turned = lambda s: (s in UP_LEFT) != left if place != 'one' else False
+        if not troop.startswith('horse'):
+            out.append(in_box(troop, FOOT[place].get(troop, MIDDLE), turned(troop)))
+            continue
+        weapon = troop.partition('+')[2]
+        shoe = (ARMED if weapon else SHOE)[place]
+        out.append(in_box('horseshoe', shoe))
+        if weapon:
+            size, dx, dy, steep = OVER[weapon]
+            points_left = left or (place == 'one' and weapon in UP_LEFT)
+            out.append((weapon, size * W, ((shoe[0] + shoe[2]) / 2 + (-dx if points_left else dx)) * W, ((shoe[1] + shoe[3]) / 2 + dy) * H,
+                        -steep if points_left else steep, turned(weapon)))
+    return out
+
+
+def gold(im):
+    """Where the pale gold of the symbols lies in the opening of a finished 128 px icon."""
+    a = np.asarray(im.convert('RGB'), dtype=float)[13:115, 13:115]
+    v, low = a.max(-1), a.min(-1)
+    pale = (v > 150) & ((v - low) / np.maximum(v, 1) < .5) & (a[..., 0] >= a[..., 1] - 6) & (a[..., 1] >= a[..., 2] - 4)
+    return pale & (v > 1.15 * np.median(v))                  # a brown or golden cloth has pale folds too
+
+
+def faults(im):
+    """What breaks the composition of a two-troop banner, in plain words."""
+    g = gold(im)
+    n = len(g)
+    share = lambda x0, y0, x1, y1: g[round(y0 * n):round(y1 * n), round(x0 * n):round(x1 * n)].mean()
+    out = []
+    for name, box in (('upper left', (.05, .05, .24, .30)), ('lower right', (.72, .74, .95, .95))):
+        if share(*box) > .06:
+            out.append(f'a symbol lies in the {name} corner, which stays bare cloth')
+    for name, box in (('lower left', (0, .45, .5, 1)), ('upper right', (.5, 0, 1, .55))):
+        if share(*box) < .08:
+            out.append(f'no symbol in the {name}')
+    return out
 
 
 def symbols():
@@ -83,26 +170,38 @@ def symbols():
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('out', nargs='?')
+    ap.add_argument('out', nargs='*')
     ap.add_argument('--cloth', default='#881616')
-    ap.add_argument('--put', type=put, action='append', default=[])
+    ap.add_argument('--army', nargs='+', metavar='TROOP')
+    ap.add_argument('--kind', default='switch', choices=('switch', 'unit', 'tech', 'team', 'building'))
     ap.add_argument('--art', action='store_true')
     ap.add_argument('--list', action='store_true')
+    ap.add_argument('--check', action='store_true')
     a = ap.parse_args(argv)
     if a.list:
         print('\n'.join(symbols()))
         return 0
-    if not a.out or not a.put:
-        ap.error('give the output file and at least one --put')
-    pic = art(a.cloth, a.put)
+    if a.check:
+        bad = {p: f for p in a.out if (f := faults(Image.open(p)))}
+        for p, f in bad.items():
+            print(f'{p}: {"; ".join(f)}')
+        print(f'{len(a.out)} banner(s), {len(bad)} broken')
+        return 1 if bad or not a.out else 0
+    if len(a.out) != 1 or not a.army:
+        ap.error('give the output file and --army')
+    try:
+        pic = art(a.cloth, compose(a.army))
+    except ValueError as e:
+        ap.error(str(e))
     if a.art:
-        pic.save(a.out)
+        pic.save(a.out[0])
         return 0
     with tempfile.TemporaryDirectory() as d:
         under = Image.new('RGB', (W + 180, H + 180))                                    # the rim lies on the outer 90
         under.paste(pic, (90, 90))
         under.save(os.path.join(d, 'art.png'))
-        return iconforge.main([os.path.join(d, 'art.png'), a.out, '--toggle', '--full', '--kind', 'card'])
+        frame = ['--toggle', '--kind', 'card'] if a.kind == 'switch' else ['--kind', a.kind]
+        return iconforge.main([os.path.join(d, 'art.png'), a.out[0], '--full', *frame])
 
 
 if __name__ == '__main__':

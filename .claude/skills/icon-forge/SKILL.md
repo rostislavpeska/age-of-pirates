@@ -1,6 +1,6 @@
 ---
 name: icon-forge
-description: "Prepare and composite AoE3 DE icons and portraits using the appropriate visual recipe and frame. Includes ship portraits: fixed camera position on the stock water background. Also makes switchable on/off cards with the green check (tactic buttons). Use before generating icon art, unit or ship portraits, or adding borders, disabled variants or on/off pairs."
+description: "Prepare and composite AoE3 DE icons and portraits using the appropriate visual recipe and frame. Includes ship portraits: fixed camera position on the stock water background. Also makes banner army pictures by a fixed composition law, and switchable on/off cards with the green check (tactic buttons). Use before generating icon art, unit or ship portraits, banner armies, or adding borders, disabled variants or on/off pairs."
 ---
 
 # Icons: art direction, border, set review
@@ -94,24 +94,45 @@ python .claude/skills/icon-forge/scripts/iconforge.py <art.png> <dir>/<name>.png
 - Files: `data/wpfg/resources/images/icons/command/<building>/<name>_off.png` and `_on.png`. In
   `protounitcommandmods.xml` the off picture is `<icon>` and `<disabledicon>`, the on picture is `<activeicon>`. How the
   modes themselves work: `docs/workflows/creating-spawning-building.md`.
-- The check covers the upper right, about x 60-118 and y 10-66. Keep the main shape out of there. Avoid green cloth.
-- **What the art shows.** All cards of one building are one family: gilded symbols on a
-  coloured cloth, the look of the Chinese banner armies. No faces, no people, no hands.
-  - **Each symbol is one unit type.** A mounted type is a combined symbol: horseshoe plus its weapon (arrow, flail,
-    musket). An army of two types shows two symbols, not more and not fewer.
-  - Arrow or bow = archers, spear = spearmen, musket = gunners. Settlers = one symbol too: crossed tools (hoe and saw) or
-    a sheaf of rice.
-  - Two symbols look better crossed than parallel. Together they cover about 25 to 33 % of the cloth (the tool prints
-    it); on the Chinese cards it is 16 to 29 %. Too big hides the cloth, too small does not fill the frame.
-  - The folds must stay visible: light ridge, dark valley, clear edge. One cloth colour per card, no green (the check).
-- **Make it from the kit, do not paint a new card.** `banner/` holds our own symbols (gold on transparent) and one grey
-  cloth that takes any colour:
+- The check covers the upper right. On an army card it may cover the second troop: the original does it on all its army
+  cards, and both pictures keep the same composition. On any other card keep the main shape out of there. No green cloth.
+- An army card is a banner: see "Banner armies" below. A card of tools or goods shows one symbol in the middle, on the
+  same cloth.
+
+## Banner armies: the composition is a law, not a choice
+
+An army of two troops is drawn in one way only. The numbers were measured on 15 original banners and live in one place,
+`bannercard.py` (THE LAW). You name the troops, the tool places them. **Never place a symbol by hand, never paint a banner.**
 
 ```bash
 python .claude/skills/icon-forge/scripts/bannercard.py --list
-python .claude/skills/icon-forge/scripts/bannercard.py <dir>/<name>.png --cloth "#8a1c18" --put horseshoe:530,290,360 --put arrow:580,320,380 --put horseshoe:530,790,740 --put flail:600,810,740,0,m
+python .claude/skills/icon-forge/scripts/bannercard.py <dir>/<name>.png --cloth "#a81a1a" --army horse+arrow horse+flail
+python .claude/skills/icon-forge/scripts/bannercard.py <dir>/<name>.png --cloth "#a81a1a" --army horse+arrow horse+flail --kind unit
+python .claude/skills/icon-forge/scripts/bannercard.py --check <finished banners>
 ```
 
+| | Rule | Never |
+|---|---|---|
+| 1. Troops | one symbol for each troop type, two at most, whatever their number | three symbols; a symbol for a ship, a bonus or an idea |
+| 2. Symbol | archer = arrow, gunner = musket, spearman = spear; plain rider = horseshoe; armed rider = horseshoe with his weapon on it | bow for an archer; a weapon without horseshoe for a rider |
+| 3. Front, lower left | the troop that shoots, pointing to the upper right; it may leave the picture at the lower left corner | |
+| 4. Back, upper right | the hand weapon or the second rider, pointing to the upper left; the shaft leaves at the right edge | |
+| 5. Bare cloth | the upper left and the lower right corner | a symbol in either |
+| 6. Apart | front and back touch at most with a tip or a barrel end | an X, a stack in the middle |
+| 7. Horseshoe | upright, open end down, half the height of the picture; the weapon rises above it | tilted, smaller than its weapon |
+| 8. One troop | the same symbol, alone in the middle | two copies of it |
+| 9. Colour | one cloth colour for each army, the same on its card, its unit icon and its shipment | two armies of one nation in one colour |
+
+- **When a banner at all:** the picture shows an army (two troop types, or one type that comes as an army). A shipment of
+  one unit shows that unit's icon, an improvement shows its own object.
+- **Who stands in front** when both shoot: the one on foot. When nobody shoots: the armed rider. A pair the original never
+  shows is refused; measure an original and add a row to the law, do not bend it.
+- **Frame:** `--kind switch` (default) makes the off/on pair in the blue rim, `--kind unit` the silver icon of the army
+  in training and of its shipment. One army = the same `--army` and `--cloth` for all of them.
+- **Keep the recipe:** the mod that uses the banners keeps one list of name, troops, cloth and kind, and a test that
+  rebuilds them. A finished picture without its recipe cannot be repaired.
+- `--check` finds hand-made banners: 11 of 12 originals pass (the Wokou army puts its knife in the lower right corner),
+  eight of our own from 28 December 2026 fail.
 - **A new symbol for the kit:** let the image generator paint it alone on flat blue #0000FF: "cast and polished pale
   gold, like gilded ivory, smooth rounded forms, creamy white highlights, olive-gold shadows, light from the upper left,
   large simple solid form, thick handle, no outline, no engraving, no hand". Then
@@ -119,7 +140,6 @@ python .claude/skills/icon-forge/scripts/bannercard.py <dir>/<name>.png --cloth 
   the same metal and light as the others and saves it in `banner/` (names in reading order, `-` skips one).
 - **The check** is no file here: `iconforge.py` solves it from the finished off/on cards of this mod, so it needs a full
   checkout (in a sparse one set `AOP_ROOT` to a full one).
-- **Frame:** the blue rim, `--kind card` or `ability`: both are the same now. `bannercard.py` uses it by itself.
 - **An army only from a higher age:** the tactic carries `<agerequirement>` in the building's `.tactics` file (0 =
   Exploration, 1 = Colonial, 2 = Fortress, 3 = Industrial). The original Summer Palace locks its Territorial, Imperial and
   Forbidden Armies with 2; no tech is needed. The disabled picture there is simply the off picture.
