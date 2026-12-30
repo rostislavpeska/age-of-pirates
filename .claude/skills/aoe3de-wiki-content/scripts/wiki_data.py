@@ -42,6 +42,7 @@ class Wiki:
         self.data, self.hand = data, hand or {}
         self.things, self.links, self.problems, self._inside, self._seen = collections.OrderedDict(), [], [], set(), {}
         self.nations, self.asks = collections.OrderedDict(), {}                 # id -> its Nation; unit -> what the button of its stand-in asks
+        self.stands, self.joined = collections.OrderedDict(), {}                # (building, unit) -> who puts that button there; record -> the one it was joined with
         civs = data._xml(data.game, 'data/civs.xml')
         self.old_civs = {low(c.findtext('name')) for c in (civs.findall('civ') if civs is not None else ())}
         self.anyone = next(c for c, e in data.civs.items() if c in self.old_civs and e.findtext('homecityfilename'))
@@ -75,6 +76,7 @@ class Wiki:
         self._by_hand()
         self._alike()
         self._numbers()
+        self._counters()
         self._look()
 
     # ---- small questions ------------------------------------------------------------------------------------------------
@@ -223,10 +225,14 @@ class Wiki:
         return self.thing('building' if 'building' in types else 'unit', name, re.sub(r' \((?:wonder|building)\)$', '', self.words.unit(name)), new=name in self.data.new, copy='unit:' + self.copied(name, self.data.units) if self.copied(name, self.data.units) else None, types=sorted(t for t in types if t.startswith('abstract')),
                           picture=self.picture(u, 'portraiticon', 'icon'), help=self.own_text(u, 'rollovertextid'))
 
-    def made(self, a, how, name, **more):
-        """link to a unit, through its stand-in if the button has one: the stand-in has the price, the real unit everything else"""
+    def made(self, a, how, name, at=(), **more):
+        """link to a unit, through its stand-in if the button has one: the stand-in has the price, the real unit everything else. `at`: the buildings with the button"""
         name = low(name)
         real = self.orders.get(name)
+        for b in at:
+            for _, u in real or [(1, name)]:
+                if a not in self.stands.setdefault((b, u), []):
+                    self.stands[b, u].append(a)
         if real is None:
             self.link(a, how, self.unit(name), **more)
             self.inside(name)
@@ -270,7 +276,7 @@ class Wiki:
             for e in self.effects(t):
                 kind, way = kind_of(e), low(e.get('type'))
                 if way == 'commandadd' and e.get('proto'):
-                    self.made(i, 'trains', e.get('proto'))
+                    self.made(i, 'trains', e.get('proto'), at=[b for b in targets(e) if b in self.data.units and 'building' in self.data.types(b)])
                 elif kind == 'enable' and number(e.get('amount'), 0) > 0:
                     for u in targets(e):
                         if u in self.data.new and u in self.data.units:
@@ -428,7 +434,7 @@ class Wiki:
                     self.follow(x)
             for u in dict.fromkeys(self.enables[n] + self._units_of_the_map(n, ran)):
                 if u in post or u in self.data.new:
-                    self.made(who, 'trains' if u in post else 'allows', u, map=i)
+                    self.made(who, 'trains' if u in post else 'allows', u, at=[POST] if u in post else (), map=i)
             for t in offers + [p for p, ns in self.politicians.items() if n in ns and (p in opened or p in self.opens[n])]:
                 for u in self.sent(when.get(t, ())):                        # a hero that a trigger of the map sends after the choice
                     if u in self.data.new:
@@ -634,7 +640,7 @@ class Wiki:
             x = dict(x, **{'from': to.get(x['from'], x['from']), 'to': to.get(x['to'], x['to'])})
             if x['from'] != x['to']:
                 once(seen, out, x)
-        self.links = out
+        self.links, self.joined = out, to
 
     def _by_hand(self):
         """`texts`: anything a person wrote about a thing; `right`: [wrong, right] for typing mistakes in texts of the mod. Both complain when they are out of date."""
@@ -840,6 +846,27 @@ class Wiki:
                 needs = ', '.join(y for y in (note or '').split(', ') if y and not y.startswith('again after'))
                 out.append({k: v for k, v in dict(x, name=name, again=plain(number(p.findtext('rof'), 0)), when=needs, picture=self.picture(record, 'icon')).items() if v})
         return out
+
+    def _counters(self):
+        """natives and politicians give a unit, a building trains it: most often the Trading Post. `needs` names who puts the button there.
+        This runs last, so these links decide no page, no owner and no age."""
+        known = lambda i: self.joined.get(i, i) in self.things
+        for (building, u), who in self.stands.items():
+            b, i = (self.joined.get(x, x) for x in ('unit:' + building, 'unit:' + self.same.get(u, u)))
+            who = list(dict.fromkeys(self.joined.get(w, w) for w in who if known(w)))
+            if not who or i not in self.things or b == i:
+                continue
+            if b not in self.things:
+                if building != POST:                                        # a building that nobody meets is not told
+                    continue
+                self.unit(POST)
+                self.things[b].pop('new', None)
+                self.things[b]['show'] = 'name'
+            old = next((x for x in self.links if (x['from'], x['how'], x['to']) == (b, 'trains', i) and not x.get('nation')), None)
+            if old is None:
+                self.link(b, 'trains', i, needs=who)
+            elif old.get('needs'):
+                old['needs'] += [w for w in who if w not in old['needs']]
 
     def _look(self):
         """what a person should look at before a page goes out"""
