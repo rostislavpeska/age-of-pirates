@@ -5,6 +5,7 @@
     python website.py --content <folder> round [--version 7.4 --released 2027-01-31]
     python website.py --content <folder> changelog --version 7.4 --released 2027-01-31
     python website.py --content <folder> videos [update | add <link>... | import <list.json>]
+    python website.py --content <folder> videos looked <link>... alone|apart|together --seen "..." [--leaders "A, B"] [--shows zpname,zpother]
     python website.py --content <folder> channel [list | add <url> | accept <key> | reject <key> | consent <key> yes|no]
     python website.py --content <folder> facts
     python website.py --content <folder> check [--links N]
@@ -29,6 +30,7 @@ sys.path.insert(0, str(HERE))
 
 import common  # noqa: E402
 import held  # noqa: E402
+import played  # noqa: E402
 import posts  # noqa: E402
 import videos  # noqa: E402
 from common import FORMAT, Content, Lock, Problem, Report, day, read_json, today, write_json  # noqa: E402
@@ -70,6 +72,7 @@ def init(folder, name, report):
         'format': FORMAT,
         'mod': {'name': name, 'names': [pattern]},
         'videos': {'feeds': True},
+        'other_mods': [],               # patterns that name other mods: a video with one of them needs a close look
         'facts': {'mods': ['.'], 'nations': [], 'hand': None, 'out': 'facts/facts.json'},
         'first_version': None,          # the numbers of the site begin here: an older update has only its name and day
         'first_channels': [],           # keys of the channels that stand first; the others follow from A to Z
@@ -287,6 +290,7 @@ def check(content, report):
             report.person.append('%s has no date' % v['url'])
         if v.get('live') is None:
             report.person.append('%s: not known whether it was live; `videos add %s` asks YouTube' % (v['url'], v['url']))
+    played.waiting(listed, report)
     check_posts(site, all_posts, report)
     keys = [c['key'] for c in channels['channels']]
     report.person += ['site.json first_channels names %s, which is no channel' % k
@@ -361,6 +365,10 @@ def export(content, mod, folder, report, given_facts=None):
             left['the maker was not asked or said no'] += 1
         elif v.get('gone'):
             left['gone'] += 1
+        elif played.answer(v) is None:
+            left['nobody looked yet which mods are on'] += 1
+        elif played.answer(v) == 'together':
+            left['another mod is on in the same game'] += 1
         elif v.get('other_maker'):
             left['YouTube names another channel than the list'] += 1
         elif type(v.get('live')) is not bool:
@@ -497,8 +505,13 @@ def parser():
     c.add_argument('--update', action='store_true', help='take the changed text of a posted version; addresses stay')
     c.add_argument('--keep', type=keep_pair, action='append', default=[], help='OLD=NEW: the heading that would get #NEW keeps #OLD')
     v = sub.add_parser('videos')
-    v.add_argument('action', nargs='?', default='update', choices=['update', 'add', 'import'])
-    v.add_argument('values', nargs='*')
+    v.add_argument('action', nargs='?', default='update', choices=['update', 'add', 'import', 'looked'])
+    v.add_argument('values', nargs='*', help='add: links; import: the file; looked: links, then alone, apart or together')
+    v.add_argument('--seen', help='looked: what was seen, and at which moments of the video')
+    v.add_argument('--leaders', default=[], type=lambda text: [x.strip() for x in text.split(',') if x.strip()],
+                   help='looked: the leaders of the computer in the score list, comma separated: compared with the game and the mod')
+    v.add_argument('--shows', default=[], type=lambda text: [x.strip() for x in text.split(',') if x.strip()],
+                   help='looked: the ids of the maps and natives in it (and of units the title names), comma separated')
     h = sub.add_parser('channel')
     h.add_argument('action', nargs='?', default='list', choices=['list', 'add', 'accept', 'reject', 'consent', 'hear'])
     h.add_argument('value', nargs='?')
@@ -555,9 +568,14 @@ def command(args, content, mod, net, report):
         if args.action == 'update':
             videos.update(content, net, report)
         elif not args.values:
-            raise Problem('videos %s needs %s' % (args.action, 'links' if args.action == 'add' else 'a file'))
+            raise Problem('videos %s needs %s' % (args.action, 'a file' if args.action == 'import' else 'links'))
         elif args.action == 'add':
             videos.add(content, net, args.values, report)
+        elif args.action == 'looked':
+            if len(args.values) < 2:
+                raise Problem('videos looked <link>... alone|apart|together --seen "..."')
+            videos.looked(content, args.values[:-1], args.values[-1], args.seen, args.leaders, mod, report,
+                          args.shows, read_facts(facts_file(content, content.site())))
         else:
             videos.import_list(content, read_list(args.values[0]), report)
     elif args.command == 'channel':

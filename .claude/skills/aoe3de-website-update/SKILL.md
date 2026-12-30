@@ -30,7 +30,8 @@ python .claude/skills/aoe3de-website-update/scripts/website.py --content <folder
 | posts from before the changelog files, once | `changelog --import <list.json>`: `address`, `title`, `released`, `body` (the form below), and optionally `version`, `maps`, `language`, `order`; an anchor for every heading or for none |
 | new videos of the known channels | `videos` |
 | a video or live stream someone found | `videos add <link> <link>` |
-| a list from somewhere else | `videos import <list.json>`: `youtube`, `channel`, `title` or `name`, and optionally `published`, `year`, `live`, `language`, `long`, `part`, `of` |
+| a list from somewhere else | `videos import <list.json>`: `youtube`, `channel`, `title` or `name`, and optionally `published`, `year`, `live`, `language`, `long`, `part`, `of`, `play` |
+| **which mods are on in a video, and what it shows** | `videos looked <link> alone\|apart\|together --seen "..." --leaders "..." --shows zpname` (see "Which mods are on") |
 | channels | `channel list`, `channel add <page address> --language es`, `channel accept <key> --language es`, `channel reject <key>`, `channel consent <key> yes\|no` |
 | what a channel speaks | `channel hear <key>`; with `--language xx` it sets it |
 | game facts | `facts` (skill `aoe3de-wiki-content`, never copied) |
@@ -50,9 +51,9 @@ All files are JSON, UTF-8, `"format": 1`.
 
 | File | Holds |
 |---|---|
-| `site.json` | `mod {name, names[]}` (patterns that name the mod in a video), `videos {feeds}`, `facts {mods, nations, hand, out}`, `people {agreed[], not_agreed[]}`, `first_version` (a string such as `"7.2"`, or null), `first_channels[]` (keys), optional `test_marks[]` |
+| `site.json` | `mod {name, names[]}` (patterns that name the mod in a video), `videos {feeds}`, `other_mods[]` (patterns that name other mods), `facts {mods, nations, hand, out}`, `people {agreed[], not_agreed[]}`, `first_version` (a string such as `"7.2"`, or null), `first_channels[]` (keys), optional `test_marks[]` |
 | `posts/<address>.json` | one version: `address` (`version-7-3`), `version`, `title`, `released`, `language`, `maps[]` (map ids), `source`, `source_sha256`, `body[]`. An imported older post has no source fields, may have `version: null` with an address made of its name, and `order` (the higher is the later of one day) |
-| `videos.json` | `videos[]`: `youtube`, `url`, `channel` (a key), `live` (true, false or null), `added`; optional `title` (YouTube's), `name` (a shorter one by hand, shown instead), `published` or `year`, `language`, `long` (`1:02:33`), `part`, `of[]`; `checked`, `failed`, `gone` from the link check |
+| `videos.json` | `videos[]`: `youtube`, `url`, `channel` (a key), `live` (true, false or null), `added`; optional `title` (YouTube's), `name` (a shorter one by hand, shown instead), `published` or `year`, `language`, `long` (`1:02:33`), `part`, `of[]` (ids of the maps, natives and units it shows); `play {mods, seen, day}` (which mods are on), `names_mods` (other mods the title or the description names); `checked`, `failed`, `gone` from the link check |
 | `channels.json` | `channels[]` (`key`, `name`, `id`, `url`, `language`, `agreed` true/false/null, `heard` what YouTube heard), `proposed[]`, `rejected[]` |
 | `held_back.json` | what is not published: `entries[]` (`key`, `name`, `maps`, `natives`, `units`, `technologies`, `pictures`, `videos`, `words`, `reason`, `lifted`, `decisions[]`); see "Held back" |
 | `addresses.json` | every address ever issued, and a pin of what each post says: the proof for "nothing lost, no address changed" |
@@ -105,6 +106,30 @@ python .claude/skills/aoe3de-website-update/scripts/website.py --content <folder
   held things showed. It cannot see what a picture shows, and a related name that is not on the list passes: before the first
   export after a new entry, read what stayed.
 - Reports say `held back by decision: N` and nothing more. Public files say nothing.
+
+## Which mods are on
+
+A video that shows this mod **together with another one in the same game** is never published: such a mix is full of
+mistakes, and a reader takes them for ours. Two mods **one after the other** are fine, also in one live stream.
+
+**No video is exported before somebody looked at it.** The title cannot decide: some name two mods and play one after the
+other, some name only this mod and play both at once. In a first list of 192 videos the titles found 24 with more than one
+mod; the look added ten that said nothing about it, and brought two back that play one after the other.
+
+1. Open the video muted and look at several moments: one in every game of a live stream, and at least two in a short video.
+   The score list at the top right shows the nations' flags and the leaders of the computer.
+2. **A leader who is neither in the game nor in this mod comes from another mod.** `--leaders "Queen Amina, Napoleon"`
+   compares the names with the English texts of the game (`aoe3de-bar-archives`) and of the mod, and refuses "alone" or
+   "apart" when one is unknown. The name of a person who plays is no leader: leave it out. In a game with people only,
+   look at the flags. In another language than English, look at the flags too.
+3. Write the answer down with the proof: `alone` (only this mod), `apart` (other mods before or after it) or `together`
+   (never shown). `--seen "12:00, 48:00: London; Queen Elizabeth, Gall"`.
+4. The same look says where the video belongs: `--shows` takes the ids of the **maps and natives** in it. The loading
+   screen names the map, the goals name the city. **Units** only where the title names them.
+
+An answer stays. An import never overwrites it, and a video marked `together` does not come back with a new title.
+`other_mods` in `site.json` holds patterns such as `\\bAOTW\\b`: a video that names one is marked in the report, as a reason
+to look closely, never as an answer.
 
 ## Rules the tool holds
 
@@ -171,6 +196,6 @@ not confirmed is reported when the version is posted, and nothing checks that th
 word filters know the common forms of a draft mark, a handle, a test mark and a path: they are a net, not a proof. A person
 reads the export before it goes online.
 
-Searched before writing: `aoe3de-wiki-content` (facts, called here), `mod-portal-changelog` (only the official page and
+Searched before writing: `aoe3de-bar-archives` (the texts of the game, called here), `aoe3de-wiki-content` (facts, called here), `mod-portal-changelog` (only the official page and
 Discord; its flat HTML does not fit a content file), `mod-deploy-check` (the zip). The design's generators wrote one
 design's TypeScript and were not reused.

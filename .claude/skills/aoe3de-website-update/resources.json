@@ -4,12 +4,14 @@
     "SKILL.md",
     "scripts/common.py",
     "scripts/held.py",
+    "scripts/played.py",
     "scripts/posts.py",
     "scripts/videos.py",
     "scripts/website.py",
     "tests/test_website_update.py"
   ],
   "skills": [
+    "aoe3de-bar-archives",
     "aoe3de-wiki-content",
     "mod-deploy-check",
     "mod-portal-changelog"
