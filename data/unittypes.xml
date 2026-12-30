@@ -42,7 +42,7 @@
   <unittype>AbstractSteamTank</unittype>
   <unittype>CivilWarCityState</unittype>
   <unittype>zpAbstractFortCenter</unittype>
-  <unittype>AbstractCrussaderKnight</unittype>
+  <unittype>AbstractCrusaderKnight</unittype>
   <unittype>zpSPCTradeUnit</unittype>
   <unittype>HansaTradePoint</unittype>
   <unittype>AbstractCossack</unittype>

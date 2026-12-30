@@ -128,7 +128,7 @@
     <maxrange>24</maxrange>
     <persistent>1</persistent>
     <modifytype>Damage</modifytype>
-    <modifyabstracttype>AbstractCrussaderKnight</modifyabstracttype>
+    <modifyabstracttype>AbstractCrusaderKnight</modifyabstracttype>
     <modifymultiplier>1.2</modifymultiplier>
     <modelattachment>effects\ypack_auras\daimyopower.xml</modelattachment>
     <modelattachmentbone>bonethatdoesntexist</modelattachmentbone>

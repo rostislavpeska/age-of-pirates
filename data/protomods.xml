@@ -2015,7 +2015,7 @@
     <contain mergeMode='remove' indelay="1.5" outdelay="0.0">AbstractArtillery</contain>
   </unit>
   <unit id="2932" name="deREVTeutonicKnight">
-    <unittype>AbstractCrussaderKnight</unittype>
+    <unittype>AbstractCrusaderKnight</unittype>
   </unit>
 
 
@@ -4729,7 +4729,7 @@
     <unittype>AbstractNativeWarrior</unittype>
     <unittype>AbstractHealer</unittype>
     <unittype>AbstractFindHealer</unittype>
-    <unittype>AbstractCrussaderKnight</unittype>
+    <unittype>AbstractCrusaderKnight</unittype>
     <flag>CollidesWithProjectiles</flag>
     <flag>ApplyHandicapTraining</flag>
     <flag>CorpseDecays</flag>
@@ -4843,7 +4843,7 @@
     <unittype>AbstractHandInfantry</unittype>
     <unittype>ConvertsHerds</unittype>
     <unittype>AbstractNativeWarrior</unittype>
-    <unittype>AbstractCrussaderKnight</unittype>
+    <unittype>AbstractCrusaderKnight</unittype>
     <flag>CollidesWithProjectiles</flag>
     <flag>ApplyHandicapTraining</flag>
     <flag>CorpseDecays</flag>
@@ -44537,7 +44537,7 @@
     <unittype>ConvertsHerds</unittype>
     <unittype>AbstractNativeWarrior</unittype>
     <unittype>MercType1</unittype>
-    <unittype>AbstractCrussaderKnight</unittype>
+    <unittype>AbstractCrusaderKnight</unittype>
     <flag>CollidesWithProjectiles</flag>
     <flag>ApplyHandicapTraining</flag>
     <flag>CorpseDecays</flag>
@@ -44643,7 +44643,7 @@
     <unittype>AbstractHealer</unittype>
     <unittype>AbstractFindHealer</unittype>
     <unittype>MercType1</unittype>
-    <unittype>AbstractCrussaderKnight</unittype>
+    <unittype>AbstractCrusaderKnight</unittype>
     <flag>CollidesWithProjectiles</flag>
     <flag>ApplyHandicapTraining</flag>
     <flag>CorpseDecays</flag>
@@ -60366,7 +60366,7 @@
     <unittype>AbstractHandInfantry</unittype>
     <unittype>ConvertsHerds</unittype>
     <unittype>AbstractNativeWarrior</unittype>
-    <unittype>AbstractCrussaderKnight</unittype>
+    <unittype>AbstractCrusaderKnight</unittype>
     <flag>CollidesWithProjectiles</flag>
     <flag>ApplyHandicapTraining</flag>
     <flag>CorpseDecays</flag>
@@ -60682,7 +60682,7 @@
     <unittype>CountsTowardMilitaryScore</unittype>
     <unittype>HasBountyValue</unittype>
     <unittype>AbstractHeavyCavalry</unittype>
-    <unittype>AbstractCrussaderKnight</unittype>
+    <unittype>AbstractCrusaderKnight</unittype>
     <flag>CollidesWithProjectiles</flag>
     <flag>ApplyHandicapTraining</flag>
     <flag>CorpseDecays</flag>
@@ -62093,7 +62093,7 @@
     <unittype>AbstractHandInfantry</unittype>
     <unittype>ConvertsHerds</unittype>
     <unittype>AbstractNativeWarrior</unittype>
-    <unittype>AbstractCrussaderKnight</unittype>
+    <unittype>AbstractCrusaderKnight</unittype>
     <unittype>MercType1</unittype>
     <flag>CollidesWithProjectiles</flag>
     <flag>ApplyHandicapTraining</flag>

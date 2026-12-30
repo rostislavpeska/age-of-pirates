@@ -156,7 +156,7 @@ The DLC's Teutonic Knights are **revolution** content for Livonia
 (`DERevolutionLivonia` → `deREVTeutonicKnight`), not a native civ. The mod's are
 a native civ with its own sockets. All 29 mod Teutonic files are new paths, 0
 overrides, and no string-id overlap. The only change made was adding the DLC
-knight to `AbstractCrussaderKnight`, so the Paladin's aura reaches it.
+knight to `AbstractCrusaderKnight`, so the Paladin's aura reaches it.
 
 ## Failure modes worth remembering
 
