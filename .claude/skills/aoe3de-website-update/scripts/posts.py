@@ -11,7 +11,8 @@ import re
 import unicodedata
 from pathlib import Path
 
-from common import FORMAT, Problem, day, today, write_json
+import held
+from common import FORMAT, Problem, day, today, write_json, visible
 
 VERSION_FILE = re.compile(r'^changelog_v(\d+(?:\.\d+)*)\.md$')   # never the shortened `_portal` text
 UNFINISHED = re.compile(r'\b(?:draft|unreleased)\b', re.I)      # in the title
@@ -209,11 +210,6 @@ def post_hash(doc):
     return hashlib.sha256(json.dumps(said, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
 
 
-def visible(text):
-    """the words a reader sees: a link as its words, no emphasis marks"""
-    return re.sub(r'[*`~]', '', re.sub(r'\[([^\]]*)\]\([^)]*\)', r'\1', text))
-
-
 def first_version(site):
     """the version the numbers of the site begin with (site.json `first_version`), else None"""
     first = site.get('first_version')
@@ -332,8 +328,9 @@ def post(content, mod, version, report, released=None, update=False, keep=None, 
     content.issue(['post:' + name] + ['post:%s#%s' % (name, a) for a in addresses(body)], {name: post_hash(doc)})
     line = 'post %s: "%s", released %s, %d headings' % (name, title, released, len(list(headings(body))))
     (report.changed if existing else report.new).append(line)
+    quiet = held.Held.of(content)
     for sentence in texts(body):
-        if UNSEEN.search(sentence):
+        if UNSEEN.search(sentence) and not quiet.found(sentence):
             report.person.append('%s will show a line that is not confirmed: "%s"' % (name, sentence[:110]))
 
 
@@ -433,7 +430,7 @@ def import_posts(content, mod, rows, report):
         write_json(content.root / 'posts' / (name + '.json'), doc)
         content.issue(['post:' + name] + ['post:%s#%s' % (name, a) for a in addresses(doc['body'])], {name: post_hash(doc)})
         for sentence in texts(doc['body']):
-            if UNSEEN.search(sentence):
+            if UNSEEN.search(sentence) and not held.Held.of(content).found(sentence):
                 report.person.append('%s will show a line that is not confirmed: "%s"' % (name, sentence[:110]))
     if new:
         days = sorted(d['released'] for d in new)

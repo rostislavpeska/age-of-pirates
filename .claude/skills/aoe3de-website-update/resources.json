@@ -3,6 +3,7 @@
   "files": [
     "SKILL.md",
     "scripts/common.py",
+    "scripts/held.py",
     "scripts/posts.py",
     "scripts/videos.py",
     "scripts/website.py",

@@ -9,6 +9,7 @@
     python website.py --content <folder> facts
     python website.py --content <folder> check [--links N]
     python website.py --content <folder> export --out <folder of the public files>
+    python website.py --content <folder> held [list | add <key> | lift <key> | scan <folder of the finished site>]
 
 It writes content files that know no template and no host; nothing is put online. `--dry-run` writes nothing.
 The content folder can also stand in the environment variable AOP_WEBSITE_CONTENT. One run at a time works on it.
@@ -27,6 +28,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import common  # noqa: E402
+import held  # noqa: E402
 import posts  # noqa: E402
 import videos  # noqa: E402
 from common import FORMAT, Content, Lock, Problem, Report, day, read_json, today, write_json  # noqa: E402
@@ -88,6 +90,15 @@ def init(folder, name, report):
     report.new.append('empty content folder %s for %s; add channels with `channel add <url>`' % (content.root, name))
 
 
+def facts_file(content, site, given=None):
+    """where the facts of this site lie (site.json facts.out), unless one is named"""
+    return Path(given).resolve() if given else (content.root / ((site.get('facts') or {}).get('out') or 'facts/facts.json')).resolve()
+
+
+def read_facts(path):
+    return read_list(path) if path.is_file() else None
+
+
 def facts(content, mod, report):
     """the game facts, written by the skill aoe3de-wiki-content"""
     cfg = content.site().get('facts') or {}
@@ -98,7 +109,7 @@ def facts(content, mod, report):
         command += ['--nation', nation]
     if cfg.get('hand'):
         command += ['--hand', str(content.root / cfg['hand'])]
-    out = (content.root / (cfg.get('out') or 'facts/facts.json')).resolve()
+    out = facts_file(content, content.site())
     for public in (Path(mod).resolve(), REPO):
         if public and public in out.parents:
             raise Problem('site.json facts.out: the facts file never goes into the public mod repository')
@@ -117,7 +128,8 @@ def facts(content, mod, report):
             return
         if r.returncode != 1:
             return failed(r)
-        lines = r.stdout.strip().splitlines()[1:]
+        quiet = held.Held.of(content)
+        lines = [line for line in r.stdout.strip().splitlines()[1:] if not quiet.found(line)]
         report.changed += ['facts %s' % line for line in lines[:15]]
         if len(lines) > 15:
             report.changed.append('facts: and %d more changes' % (len(lines) - 15))
@@ -192,6 +204,30 @@ def video_doubts(site, v, maker):
     return list(dict.fromkeys(why for text in video_strings(v, maker) for _, why in objections(site, text)))
 
 
+def public_post(p):
+    """the fields of a post that go out"""
+    row = {k: p[k] for k in ('format', *posts.PINNED)}
+    if type(p.get('order')) is int:                     # which of two posts of one day is the later
+        row['order'] = p['order']
+    return row
+
+
+def video_row(v, maker):
+    """the public row of a video, built field by field: what is not named here never goes out"""
+    row = {'youtube': v['youtube'], 'url': videos.WATCH + v['youtube']}
+    row.update({k: v[k] for k, fits in videos.FIELDS.items() if k in v and fits(v[k])})
+    row.update(channel=maker['name'], channel_url=maker.get('url'))
+    return row
+
+
+def guard(quiet, docs, report):
+    hits = [hit for name, doc in docs.items() for hit in quiet.guard(name, doc)]
+    report.fail += ['held back and still in the public files: %s' % hit for hit in hits[:20]]
+    if len(hits) > 20:
+        report.fail.append('held back and still in the public files: %d more places' % (len(hits) - 20))
+    return hits
+
+
 def integrity(content, report):
     """nothing lost, no address changed, every post as this tool wrote it"""
     channels, listed, ledger = content.channels(), content.videos()['videos'], content.ledger()
@@ -223,7 +259,9 @@ def integrity(content, report):
     ids = [v['youtube'] for v in listed]
     keys = [c['key'] for c in channels['channels']]
     have |= {'video:' + i for i in ids} | {'channel:' + k for k in keys}
-    report.fail += ['lost: %s was published once and is not there any more' % a for a in ledger['addresses'] if a not in have]
+    report.fail += ['lost: %s was published once and is not there any more' % a for a in ledger['addresses']
+                    if a not in have and not a.startswith('held:')]
+    report.fail += held.damaged(held.load(content), ledger['addresses'])
     report.fail += ['listed twice: %s' % i for i in sorted({i for i in ids if ids.count(i) > 1})]
     report.fail += ['%s: the channel %s is not in channels.json' % (v['url'], v['channel']) for v in listed if v['channel'] not in keys]
     return channels, listed, ledger, all_posts, have
@@ -234,6 +272,16 @@ def check(content, report):
     site = content.site()
     channels, listed, ledger, all_posts, have = integrity(content, report)
     report.person += ['%s is not in addresses.json: was it added by hand?' % a for a in sorted(have - set(ledger['addresses']))]
+    quiet, makers = held.Held.of(content), {c['key']: c for c in channels['channels']}
+    if quiet.entries and not report.fail:             # the guard: what would go out must hold nothing of the list
+        docs = {'posts/%s.json' % name: quiet.post(public_post(p)) for name, p in all_posts.items()}
+        docs['videos.json'] = [video_row(v, makers[v['channel']]) for v in listed if not quiet.video(v)]
+        found = read_facts(facts_file(content, site))
+        if found:
+            docs['facts.json'] = quiet.facts(found)
+        guard(quiet, docs, report)
+    listed = [v for v in listed if not quiet.video(v)]                # held back is no question for a person
+    all_posts = {name: quiet.post(p) for name, p in all_posts.items()}
     for v in listed:
         if not (v.get('published') or v.get('year')):
             report.person.append('%s has no date' % v['url'])
@@ -245,24 +293,25 @@ def check(content, report):
                       for k in site.get('first_channels') or [] if k not in keys and listed]
     report.person += ['%s: YouTube names another channel (%s): check whose it is' % (v['url'], v['other_maker'])
                       for v in listed if v.get('other_maker')]
-    makers = {c['key']: c['name'] for c in channels['channels']}
     for v in listed:
-        doubts = video_doubts(site, v, makers.get(v['channel'], ''))
+        doubts = video_doubts(site, v, makers.get(v['channel'], {}).get('name', ''))
         if doubts:
             report.person.append('%s will not be exported: %s' % (v['url'], ', '.join(doubts)))
     unasked = [c['name'] for c in channels['channels'] if c.get('agreed') is None and any(v['channel'] == c['key'] for v in listed)]
     if unasked:
         report.person.append('not asked yet whether they may be named, so the export leaves their videos out: %s '
                              '(`channel consent <key> yes|no`)' % ', '.join(unasked))
-    if channels['proposed']:
-        report.person.append('proposed channels wait: %s (`channel accept <key>` or `reject`)' % ', '.join(c['key'] for c in channels['proposed']))
+    waiting = [c['key'] for c in channels['proposed']
+               if not c.get('videos') or not all(quiet.video(dict(x, youtube=x['id'])) for x in c['videos'])]
+    if waiting:
+        report.person.append('proposed channels wait: %s (`channel accept <key>` or `reject`)' % ', '.join(waiting))
 
 
 def check_links_of_posts(content, net, report, limit):
     """the links inside the posts, the longest unasked first; the days are kept in links.json"""
-    found = {}
+    found, quiet = {}, held.Held.of(content)
     for name, post in content.posts().items():
-        for text in posts.texts(post['body']):
+        for text in posts.texts(quiet.post(post)['body']):
             for marked, bare in LINK.findall(text):
                 found.setdefault(marked or bare, name)
     if not found:
@@ -285,28 +334,30 @@ def check_links_of_posts(content, net, report, limit):
     report.note.append('links in posts: %d of %d asked answer, %d not asked this time' % (fine, asked, len(found) - asked))
 
 
-def export(content, mod, folder, report):
-    """the public files: released posts, and videos only of makers who agreed; written only when the posts pass"""
+def export(content, mod, folder, report, given_facts=None):
+    """the public files: released posts, videos only of makers who agreed, and the facts; nothing of the held back list.
+    Written only when the posts and the guard pass"""
     out = Path(folder).resolve()
     for forbidden in (content.root.resolve(), mod, REPO):
         if forbidden and (out == forbidden or forbidden in out.parents):
             raise Problem('the export goes outside the content folder and the mod')
     site = content.site()
     channels, listed, _, all_posts, _ = integrity(content, report)
+    quiet = held.Held.of(content)
+    public = {}
     if not report.fail:
-        check_posts(site, all_posts, report, strict=True)
+        public = {name: quiet.post(public_post(p)) for name, p in all_posts.items()}
+        check_posts(site, public, report, strict=True)
     if report.fail:
         report.fail.append('nothing was exported')
         return
-    public = {name: {k: p[k] for k in ('format', *posts.PINNED)} for name, p in all_posts.items()}
-    for name, p in all_posts.items():
-        if type(p.get('order')) is int:                 # which of two posts of one day is the later
-            public[name]['order'] = p['order']
     by_key = {c['key']: c for c in channels['channels']}
     shown, left, doubted, seen = [], Counter(), [], set()
     for v in listed:
         maker = by_key[v['channel']]
-        if maker.get('agreed') is not True:
+        if quiet.video(v):
+            continue
+        elif maker.get('agreed') is not True:
             left['the maker was not asked or said no'] += 1
         elif v.get('gone'):
             left['gone'] += 1
@@ -317,10 +368,7 @@ def export(content, mod, folder, report):
         elif not re.fullmatch(r'[\w-]{11}', str(v['youtube'])) or not str(maker.get('url')).startswith('https://www.youtube.com/'):
             left['not a YouTube video and channel'] += 1
         else:
-            # built field by field: what is not named here never goes out
-            row = {'youtube': v['youtube'], 'url': videos.WATCH + v['youtube']}
-            row.update({k: v[k] for k, fits in videos.FIELDS.items() if k in v and fits(v[k])})
-            row.update(channel=maker['name'], channel_url=maker['url'])
+            row = video_row(v, maker)
             doubts = video_doubts(site, row, maker['name'])
             if doubts:
                 doubted.append('%s is left out of the export: %s' % (row['url'], ', '.join(doubts)))
@@ -329,13 +377,60 @@ def export(content, mod, folder, report):
                 seen.add(maker['key'])
     report.note += ['%d videos left out: %s' % (n, why) for why, n in left.items()]
     report.person += doubted
-    for name, doc in public.items():
-        write_json(out / 'posts' / (name + '.json'), doc)
-    write_json(out / 'videos.json', {'format': FORMAT, 'videos': shown})          # the one list: the site's search reads it
-    write_json(out / 'channels.json', {'format': FORMAT, 'channels': [
+    docs = {'posts/%s.json' % name: doc for name, doc in public.items()}
+    docs['videos.json'] = {'format': FORMAT, 'videos': shown}                     # the one list: the site's search reads it
+    docs['channels.json'] = {'format': FORMAT, 'channels': [
         {'name': c['name'], 'url': c['url'], 'language': c.get('language')}
-        for c in channel_order(site, [by_key[k] for k in seen])]})
-    report.new.append('public files in %s: %d posts, %d videos' % (out, len(public), len(shown)))
+        for c in channel_order(site, [by_key[k] for k in seen])]}
+    facts_path = facts_file(content, site, given_facts)
+    found = read_facts(facts_path)
+    if found:
+        docs['facts.json'] = quiet.facts(found)
+    elif given_facts:
+        raise Problem('there is no facts file %s' % facts_path)
+    else:
+        report.note.append('no facts file at %s: the export holds no facts.json' % facts_path)
+    if guard(quiet, docs, report):
+        report.fail.append('nothing was exported')
+        return
+    for name, doc in docs.items():
+        write_json(out / name, doc)
+    if not found and not common.DRY:
+        (out / 'facts.json').unlink(missing_ok=True)      # one of an earlier export must not be built from
+    report.new.append('public files in %s: %d posts, %d videos%s' % (out, len(public), len(shown), ', the facts' if found else ''))
+
+
+def scan(content, folder, given_facts, report):
+    """the finished site, before it goes live: nothing of the held back list in a file or a file name"""
+    if not Path(folder).is_dir():
+        raise Problem('held scan needs the folder of the finished site, not %s' % folder)
+    quiet = held.Held.of(content)
+    facts_path = facts_file(content, content.site(), given_facts)
+    if given_facts and not facts_path.is_file():
+        raise Problem('there is no facts file %s' % facts_path)
+    files, hits = quiet.scan(folder, read_facts(facts_path))
+    if not files:
+        raise Problem('there is no file in %s' % folder)
+    report.fail += ['held back and in the finished site: %s' % hit for hit in hits[:20]]
+    if len(hits) > 20:
+        report.fail.append('held back and in the finished site: %d more places' % (len(hits) - 20))
+    report.note.append('%d files looked at, %d places of the held back list' % (files, len(hits)))
+
+
+def held_command(args, content, report):
+    if args.action == 'list':
+        held.listing(content, facts_file(content, content.site(), args.facts), report)
+    elif not args.value:
+        raise Problem('held %s needs a %s' % (args.action, 'folder' if args.action == 'scan' else 'key'))
+    elif args.action == 'scan':
+        scan(content, args.value, args.facts, report)
+    elif args.action == 'add':
+        values = {kind: getattr(args, kind) for kind in held.LISTS}
+        held.add(content, args.value, args.name, args.reason, args.by, args.owner_word, values, report)
+        check(content, report)
+    else:
+        held.lift(content, args.value, args.by, args.owner_word, report)
+        check(content, report)
 
 
 def round_(content, mod, args, net, report):
@@ -412,7 +507,20 @@ def parser():
     h.add_argument('--name')
     sub.add_parser('facts')
     sub.add_parser('check').add_argument('--links', type=int, default=0)
-    sub.add_parser('export').add_argument('--out', required=True)
+    e = sub.add_parser('export')
+    e.add_argument('--out', required=True)
+    e.add_argument('--facts', help='the facts file to filter (default: site.json facts.out)')
+    k = sub.add_parser('held', help='what the owner decided not to publish')
+    k.add_argument('action', nargs='?', default='list', choices=['list', 'add', 'lift', 'scan'])
+    k.add_argument('value', nargs='?', help='add, lift: the key of the entry; scan: the folder of the finished site')
+    k.add_argument('--name')
+    k.add_argument('--reason')
+    k.add_argument('--by', help='who decided')
+    k.add_argument('--owner-word', help='the sentence the owner said, quoted: add and lift work on nothing else')
+    for kind in held.LISTS:
+        k.add_argument('--' + kind, default=[], type=lambda text: [x.strip() for x in text.split(',') if x.strip()],
+                       help='comma separated')
+    k.add_argument('--facts')
     return p
 
 
@@ -466,7 +574,9 @@ def command(args, content, mod, net, report):
             check_links_of_posts(content, net, report, args.links)
         check(content, report)
     elif args.command == 'export':
-        export(content, mod, args.out, report)
+        export(content, mod, args.out, report, args.facts)
+    elif args.command == 'held':
+        held_command(args, content, report)
 
 
 def run(args, net, report):
@@ -480,10 +590,12 @@ def run(args, net, report):
             return init(folder, args.name, report)
     content = Content(folder)
     content.site()                              # a wrong folder is said before anything is made in it
-    if args.command == 'channel' and args.action == 'list':
-        return command(args, content, mod, net, report)
-    with Lock(folder):
+    if args.command in ('channel', 'held') and args.action in ('list', 'scan'):
         command(args, content, mod, net, report)
+    else:
+        with Lock(folder):
+            command(args, content, mod, net, report)
+    held.Held.of(content).note(report)
 
 
 def main(argv=None, net=None):

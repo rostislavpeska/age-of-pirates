@@ -17,6 +17,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from collections import Counter
 
+import held
 from common import Problem, day, today
 
 FEED = 'https://www.youtube.com/feeds/videos.xml?'
@@ -320,6 +321,7 @@ def update(content, net, report):
         return
     known = {v['youtube']: v for v in videos['videos']}
     names = {c['key']: c['name'] for c in channels['channels']}
+    quiet = held.Held.of(content)
     read = 0
     for channel in channels['channels']:
         try:
@@ -332,18 +334,21 @@ def update(content, net, report):
             old = known.get(x['id'])
             if old is None:
                 new = entry_of(x, channel, x['live'])
-                videos['videos'].append(new)
+                videos['videos'].append(new)                      # kept, so that lifting brings it back
                 known[x['id']] = new
+                if quiet.video(new):                              # judged by what the export reads
+                    continue
                 report.new.append('%s: "%s" by %s (%s)' % ('live stream' if x['live'] else 'video', x['title'], names[channel['key']], new['published']))
                 if x['live'] is None:
                     report.person.append('%s: not known whether it was live; `videos add %s` asks YouTube again' % (x['title'], new['url']))
                 continue
             if x['title'] and x['title'] != old.get('title'):
-                if old.get('title'):
+                if old.get('title') and not quiet.video(old):
                     report.changed.append('title of %s: "%s" -> "%s"' % (old['url'], old['title'], x['title']))
                 old['title'] = x['title']
             if x['live'] is not None and old.get('live') is None or x['live'] is True and old.get('live') is False:
-                report.changed.append('"%s" is %s' % (label(old), 'a live stream' if x['live'] else 'a video'))
+                if not quiet.video(old):
+                    report.changed.append('"%s" is %s' % (label(old), 'a live stream' if x['live'] else 'a video'))
                 old['live'] = x['live']
             if x['published'] and not old.get('published'):
                 old['published'] = x['published'][:10]
@@ -375,7 +380,7 @@ def channel_of(rows, cid):
 
 def add(content, net, links, report):
     """videos a person brings: a known channel gets them, a new channel is only proposed"""
-    channels, videos = content.channels(), content.videos()
+    channels, videos, quiet = content.channels(), content.videos(), held.Held.of(content)
     known = {v['youtube']: v for v in videos['videos']}
     for link in links:
         try:
@@ -410,9 +415,13 @@ def add(content, net, links, report):
             new = entry_of(x, channel, x['live'])
             videos['videos'].append(new)
             known[found] = new
+            if quiet.video(new):
+                continue
             report.new.append('%s: "%s" by %s' % ('live stream' if x['live'] else 'video', x['title'], channel['name']))
             if x['live'] is None:
                 report.person.append('%s: YouTube did not say whether it was live' % new['url'])
+        elif quiet.video(dict(x, youtube=found)):
+            continue                                  # held back: no channel is proposed for it
         else:
             same = next((c for c in channels['channels'] if c.get('url') == x['author_url']), None)
             if same:
@@ -461,7 +470,8 @@ def import_list(content, rows, report):
     for row in rows:                                  # an unclear name stops the whole list before anything is taken
         find_channel(channels['channels'], row.get('channel'))
     known = {v['youtube']: v for v in videos['videos']}
-    count = {'added': 0, 'same': 0, 'different': 0, 'invalid': 0, 'unknown channel': 0}
+    count = {'added': 0, 'same': 0, 'different': 0, 'invalid': 0, 'unknown channel': 0, 'held back': 0}
+    quiet = held.Held.of(content)
     unknown, dropped, bad = set(), set(), []
     for number, row in enumerate(rows, 1):
         try:
@@ -487,7 +497,7 @@ def import_list(content, rows, report):
         if old is None:
             videos['videos'].append(new)
             known[found] = new
-            count['added'] += 1
+            count['held back' if quiet.video(new) else 'added'] += 1
         elif (label(old), old['channel'], old.get('live')) == (label(new), new['channel'], new['live']):
             count['same'] += 1
         else:
@@ -598,9 +608,9 @@ def channel(content, action, report, value=None, net=None, language=None, name=N
 
 def check_links(content, net, limit, report):
     """ask YouTube about the videos that were asked longest ago; two failures on two days make a video `gone`"""
-    videos = content.videos()
+    videos, quiet = content.videos(), held.Held.of(content)
     makers = {c['key']: c for c in content.channels()['channels']}
-    rows = sorted(videos['videos'], key=lambda v: v.get('checked') or '')[:limit]
+    rows = sorted((v for v in videos['videos'] if not quiet.video(v)), key=lambda v: v.get('checked') or '')[:limit]
     fine = 0
     for v in rows:
         try:
