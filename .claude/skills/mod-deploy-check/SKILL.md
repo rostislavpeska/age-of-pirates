@@ -15,6 +15,9 @@ history and the backup; it is not the source of the upload. Consequences:
 - An `.xml` edited after its `.xml.xmb` was built is INERT in game - the engine
   reads the XMB. Every data edit ends with a twin rebuild in Resource Manager.
 
+**What may go into a release or a public branch** (voices from other games, edited pictures of the original game, work of
+other modders) is decided in `docs/modding_conventions.md`. Read it first; ask the owner only what it lists under "Ask once".
+
 ## The check
 
 ```bash

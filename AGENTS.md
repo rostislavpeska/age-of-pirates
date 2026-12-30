@@ -180,6 +180,8 @@ This folder IS the live mod: the game loads it directly. Every byte here ships i
 
 ## Where things are
 
+- Modding conventions: `docs/modding_conventions.md`. Voices from other games, edited pictures, public test branches,
+  credits: what is decided there is never asked again; a new answer is added there.
 - Skills: `.claude/skills/` - `bar-extract` (vanilla files, XML<->XMB), `aoe-building-pipeline` (buildings,
   materials, textures), `gr2-granny-edit` (byte-level .gr2 edits: `scripts/havok/gr2_*.py`), `mod-deploy-check`
   (pre-zip audit), `game-startup` (never kill the game; launch only on instruction).
