@@ -9,6 +9,8 @@ description: Fill the Change List box on the Age of Empires mod portal from a ch
 public page and uploads any attached zip. Nothing in this route clicks on the page: the agent fills the box by script,
 checks it and hands the tab over.
 
+Questions about content, credits and other people's work: `docs/modding_conventions.md` first.
+
 ## The page
 
 Edit page: `https://www.ageofempires.com/mods/details/<id>/edit/`. The public Age of Pirates page is id 42687 (the
