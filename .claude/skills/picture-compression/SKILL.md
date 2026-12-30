@@ -32,12 +32,13 @@ One JSON line per file: `before`, `after`, `method`, `psnr`, or `reason` when th
 | Picture | What happens |
 |---|---|
 | Opaque icon, portrait, card | 256 colours (`palette-256`) when it passes, else colours rounded with ordered noise (`round-8`, `round-5`) or lossless |
+| Ship portrait (`units/naval`, 200 px or larger) | colours in steps of 4 without dots (`smooth-4`): the water is so smooth that the noise of `round-8` shows as grain |
 | `random_map` pictures | split palette, or rounding |
 | See-through pixel outside `random_map` (`player colour`) | left alone: the game stores team-colour shading under it |
 | Texture, normal map, mask, already a palette PNG | left alone |
 
-A result is taken only when it saves 10 % and passes: likeness 34 dB (icons), 36 (maps), 38 (loading screens); no
-16 x 16 block off by more than 3 of 255 (icons) or 6.
+A result is taken only when it saves 10 % and passes: likeness 34 dB (icons), 36 (maps), 38 (loading screens), 44
+(ship portraits); no 16 x 16 block off by more than 3 of 255 (icons, ships) or 6.
 
 ## Rules
 

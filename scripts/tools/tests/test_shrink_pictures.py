@@ -96,6 +96,38 @@ def test_no_palette_for_icons_with_transparency():
     assert "palette-256" not in [name for name, _ in shrink.candidates(a, "icons", object())]
 
 
+def test_ship_portraits_never_get_dots():
+    np = shrink.np
+    assert shrink.kind("data/wpfg/resources/art/units/naval/spc/prau_portrait.png", (512, 512)) == "ships"
+    assert shrink.kind("data/wpfg/resources/art/units/naval/spc/prau_icon.png", (64, 64)) == "icons"
+    assert shrink.kind("data/wpfg/resources/art/units/natives/wyatt.png", (512, 512)) == "icons"
+    a = np.full((256, 64, 4), 255, dtype="uint8")
+    a[:, :, :3] = np.arange(256)[:, None, None]
+    # object() is no encoder: asking it for a palette would raise
+    (name, blob), = shrink.candidates(a, "ships", object())
+    b = np.asarray(Image.open(io.BytesIO(blob)).convert("RGBA"))
+    assert name == "smooth-4" and np.abs(a.astype(int) - b).max() == 2
+    assert (b == b[:, :1]).all(), "a flat line of water got a pattern"
+    assert (b[0] == a[0]).all() and (b[255] == a[255]).all()
+    assert "failure" not in shrink.metrics(a, b, "ships")
+
+
+def test_no_ship_portrait_in_the_repository_has_dots():
+    """The dotted settings leave only multiples of 8 or of 5 (and white) in a picture."""
+    np, seen = shrink.np, 0
+    for path in subprocess.check_output(["git", "ls-files", "-z", "data/wpfg"], cwd=ROOT).decode().split("\0"):
+        if not path.lower().endswith(".png"):
+            continue
+        with Image.open(ROOT / path) as image:
+            if shrink.kind(path, image.size) != "ships" or image.mode != "RGB":
+                continue
+            v = np.asarray(image)
+        seen += 1
+        v = v[v < 255]
+        assert (v % 8).any() and (v % 5).any(), path
+    assert seen >= 18
+
+
 def test_soft_percentile_uses_only_soft_pixels():
     a = shrink.np.full((10, 100, 4), 255, dtype="uint8")
     a[0,:,3] = 100
