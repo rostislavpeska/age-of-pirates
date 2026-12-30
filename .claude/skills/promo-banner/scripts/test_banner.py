@@ -5,6 +5,7 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
+from scipy.ndimage import binary_opening
 
 HERE = Path(__file__).parent
 ASSETS = HERE.parent / 'assets'
@@ -41,6 +42,30 @@ def test_compose_places_the_layer_and_keeps_the_rest(tmp_path):
 
 
 def test_assets_are_transparent():
-    for n in ('aop_logo', 'aop_logo_christmas', 'merry_christmas'):
+    for n in ('aop_logo', 'aop_logo_characters', 'aop_logo_template', 'aop_logo_christmas', 'merry_christmas'):
         im = Image.open(ASSETS / (n + '.png'))
         assert im.mode == 'RGBA' and im.getchannel('A').getextrema() == (0, 255)
+
+
+def test_columns_fill_the_template_and_nothing_else(tmp_path):
+    for n, c in (('l', (200, 30, 30)), ('m', (30, 200, 30)), ('r', (30, 30, 200))):
+        Image.new('RGB', (300, 600), c).save(tmp_path / (n + '.png'))
+    r = run('columns', tmp_path / 'o.png', tmp_path / 'l.png', '%s,20,80,2' % (tmp_path / 'm.png'), tmp_path / 'r.png')
+    assert r.returncode == 0, r.stderr
+    o = np.asarray(Image.open(tmp_path / 'o.png').convert('RGBA')).astype(int)
+    t = np.asarray(Image.open(ASSETS / 'aop_logo_template.png').convert('RGBA')).astype(int)
+    ours = np.asarray(Image.open(ASSETS / 'aop_logo_characters.png').convert('RGBA')).astype(int)
+    assert o.shape == t.shape == ours.shape
+    solid = t[..., 3] == 255
+    assert abs(o[solid] - t[solid]).max() <= 1                                   # words and frames stay in front, unchanged
+    filled = (o[..., 3] == 255) & (t[..., 3] < 200)
+    known = (ours[..., 3] == 255) & (t[..., 3] < 200)                             # what the characters fill in the finished logo
+    assert (filled & ~known).sum() < 1500                                        # of about 600,000: nothing outside the columns
+    assert binary_opening(known & ~filled, iterations=2).sum() < 50              # no gap inside them, only soft edges of letters
+    for x, c in ((390, 0), (900, 1), (1390, 2)):                                 # left, middle, right
+        assert o[1050, x].argmax() in (c, 3) and o[1050, x, :3].argmax() == c
+
+
+def test_columns_refuse_a_picture_without_columns(tmp_path):
+    Image.new('RGBA', (300, 300)).save(tmp_path / 'e.png')
+    assert run('columns', tmp_path / 'o.png', tmp_path / 'e.png', tmp_path / 'e.png', tmp_path / 'e.png', '--template', tmp_path / 'e.png').returncode != 0
