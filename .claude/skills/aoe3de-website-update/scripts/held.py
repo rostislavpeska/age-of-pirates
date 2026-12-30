@@ -16,7 +16,7 @@ IDS = ('maps', 'natives', 'units', 'technologies')
 LISTS = IDS + ('pictures', 'videos', 'words')
 PREFIX = {'map': 'maps', 'civ': 'natives', 'unit': 'units', 'tech': 'technologies'}     # the ids of the facts file
 TEXT_FILES = ('.html', '.htm', '.json', '.js', '.mjs', '.css', '.xml', '.txt', '.svg', '.md', '.webmanifest', '.map', '')
-NAME_OF_A_VIDEO = ('channel', 'other_maker', 'added', 'checked')                      # not what a reader sees
+NAME_OF_A_VIDEO = ('channel', 'other_maker', 'added', 'checked', 'names_mods')                      # not what a reader sees
 DROP = object()
 
 

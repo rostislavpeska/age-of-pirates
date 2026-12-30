@@ -18,6 +18,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(SCRIPTS))
 
 import common  # noqa: E402
+import played  # noqa: E402
 import posts  # noqa: E402
 import videos  # noqa: E402
 import website  # noqa: E402
@@ -43,6 +44,7 @@ The first release.
 """
 UC = 'UC' + 'a' * 22
 CHANNEL_URL = 'https://www.youtube.com/@Sailor'
+ALONE = {'mods': 'alone', 'seen': '10:00 and 40:00: Queen Amina, Napoleon'}
 
 
 @pytest.fixture
@@ -237,7 +239,7 @@ def test_only_videos_about_the_mod_with_youtubes_live_mark(site, mod):
     known_channel(site, mod, tube)
     tube.channel([entry(1), entry(2, 'Another game'), entry(3, 'Lobbies', words='playing age of the pirates'), entry(4, 'Age of Pirates cast')],
                  lives=[entry(4, 'Age of Pirates cast')])
-    assert run(site, mod, 'videos', net=tube) == 0
+    assert run(site, mod, 'videos', net=tube) == 2                          # somebody must look at the new ones
     rows = {v['youtube']: v for v in load(site, 'videos.json')['videos']}
     assert set(rows) == {vid(1), vid(3), vid(4)}
     assert (rows[vid(1)]['live'], rows[vid(4)]['live']) == (False, True)
@@ -387,6 +389,7 @@ def test_only_agreed_makers_reach_the_public_files(site, mod, tmp_path):
     assert run(site, mod, 'export', '--out', str(tmp_path / 'a')) == 0
     assert load(tmp_path / 'a', 'videos.json')['videos'] == []
     run(site, mod, 'channel', 'consent', 'sailor', 'yes')
+    look(site, mod, 'alone', vid(1))
     run(site, mod, 'export', '--out', str(tmp_path / 'b'))
     assert load(tmp_path / 'b', 'videos.json')['videos'][0]['channel'] == 'Sailor'
     assert 'source' not in load(tmp_path / 'b', 'posts/version-1-0.json')
@@ -419,6 +422,10 @@ def agreed_channel(site, mod, tube):
     run(site, mod, 'channel', 'consent', 'sailor', 'yes')
 
 
+def look(site, mod, mods, *ids, seen='10:00 and 40:00: Queen Amina, Napoleon', more=()):
+    return run(site, mod, 'videos', 'looked', *ids, mods, '--seen', seen, *more)
+
+
 def public(site, mod, out):
     return run(site, mod, 'export', '--out', str(out))
 
@@ -435,7 +442,7 @@ def test_a_second_run_waits_so_a_no_is_never_written_over(site, mod):
             return super().get(url)
     reading = During()
     reading.channel([entry(1)], lives=[])
-    assert run(site, mod, 'videos', net=reading) == 0 and codes == [1]
+    assert run(site, mod, 'videos', net=reading) == 2 and codes == [1]
     assert not (site / '.lock').exists()
     assert run(site, mod, 'channel', 'consent', 'sailor', 'no') == 0
     assert load(site, 'channels.json')['channels'][0]['agreed'] is False
@@ -544,9 +551,9 @@ def test_maps_are_ids_and_keep_is_a_pair(site, mod):
 def test_only_named_fields_leave_and_a_doubtful_video_stays_behind(site, mod, tmp_path):
     tube = Tube()
     agreed_channel(site, mod, tube)
-    rows = [{'youtube': vid(1), 'title': 'Age of Pirates: todo el mapa', 'channel': 'Sailor', 'year': 2024, 'live': False,
+    rows = [{'youtube': vid(1), 'title': 'Age of Pirates: todo el mapa', 'channel': 'Sailor', 'year': 2024, 'live': False, 'play': ALONE,
              'meta': {'private': 'C:\\Users\\x'}},
-            {'youtube': vid(2), 'title': 'with @Stranger', 'channel': 'Sailor', 'year': 2024, 'live': False},
+            {'youtube': vid(2), 'title': 'with @Stranger', 'channel': 'Sailor', 'year': 2024, 'live': False, 'play': ALONE},
             {'youtube': vid(3), 'title': 'words for marks', 'channel': 'Sailor', 'year': 2024, 'live': 'false'},
             {'youtube': vid(4), 'title': 'a path', 'channel': 'Sailor', 'year': 2024, 'live': False, 'part': 'C:\\x'}]
     listed = tmp_path / 'list.json'
@@ -555,7 +562,7 @@ def test_only_named_fields_leave_and_a_doubtful_video_stays_behind(site, mod, tm
     assert sorted(v['youtube'] for v in load(site, 'videos.json')['videos']) == [vid(1), vid(2)]
     assert public(site, mod, tmp_path / 'out') == 2
     out = load(tmp_path / 'out', 'videos.json')['videos']
-    assert [v['youtube'] for v in out] == [vid(1)] and 'meta' not in out[0]
+    assert [v['youtube'] for v in out] == [vid(1)] and not {'meta', 'play', 'names_mods'} & set(out[0])
 
 
 @pytest.mark.parametrize('text', [
@@ -666,7 +673,7 @@ def test_the_export_lists_the_channels_in_the_order_of_the_site(site, mod, tmp_p
                        for key, name, lang in [('b', 'beta', 'es'), ('z', 'Zeta', 'en'), ('a', 'Alpha', 'zxx'), ('n', 'Nobody', 'ko')]]
     (site / 'channels.json').write_text(json.dumps(doc), encoding='utf-8')
     listed = tmp_path / 'list.json'
-    listed.write_text(json.dumps([{'youtube': vid(n), 'title': 'Age of Pirates %d' % n, 'channel': key, 'year': 2024, 'live': False}
+    listed.write_text(json.dumps([{'youtube': vid(n), 'title': 'Age of Pirates %d' % n, 'channel': key, 'year': 2024, 'live': False, 'play': ALONE}
                                   for n, key in enumerate('bza', 1)]), encoding='utf-8')
     run(site, mod, 'videos', 'import', str(listed))
     setting(site, first_channels=['z'])
@@ -874,7 +881,7 @@ def winter(site, mod, tmp_path):
     assert run(site, mod, 'changelog', '--version', '1.1', '--released', '2020-02-02', '--maps', 'xxfrost,xxlake') == 0
     agreed_channel(site, mod, Tube())
     listed = tmp_path / 'videos.json'
-    listed.write_text(json.dumps([{'youtube': vid(n), 'title': title, 'channel': 'sailor', 'year': 2024, 'live': False}
+    listed.write_text(json.dumps([{'youtube': vid(n), 'title': title, 'channel': 'sailor', 'year': 2024, 'live': False, 'play': ALONE}
                                   for n, title in [(1, 'A sea battle'), (2, 'A quiet title'), (3, 'The Frost Giant wakes')]]),
                       encoding='utf-8')
     assert run(site, mod, 'videos', 'import', str(listed)) == 0
@@ -980,3 +987,91 @@ def test_the_finished_site_is_scanned_before_it_goes_live(winter, mod, tmp_path)
         (built / name).unlink()
     assert run(winter, mod, 'held', 'scan', str(tmp_path / 'nowhere')) == 1
     assert run(winter, mod, 'held', 'scan', str(built), '--facts', str(tmp_path / 'nowhere.json')) == 1
+
+
+# ---------------------------------------------------------------- which mods are on
+
+GAME = '<string _locid="1">Queen Amina</string><string _locid="2">Napoleon</string><string _locid="3">Letters of Carl Gustaf</string>'
+
+
+@pytest.fixture
+def sailing(site, mod):
+    """an agreed maker with three new videos, and a site that knows the name of another mod"""
+    tube = Tube()
+    agreed_channel(site, mod, tube)
+    setting(site, other_mods=[r'other world', r'\bOW\b'])
+    tube.channel([entry(1), entry(2, 'Age of Pirates / OW'), entry(3, words='also with Other World')], lives=[])
+    assert run(site, mod, 'videos', net=tube) == 2
+    return site
+
+
+def shown(site, mod, out):
+    run(site, mod, 'export', '--out', str(out))
+    return {v['youtube'] for v in load(out, 'videos.json')['videos']}
+
+
+def test_no_video_is_shown_before_somebody_looked(sailing, mod, tmp_path, capsys):
+    assert shown(sailing, mod, tmp_path / 'a') == set()
+    capsys.readouterr()
+    assert run(sailing, mod, 'check') == 2
+    said = capsys.readouterr().out
+    assert '3 not shown until somebody looked' in said and 'names OW' in said and 'names Other World' in said
+
+
+def test_one_after_the_other_is_shown_and_both_at_once_never(sailing, mod, tmp_path):
+    assert look(sailing, mod, 'alone', vid(1)) == look(sailing, mod, 'apart', vid(2)) == look(sailing, mod, 'together', vid(3)) == 0
+    assert shown(sailing, mod, tmp_path / 'a') == {vid(1), vid(2)}
+    assert run(sailing, mod, 'check') == 0
+    tube = Tube()                                                    # a later import does not bring it back
+    tube.channel([entry(3, 'Age of Pirates: a new title')], lives=[])
+    assert run(sailing, mod, 'videos', net=tube) == 0
+    assert shown(sailing, mod, tmp_path / 'b') == {vid(1), vid(2)}
+
+
+def test_a_list_cannot_change_what_somebody_saw(sailing, mod, tmp_path):
+    look(sailing, mod, 'together', vid(1))
+    listed = tmp_path / 'list.json'
+    row = {'youtube': vid(1), 'title': 'Age of Pirates: a battle', 'channel': 'sailor', 'year': 2020, 'live': False}
+    listed.write_text(json.dumps([dict(row, play=ALONE)]), encoding='utf-8')
+    assert run(sailing, mod, 'videos', 'import', str(listed)) == 2 and shown(sailing, mod, tmp_path / 'a') == set()
+    listed.write_text(json.dumps([dict(row, youtube=vid(7), play={'mods': 'alone', 'seen': ' '})]), encoding='utf-8')
+    assert run(sailing, mod, 'videos', 'import', str(listed)) == 2
+    assert vid(7) not in [v['youtube'] for v in load(sailing, 'videos.json')['videos']]
+
+
+def test_a_leader_nobody_knows_means_another_mod(sailing, mod, monkeypatch, capsys):
+    monkeypatch.setattr(played, 'texts', lambda mod: GAME)
+    before = load(sailing, 'videos.json')
+    assert look(sailing, mod, 'alone', vid(1), more=['--leaders', 'queen amina, Carl Gustaf']) == 1      # not a text of its own
+    assert 'neither the game nor this mod knows Carl Gustaf' in capsys.readouterr().out and load(sailing, 'videos.json') == before
+    assert look(sailing, mod, 'together', vid(1), more=['--leaders', 'Queen Amina, Carl Gustaf']) == 0
+    assert look(sailing, mod, 'alone', vid(2), more=['--leaders', 'Queen Amina, Napoleon']) == 0
+    monkeypatch.setattr(played, 'texts', lambda mod: None)                                             # no game here: said, not guessed
+    assert look(sailing, mod, 'alone', vid(3), more=['--leaders', 'Carl Gustaf']) == 2
+
+
+@pytest.mark.parametrize('args', [('alone', vid(1)), (vid(1), 'alone'), (vid(8), 'alone', '--seen', 'x'), (vid(1), 'maybe', '--seen', 'x')])
+def test_an_answer_without_proof_or_video_is_refused(sailing, mod, args):
+    before = load(sailing, 'videos.json')
+    assert run(sailing, mod, 'videos', 'looked', *args) == 1 and load(sailing, 'videos.json') == before
+
+
+def test_the_same_look_says_which_pages_show_the_video(sailing, mod, tmp_path):
+    assert look(sailing, mod, 'alone', vid(1), more=['--shows', 'xxanything']) == 0             # no facts file: taken as given
+    (sailing / 'facts').mkdir(exist_ok=True)
+    (sailing / 'facts' / 'facts.json').write_text(json.dumps(game_facts()), encoding='utf-8')
+    before = load(sailing, 'videos.json')
+    assert look(sailing, mod, 'alone', vid(2), more=['--shows', 'xxlake,xxnowhere']) == 1 and load(sailing, 'videos.json') == before
+    assert look(sailing, mod, 'alone', vid(2), more=['--shows', 'XXLake, unit:xxelf']) == 0
+    assert public(sailing, mod, tmp_path / 'out') == 0
+    rows = {v['youtube']: v for v in load(tmp_path / 'out', 'videos.json')['videos']}
+    assert rows[vid(2)]['of'] == ['xxlake', 'xxelf'] and rows[vid(1)]['of'] == ['xxanything']
+
+
+def test_the_leaders_of_the_mod_count_too(mod, monkeypatch):
+    folder = mod / 'data' / 'strings' / 'english'
+    folder.mkdir(parents=True)
+    (folder / 'names.xml').write_text('<string _locid="9">Captain Own</string>', encoding='utf-8')
+    done = subprocess.CompletedProcess([], 0, stdout=GAME.encode())
+    monkeypatch.setattr(played.subprocess, 'run', lambda *a, **k: done)
+    assert played.strangers(['Captain Own', 'Napoleon', 'Sir Nobody'], played.texts(mod)) == ['Sir Nobody']

@@ -18,6 +18,7 @@ import xml.etree.ElementTree as ET
 from collections import Counter
 
 import held
+import played
 from common import Problem, day, today
 
 FEED = 'https://www.youtube.com/feeds/videos.xml?'
@@ -308,9 +309,11 @@ def label(v):
     return v.get('name') or v.get('title') or v['youtube']
 
 
-def entry_of(found, channel, live):
-    return {'youtube': found['id'], 'url': WATCH + found['id'], 'title': found['title'], 'channel': channel['key'],
-            'published': found['published'][:10] or None, 'language': channel.get('language'), 'live': live, 'added': today()}
+def entry_of(found, channel, live, site):
+    row = {'youtube': found['id'], 'url': WATCH + found['id'], 'title': found['title'], 'channel': channel['key'],
+           'published': found['published'][:10] or None, 'language': channel.get('language'), 'live': live, 'added': today()}
+    named = found.get('names_mods') or played.hint(site, found['title'], found.get('description'))
+    return dict(row, names_mods=named) if named else row
 
 
 def update(content, net, report):
@@ -320,6 +323,7 @@ def update(content, net, report):
         report.note.append('reading the feeds is switched off in site.json (videos.feeds): bring links with `videos add`')
         return
     known = {v['youtube']: v for v in videos['videos']}
+    before = set(known)
     names = {c['key']: c['name'] for c in channels['channels']}
     quiet = held.Held.of(content)
     read = 0
@@ -333,7 +337,7 @@ def update(content, net, report):
         for x in found:
             old = known.get(x['id'])
             if old is None:
-                new = entry_of(x, channel, x['live'])
+                new = entry_of(x, channel, x['live'], site)
                 videos['videos'].append(new)                      # kept, so that lifting brings it back
                 known[x['id']] = new
                 if quiet.video(new):                              # judged by what the export reads
@@ -353,6 +357,7 @@ def update(content, net, report):
             if x['published'] and not old.get('published'):
                 old['published'] = x['published'][:10]
                 old.pop('year', None)
+    played.waiting([v for v in videos['videos'] if v['youtube'] not in before and not quiet.video(v)], report)
     content.save_videos(videos)
     content.save_channels(channels)
 
@@ -367,9 +372,13 @@ def look_up(net, found):
     def first(pattern):
         hit = re.search(pattern, page)
         return hit[1] if hit else None
-    live = first(r'"isLiveContent":(true|false)')
+    live, words = first(r'"isLiveContent":(true|false)'), first(r'"shortDescription":("(?:[^"\\]|\\.)*")')
+    try:
+        words = json.loads(words or '""')
+    except ValueError:
+        words = ''
     return {'id': found, 'title': meta['title'], 'author': meta['author_name'], 'author_url': meta['author_url'],
-            'channel_id': first(r'"channelId":"(UC[\w-]{22})"'), 'published': first(r'"publishDate":"(\d{4}-\d\d-\d\d)') or '',
+            'channel_id': first(r'"channelId":"(UC[\w-]{22})"'), 'published': first(r'"publishDate":"(\d{4}-\d\d-\d\d)') or '', 'description': words,
             'live': None if live is None else live == 'true'}
 
 
@@ -380,8 +389,9 @@ def channel_of(rows, cid):
 
 def add(content, net, links, report):
     """videos a person brings: a known channel gets them, a new channel is only proposed"""
-    channels, videos, quiet = content.channels(), content.videos(), held.Held.of(content)
+    site, channels, videos, quiet = content.site(), content.channels(), content.videos(), held.Held.of(content)
     known = {v['youtube']: v for v in videos['videos']}
+    before = set(known)
     for link in links:
         try:
             found = video_id(link)
@@ -412,7 +422,7 @@ def add(content, net, links, report):
         if channel_of(channels['rejected'], x['channel_id']):
             report.note.append('%s is by a channel you rejected (%s): not added' % (x['title'], x['author']))
         elif channel:
-            new = entry_of(x, channel, x['live'])
+            new = entry_of(x, channel, x['live'], site)
             videos['videos'].append(new)
             known[found] = new
             if quiet.video(new):
@@ -433,9 +443,11 @@ def add(content, net, links, report):
                        'found': today(), 'videos': []}
                 channels['proposed'].append(row)
             if found not in [v['id'] for v in row['videos']]:
-                row['videos'].append({k: x[k] for k in ('id', 'title', 'published', 'live')})
+                named = played.hint(site, x['title'], x['description'])
+                row['videos'].append(dict({k: x[k] for k in ('id', 'title', 'published', 'live')}, **({'names_mods': named} if named else {})))
             report.person.append('new channel %s (%s), found with "%s": `channel accept %s` or `channel reject %s`'
                                  % (x['author'], x['author_url'], x['title'], row['key'], row['key']))
+    played.waiting([v for v in videos['videos'] if v['youtube'] not in before and not quiet.video(v)], report)
     content.save_videos(videos)
     content.save_channels(channels)
 
@@ -466,7 +478,7 @@ def import_list(content, rows, report):
     as it stands (true or false, not a word)."""
     if not isinstance(rows, list) or not all(isinstance(r, dict) for r in rows):
         raise Problem('the list is a JSON array of objects')
-    channels, videos = content.channels(), content.videos()
+    site, channels, videos = content.site(), content.channels(), content.videos()
     for row in rows:                                  # an unclear name stops the whole list before anything is taken
         find_channel(channels['channels'], row.get('channel'))
     known = {v['youtube']: v for v in videos['videos']}
@@ -480,7 +492,12 @@ def import_list(content, rows, report):
             found = None
         taken = {k: v for k, v in row.items() if k in FIELDS and v not in (None, '', [])}
         wrong = sorted(k for k, v in taken.items() if not FIELDS[k](v))
-        dropped |= set(row) - set(FIELDS) - {'youtube', 'url', 'channel', 'added', 'checked'}
+        if row.get('play') is not None:                                      # what somebody saw, with the proof
+            if played.fits(row['play']):
+                taken['play'] = {k: row['play'][k] for k in ('mods', 'seen', 'day') if k in row['play']}
+            else:
+                wrong.append('play')
+        dropped |= set(row) - set(FIELDS) - {'play', 'youtube', 'url', 'channel', 'added', 'checked'}
         if not found or wrong or not (taken.get('title') or taken.get('name')):
             count['invalid'] += 1
             bad.append('entry %d: %s' % (number, 'wrong form of %s' % ', '.join(wrong) if wrong else 'no video link' if not found
@@ -493,6 +510,9 @@ def import_list(content, rows, report):
             continue
         new = dict(taken, youtube=found, url=WATCH + found, channel=channel['key'],
                    language=taken.get('language') or channel.get('language'), live=taken.get('live'), added=today())
+        named = played.hint(site, taken.get('title'), taken.get('name'))
+        if named:
+            new['names_mods'] = named
         old = known.get(found)
         if old is None:
             videos['videos'].append(new)
@@ -500,6 +520,12 @@ def import_list(content, rows, report):
             count['held back' if quiet.video(new) else 'added'] += 1
         elif (label(old), old['channel'], old.get('live')) == (label(new), new['channel'], new['live']):
             count['same'] += 1
+            if new.get('play') and not played.answer(old):
+                old['play'] = new['play']
+                report.changed.append('%s: %s' % (old['url'], played.ANSWERS[played.answer(old)]))
+            elif new.get('play') and played.answer(old) != played.answer(new):
+                report.person.append('%s: the list says "%s", written down is "%s": nothing was changed, `videos looked` decides'
+                                     % (old['url'], played.answer(new), played.answer(old)))
         else:
             count['different'] += 1
             report.note.append('kept as it is: %s "%s" (the list says "%s")' % (old['url'], label(old), label(new)))
@@ -514,6 +540,21 @@ def import_list(content, rows, report):
         report.note.append('keys of the list that are not taken: %s' % ', '.join(sorted(dropped)))
     if unknown:
         report.person.append('channels of the list that are not known yet (add them with `channel add`): %s' % ', '.join(sorted(unknown)))
+
+
+def looked(content, links, mods, seen, leaders, mod, report, shows=(), facts=None):
+    """what somebody saw: this mod alone, others before or after it, or another one in the same game"""
+    videos = content.videos()
+    known = {v['youtube']: v for v in videos['videos']}
+    ids = [video_id(link) for link in links]
+    strange = [i for i in ids if i not in known]
+    if strange:
+        raise Problem('not in the list: %s (`videos add` first)' % ', '.join(strange))
+    shows = played.pages(list(shows), facts)
+    if not FIELDS['of'](shows):
+        raise Problem('--shows wants ids such as zpaustralia, comma separated')
+    played.looked([known[i] for i in ids], mods, seen, leaders, mod, report, shows)
+    content.save_videos(videos)
 
 
 def resolve(net, url):
@@ -569,7 +610,7 @@ def channel(content, action, report, value=None, net=None, language=None, name=N
         channels['channels'].append(row)
         videos = content.videos()
         have = {v['youtube'] for v in videos['videos']}
-        videos['videos'] += [entry_of(x, row, x['live']) for x in found if x['id'] not in have]
+        videos['videos'] += [entry_of(x, row, x['live'], content.site()) for x in found if x['id'] not in have]
         content.save_videos(videos)
         report.new.append('channel %s [%s] with %d videos' % (row['name'], row['key'], len(found)))
     elif action == 'reject':
