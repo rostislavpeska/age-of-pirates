@@ -140,8 +140,18 @@ def split(a, budget, encoder):
     return encode(image)
 
 
+def indexed(a, encoder):
+    """256 colours by libimagequant (sharp): the first cleanup made its opaque icons and portraits this way."""
+    raw = base64.b64encode(a.tobytes()).decode()
+    encoder.stdin.write((json.dumps([a.shape[1],a.shape[0],256,raw])+"\n").encode())
+    encoder.stdin.flush()
+    return base64.b64decode(encoder.stdout.readline())
+
+
 def candidates(a, group, encoder):
     alpha = a[:,:,3]
+    if group == "icons" and encoder is not None and alpha.min() == 255:
+        yield "palette-256", indexed(a, encoder)
     if group != "icons":
         for budget in ((192, 128) if np.mean(alpha==255) > .5 else (24, 48)):
             yield f"split-{budget}", split(a, budget, encoder)
@@ -199,24 +209,34 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--check", action="store_true")
     mode.add_argument("--write", action="store_true")
+    parser.add_argument("files", nargs="*", help="Only these PNGs: the everyday route for new or changed pictures")
     parser.add_argument("--sharp", required=True, type=Path)
-    parser.add_argument("--original", required=True, type=Path, help="Stock path list (JSON)")
-    parser.add_argument("--final-list", required=True, type=Path, help="Grouped deletion list (JSON)")
+    parser.add_argument("--original", type=Path, help="Stock path list (JSON), whole-mod pass")
+    parser.add_argument("--final-list", type=Path, help="Grouped deletion list (JSON), whole-mod pass")
     parser.add_argument("--previous", type=Path, help="Restrict to first-round alpha, block and PSNR refusals")
     parser.add_argument("--group", choices=["maps", "other"])
     args = parser.parse_args()
-    stock = {p.lower() for p in json.loads(args.original.read_text(encoding="utf-8-sig"))}
-    groups = json.loads(args.final_list.read_text(encoding="utf-8-sig"))["groups"]
-    pending = {p.lower() for p in groups["Interface pictures"]}
+    if not args.files and not (args.original and args.final_list):
+        parser.error("name the pictures, or give --original and --final-list for the whole-mod pass")
+    stock, pending = set(), set()
+    if args.original:
+        stock = {p.lower() for p in json.loads(args.original.read_text(encoding="utf-8-sig"))}
+    if args.final_list:
+        groups = json.loads(args.final_list.read_text(encoding="utf-8-sig"))["groups"]
+        pending = {p.lower() for p in groups["Interface pictures"]}
     previous = None
     if args.previous:
         previous = {r["path"]: r["before"] for r in json.loads(args.previous.read_text(encoding="utf-8-sig"))
                     if r["reason"] in ("alpha", "block", "PSNR")}
-    files = subprocess.check_output(["git", "ls-files", "-z", "data/wpfg"], cwd=ROOT)
+    if args.files:
+        named = [Path(f).resolve() for f in args.files]
+        paths = [(f.relative_to(ROOT) if f.is_relative_to(ROOT) else f).as_posix() for f in named]
+    else:
+        paths = subprocess.check_output(["git", "ls-files", "-z", "data/wpfg"], cwd=ROOT).decode().split("\0")
     with subprocess.Popen(["node", "-e", ENCODER, str(args.sharp.resolve())],
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                           env=dict(os.environ, OMP_NUM_THREADS="1")) as encoder:
-        for path in files.decode().split("\0"):
+        for path in paths:
             if not path.lower().endswith(".png"):
                 continue
             if previous is not None and previous.get(path) != (ROOT / path).stat().st_size:
