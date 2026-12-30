@@ -13,6 +13,11 @@ class Problem(Exception):
     """a mistake of the call or of the files; the command stops"""
 
 
+def visible(text):
+    """the words a reader sees: a link as its words, no emphasis marks"""
+    return re.sub(r'[*`~]', '', re.sub(r'\[([^\]]*)\]\([^)]*\)', r'\1', text))
+
+
 def today():
     return datetime.date.today().isoformat()
 

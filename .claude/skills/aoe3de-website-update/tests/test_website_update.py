@@ -813,3 +813,170 @@ def test_facts_call_the_wiki_skill_and_keep_the_old_file_without_the_game(site, 
     assert calls[0][1].endswith('wiki_data.py') and calls[0][calls[0].index('--mod') + 1] == str(mod.resolve())
     old = (site / 'facts' / 'facts.json').read_text(encoding='utf-8')
     assert run(site, mod, 'facts') == 2 and (site / 'facts' / 'facts.json').read_text(encoding='utf-8') == old
+
+
+# ---------------------------------------------------------------- held back
+
+WINTER = """# Version 1.1: Winter
+
+News of the winter.
+
+## Maps
+- **Frost Giant Peak** \u2014 a map.
+- **Silent Lake** \u2014 another map.
+
+### Frost Giant Peak
+- Jotun stand here.
+
+## Natives
+- The village on the lake.
+
+## Bugfixes
+- The Frost Giant no longer walks on water.
+- Fixed two.
+"""
+
+
+def thing(found, name, **more):
+    return dict({'id': found, 'kind': found.split(':')[0], 'name': name}, **more)
+
+
+def shot(path):
+    return {'file': path, 'ours': True}
+
+
+def game_facts():
+    link = lambda a, how, b, **more: dict({'from': a, 'how': how, 'to': b}, **more)
+    return {'format': 1, 'things': [
+        thing('map:xxfrost', 'Frost Giant Peak', pictures={'icon': shot('maps/peak/icon.png'), 'loading': shot('maps/snow.png')}),
+        thing('map:xxlake', 'Silent Lake', pictures={'loading': shot('maps/snow.png')},
+              lives=[{'unit': 'unit:xxfrostgiant', 'name': 'Big one'}, {'unit': 'unit:xxelf', 'name': 'Elf'}]),
+        thing('civ:xxfrostvillage', 'Jotun Home'),
+        thing('civ:xxlakevillage', 'Lake Village',
+              variations=[{'maps': ['map:xxfrost', 'map:xxlake'], 'units': ['unit:xxelf']},
+                          {'maps': ['map:xxfrost'], 'units': ['unit:xxfrostgiant']}],
+              texts={'about': [{'head': '', 'text': ['The Frost Giant lives near.', 'A calm lake.']}]}),
+        thing('unit:xxfrostgiant', 'Jotun', picture=shot('units/giant.png')),
+        thing('unit:xxelf', 'Elf', picture=shot('units/elf.png')),
+        thing('tech:xxovertime', 'Long Shift', owner='civ:xxfrostvillage', picture=shot('techs/shift.png')),
+        thing('tech:xxcocoa', 'Cocoa', owner='civ:xxlakevillage')],
+        'links': [link('map:xxfrost', 'has', 'civ:xxlakevillage'),
+                  link('civ:xxlakevillage', 'offers', 'tech:xxcocoa', map='map:xxfrost'),
+                  link('civ:xxlakevillage', 'offers', 'tech:xxcocoa', map='map:xxlake'),
+                  link('civ:xxfrostvillage', 'trains', 'unit:xxfrostgiant')],
+        'problems': ['unit:xxfrostgiant: no button', 'unit:xxelf: no button']}
+
+
+@pytest.fixture
+def winter(site, mod, tmp_path):
+    """a site with one post, three videos of an agreed maker and a facts file, all of them touching one thing"""
+    write(mod, '1.1', WINTER)
+    assert run(site, mod, 'changelog', '--version', '1.1', '--released', '2020-02-02', '--maps', 'xxfrost,xxlake') == 0
+    agreed_channel(site, mod, Tube())
+    listed = tmp_path / 'videos.json'
+    listed.write_text(json.dumps([{'youtube': vid(n), 'title': title, 'channel': 'sailor', 'year': 2024, 'live': False}
+                                  for n, title in [(1, 'A sea battle'), (2, 'A quiet title'), (3, 'The Frost Giant wakes')]]),
+                      encoding='utf-8')
+    assert run(site, mod, 'videos', 'import', str(listed)) == 0
+    (site / 'facts').mkdir()
+    (site / 'facts' / 'facts.json').write_text(json.dumps(game_facts()), encoding='utf-8')
+    return site
+
+
+def hold(site, mod, **change):
+    values = dict(maps='xxfrost', natives='xxFrostVillage', units='xxFrostGiant', technologies='xx*Frost*',
+                  words='Frost Giant,Jotun', videos=vid(2), reason='decided', by='the owner', owner_word='leave the giant out')
+    values.update(change)
+    args = [x for k, v in values.items() if v is not None for x in ('--' + k.replace('_', '-'), v)]
+    return run(site, mod, 'held', 'add', 'frost-giant', '--name', 'Frost Giant', *args)
+
+
+def files(folder):
+    return {p.relative_to(folder).as_posix(): p.read_bytes() for p in sorted(folder.rglob('*.json'))}
+
+
+def test_a_held_back_thing_is_in_no_public_file_and_lifting_brings_it_back(winter, mod, tmp_path):
+    assert public(winter, mod, tmp_path / 'before') == 0
+    content = (winter / 'posts' / 'version-1-1.json').read_bytes()
+    assert hold(winter, mod) == 0 and public(winter, mod, tmp_path / 'after') == 0
+    post = load(tmp_path / 'after', 'posts/version-1-1.json')
+    assert post['maps'] == ['xxlake'] and posts.addresses(post['body']) == ['maps', 'natives', 'bugfixes']
+    items = [i['text'] for b in post['body'] if b['type'] == 'list' for i in b['items']]
+    assert items == ['**Silent Lake** \u2014 another map.', 'The village on the lake.', 'Fixed two.']
+    assert [v['youtube'] for v in load(tmp_path / 'after', 'videos.json')['videos']] == [vid(1)]
+    found = load(tmp_path / 'after', 'facts.json')
+    things = {t['id']: t for t in found['things']}
+    assert sorted(things) == ['civ:xxlakevillage', 'map:xxlake', 'tech:xxcocoa', 'unit:xxelf']
+    assert things['civ:xxlakevillage']['variations'] == [{'maps': ['map:xxlake'], 'units': ['unit:xxelf']}]
+    assert things['civ:xxlakevillage']['texts']['about'][0]['text'] == ['A calm lake.']
+    assert [x['unit'] for x in things['map:xxlake']['lives']] == ['unit:xxelf']
+    assert things['map:xxlake']['pictures']['loading'] == shot('maps/snow.png')               # shared: stays
+    assert [x.get('map') for x in found['links']] == ['map:xxlake'] and found['problems'] == ['unit:xxelf: no button']
+    everything = b''.join(files(tmp_path / 'after').values()).lower()
+    for word in (b'frost', b'jotun', b'giant', b'held'):
+        assert word not in everything
+    assert (winter / 'posts' / 'version-1-1.json').read_bytes() == content                    # the content keeps it all
+    assert run(winter, mod, 'held', 'lift', 'frost-giant', '--by', 'the owner', '--owner-word', 'bring the giant back') == 0
+    assert public(winter, mod, tmp_path / 'again') == 0 and files(tmp_path / 'again') == files(tmp_path / 'before')
+
+
+def test_held_back_is_said_once_as_information(winter, mod, capsys):
+    assert hold(winter, mod) == 0
+    capsys.readouterr()
+    assert run(winter, mod, 'check') == 0
+    said = capsys.readouterr().out
+    assert said.count('held back by decision: 1') == 1
+    assert 'lost' not in said and 'NEEDS A PERSON' not in said and 'Frost' not in said and 'CHANGED' not in said
+
+
+def test_a_new_held_back_video_is_not_news(winter, mod, capsys):
+    assert hold(winter, mod) == 0
+    tube = Tube()
+    tube.channel([entry(9, 'Age of Pirates: Jotun rises')], lives=[])
+    capsys.readouterr()
+    assert run(winter, mod, 'videos', net=tube) == 0
+    said = capsys.readouterr().out
+    assert 'Jotun' not in said and 'held back by decision: 1' in said
+    assert vid(9) in [v['youtube'] for v in load(winter, 'videos.json')['videos']]
+
+
+def test_the_guard_stops_what_the_list_does_not_cut(winter, mod, tmp_path, capsys):
+    facts = game_facts()
+    facts['things'][1]['name'] = 'Jotun Lake'                                   # a thing that stays, named after the held one
+    (winter / 'facts' / 'facts.json').write_text(json.dumps(facts), encoding='utf-8')
+    assert hold(winter, mod) == 1
+    assert public(winter, mod, tmp_path / 'out') == 1 and not (tmp_path / 'out').exists()
+    assert 'still in the public files: facts.json.things[0].name: "jotun"' in capsys.readouterr().out
+
+
+@pytest.mark.parametrize('without', [{'owner_word': None}, {'by': None}, {'owner_word': 'ok'}])
+def test_only_the_owners_word_adds_or_lifts(winter, mod, without):
+    assert hold(winter, mod, **without) == 1 and not (winter / 'held_back.json').exists()
+    assert hold(winter, mod) == 0
+    assert run(winter, mod, 'held', 'lift', 'frost-giant', '--by', 'an agent') == 1
+
+
+@pytest.mark.parametrize('damage', [lambda e: e[0].update(units=[]), lambda e: e.clear(),
+                                    lambda e: e[0].update(lifted='2020-03-03')])
+def test_an_entry_is_never_cut_down_deleted_or_lifted_by_hand(winter, mod, tmp_path, damage):
+    assert hold(winter, mod) == 0
+    doc = load(winter, 'held_back.json')
+    damage(doc['entries'])
+    (winter / 'held_back.json').write_text(json.dumps(doc), encoding='utf-8')
+    assert run(winter, mod, 'check') == 1 and public(winter, mod, tmp_path / 'out') == 1
+
+
+def test_the_finished_site_is_scanned_before_it_goes_live(winter, mod, tmp_path):
+    assert hold(winter, mod) == 0
+    built = tmp_path / 'built'
+    (built / 'img').mkdir(parents=True)
+    (built / 'index.html').write_text('<h1>Silent Lake</h1>', encoding='utf-8')
+    (built / 'img' / 'snow.png').write_bytes(b'x')
+    assert run(winter, mod, 'held', 'scan', str(built)) == 0
+    for name, text in (('news.html', '<a href="/maps/xxfrost/">peak</a>'), ('search.js', '["J\u00f6tun"]'),
+                       ('img/shift.png', 'x')):
+        (built / name).write_text(text, encoding='utf-8')
+        assert run(winter, mod, 'held', 'scan', str(built)) == 1, name
+        (built / name).unlink()
+    assert run(winter, mod, 'held', 'scan', str(tmp_path / 'nowhere')) == 1
+    assert run(winter, mod, 'held', 'scan', str(built), '--facts', str(tmp_path / 'nowhere.json')) == 1

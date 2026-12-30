@@ -1,6 +1,6 @@
 ---
 name: aoe3de-website-update
-description: "Keep the website of an AoE3 DE mod up to date: post a released changelog with addresses that never change, add new videos and live streams about the mod, refresh the game facts and check the content. Use for \"update the website\", \"update the website for version X\", new videos, a new channel, or before the site's content is published."
+description: "Keep the website of an AoE3 DE mod up to date: post a released changelog with addresses that never change, add new videos and live streams about the mod, refresh the game facts and check the content. Use for \"update the website\", \"update the website for version X\", new videos, a new channel, holding something back from the site, or before the site's content is published."
 ---
 
 # Website update
@@ -36,6 +36,8 @@ python .claude/skills/aoe3de-website-update/scripts/website.py --content <folder
 | game facts | `facts` (skill `aoe3de-wiki-content`, never copied) |
 | everything still right | `check --links 30` |
 | the files that may be shown to everyone | `export --out <folder>` |
+| what the owner does not want published | `held list`, `held add <key> ...`, `held lift <key> ...` (see "Held back") |
+| the finished site, before it goes live | `held scan <folder of the site>` |
 
 Every command prints what is **new**, what **changed** and what **needs a person**, and ends with 0 (done), 2 (a person is
 needed) or 1 (failed; a failed export writes nothing). Read every "needs a person" line to the owner; do not answer one for him.
@@ -52,9 +54,10 @@ All files are JSON, UTF-8, `"format": 1`.
 | `posts/<address>.json` | one version: `address` (`version-7-3`), `version`, `title`, `released`, `language`, `maps[]` (map ids), `source`, `source_sha256`, `body[]`. An imported older post has no source fields, may have `version: null` with an address made of its name, and `order` (the higher is the later of one day) |
 | `videos.json` | `videos[]`: `youtube`, `url`, `channel` (a key), `live` (true, false or null), `added`; optional `title` (YouTube's), `name` (a shorter one by hand, shown instead), `published` or `year`, `language`, `long` (`1:02:33`), `part`, `of[]`; `checked`, `failed`, `gone` from the link check |
 | `channels.json` | `channels[]` (`key`, `name`, `id`, `url`, `language`, `agreed` true/false/null, `heard` what YouTube heard), `proposed[]`, `rejected[]` |
+| `held_back.json` | what is not published: `entries[]` (`key`, `name`, `maps`, `natives`, `units`, `technologies`, `pictures`, `videos`, `words`, `reason`, `lifted`, `decisions[]`); see "Held back" |
 | `addresses.json` | every address ever issued, and a pin of what each post says: the proof for "nothing lost, no address changed" |
 | `links.json` | the day each link inside a post was last asked |
-| `facts/` | `facts.json` of `aoe3de-wiki-content`; ignored by Git, never public. `facts.out` puts it elsewhere (a path from the content folder, never inside the mod) |
+| `facts/` | `facts.json` of `aoe3de-wiki-content`, unfiltered: ignored by Git, never published as it is. `facts.out` puts it elsewhere (a path from the content folder, never inside the mod) |
 
 A post is changed only through `changelog --update`: a file edited or removed by hand fails the check and stops the next
 change. Keep the content folder in its own repository, so that a lost file can be restored.
@@ -64,7 +67,8 @@ change. Keep the content folder in its own repository, so that a lost file can b
 `**bold**` and `[words](https://...)`. The address of a heading is `post address + # + anchor`; a heading may also carry
 `also: [...]`, older anchors the template must keep as targets.
 
-**Which file is public:** `export` writes `posts/` without the source fields, `videos.json` and `channels.json`.
+**Which file is public:** `export` writes `posts/` without the source fields, `videos.json`, `channels.json` and, where
+there is a facts file (`facts.out`, or `--facts <file>`), `facts.json` for the build. None holds anything that is held back.
 `videos.json` holds `channel` as the maker's name, `channel_url`, the fields named above, and only videos whose maker said
 yes, that still answer and whose live mark is known. `channels.json` holds `name`, `url` and `language` of the channels
 that have such a video, **in the order of the site**: the channels of `first_channels` first, then A to Z. The first one
@@ -74,8 +78,33 @@ folder.
 
 **Search:** the site's search reads `videos.json`, the same list as the video pages. A new video needs no other step.
 
-**A build server** needs only this skill folder and Python: `export` reads the content folder, asks nothing on the network,
-writes no path of a computer, and the same content gives the same files.
+**A build server** needs only this skill folder and Python: `export` reads the content folder and the facts file, asks
+nothing on the network, writes no path of a computer, and the same content gives the same files. It builds from the export
+alone, and stops when `export` or `held scan` fails.
+
+## Held back
+
+The owner of the site can decide that something the mod has is not published. **Held back is a decision, not a gap:** never
+put it back, never report it as missing, and never lift an entry unless the owner said so.
+
+```powershell
+python .claude/skills/aoe3de-website-update/scripts/website.py --content <folder> held add <key> --name "..." --maps <id> --natives <id> --units <id> --technologies <id> --videos <id> --words "..." --reason "..." --by "..." --owner-word "..."
+```
+
+- An entry lists ids (`*` stands for the rest of a name; `--pictures` takes file paths), the words that must not appear, the
+  reason, and every decision with the day, who made it and the owner's sentence. `--owner-word` quotes him; an agent never
+  writes that sentence itself. Adding to an entry holds back more; `held lift <key> --by ... --owner-word "..."` is the only
+  way back. An entry is never edited down or deleted by hand: `check` and `export` fail when it was.
+- `export` leaves it out: the videos about it, its map ids, and the list items, paragraphs and heading sections of posts that
+  name it; the rest of the post stays. In `facts.json` go the things, what they own, their pictures, every link to them and
+  their ids in other lists; what they share with something else stays. The content folder keeps the full text, so lifting
+  brings everything back at the same addresses.
+- **The guard:** `check` and `export` fail when a word or id of the list is still in what would go out, such as the name of a
+  thing that stays or the title of a post. Ask the owner whether to widen the entry or to change the text.
+- `held scan <folder>` reads the finished site: it fails on a word or id in a page or a file name, and on a picture that only
+  held things showed. It cannot see what a picture shows, and a related name that is not on the list passes: before the first
+  export after a new entry, read what stayed.
+- Reports say `held back by decision: N` and nothing more. Public files say nothing.
 
 ## Rules the tool holds
 
@@ -99,7 +128,7 @@ writes no path of a computer, and the same content gives the same files.
   channels of one name are told apart by their keys only.
 - **All makers are equal:** the same fields for each and no ranking. The one exception to A to Z is what the site's owner puts
   into `first_channels`. A new channel is only **proposed** until a person accepts it.
-- **Nothing is removed.** A video YouTube no longer shows twice, on two days, is marked `gone` and left out of the export.
+- **Nothing is removed** from the content folder (holding back removes from the public files only). A video YouTube no longer shows twice, on two days, is marked `gone` and left out of the export.
 - **No name without a yes.** An export never holds a maker who was not asked, a `@handle` not in `people.agreed` is
   reported, a name in `people.not_agreed` fails.
 - **No test content** (`AOP-TEST`, `zzTEST`, `TODO`, ...) passes the check.
