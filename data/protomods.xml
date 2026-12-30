@@ -73610,7 +73610,7 @@
     <impacttype>Wood</impacttype>
     <physicsinfo>house</physicsinfo>
     <icon>resources\art\units\naval\gunboat\gunboat2_icon.png</icon>
-    <portraiticon>resources\art\units\naval\gunboat\gunboat_portrait.png</portraiticon>
+    <portraiticon>resources\art\units\naval\spc\pirate_gunboat_portrait.png</portraiticon>
     <rollovertextid>130344</rollovertextid>
     <shortrollovertextid>130345</shortrollovertextid>
     <initialhitpoints>1000.0000</initialhitpoints>
