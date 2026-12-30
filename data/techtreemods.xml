@@ -41232,7 +41232,10 @@
       <techstatus status="Active">Fortressize</techstatus>
     </prereqs>
     <effects>
-      <effect type="Data" amount="1.50" subtype="Hitpoints" relativity="BasePercent">
+      <effect type="Data" amount="1.00" subtype="EnableDodge" relativity="Assign">
+        <target type="ProtoUnit">zpKoreanTurtleShip</target>
+      </effect>
+      <effect type="Data" amount="25.00" subtype="DodgeChance" relativity="Assign">
         <target type="ProtoUnit">zpKoreanTurtleShip</target>
       </effect>
       <effect type="Data" amount="1.15" subtype="Hitpoints" relativity="BasePercent">

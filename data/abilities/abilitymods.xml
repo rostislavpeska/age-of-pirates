@@ -513,10 +513,15 @@
   <zpseungbyeong>
     <ability>zpChargeAbilityGlaiveSweep<bindtochargeaction>true</bindtochargeaction><forceshowrollover>true</forceshowrollover></ability>
   </zpseungbyeong>
-  <!-- zpKoreanTurtleShip: the Monitor's long-range shot, from the Industrial Age on -->
+  <!-- zpKoreanTurtleShip: the long-range shot from the Industrial Age on, and the Ironclad's block once Puyong Hall has Turtle Armour -->
   <zpkoreanturtleship>
     <ability>PowerLongRange<tech>Industrialize</tech>
       <rof>90</rof>
+    </ability>
+    <ability>dePowerBlock<tech>zpPuyongTurtleArmour</tech>
+      <rof>60</rof>
+      <alwaysdisabledingrid>true</alwaysdisabledingrid>
+      <forceshowrollover>true</forceshowrollover>
     </ability>
   </zpkoreanturtleship>
   <!-- BEGIN korean navy: the vanilla Fuchuan and War Junk abilities -->

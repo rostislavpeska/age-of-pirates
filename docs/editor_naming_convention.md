@@ -61,7 +61,7 @@ These existing names break even the simple `ZP` rule. They are listed so nobody 
 |---|---|
 | small `zp` | `zpNatElfsGuard`, `zpDocHolliday`, `zpWyattEarp`, `zpPinkertonAgent`, `zpSocketGrinchVillage`, `assSocketNutcrackerVillage`, `zpChristmasOrganGun`, `zpTilanusGrinch`, `zpChristmasPolearm`, `zpChristmasGrenadier`, `zpXmasWaterlooHouseProp`, `zpTilanusGrinchMerc` |
 | no `ZP` at all | `zpLavaDeath`, `zpNativeHousePirateCity`, `zpAntiShipGun`, `zpSocketAntiShipGun` |
-| `TEST` or `Test` without the hyphen | `zpLivestockPenClone`, `zpFortGateClone`, `zpWokouDiver`, `zpWokouDiverLand`, `zpTestBlowgunner`, `zpTurtleShip`, `zpTestObjectShip` |
+| `TEST` or `Test` without the hyphen | `zpLivestockPenClone`, `zpFortGateClone`, `zpWokouDiver`, `zpWokouDiverLand`, `zpTestBlowgunner`, `zpTestObjectShip` |
 
 ## Before you hand over a new unit
 

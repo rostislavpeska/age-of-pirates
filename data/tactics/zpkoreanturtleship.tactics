@@ -1,43 +1,50 @@
 <tactics>
   <action>
-    <name stringid="38119">MortarAttack</name>
+    <name stringid="38133">RangedAttack</name>
     <type>BroadsideAttack</type>
     <attackaction>1</attackaction>
     <rangedlogic>1</rangedlogic>
     <anim>Idle</anim>
     <idleanim>Idle</idleanim>
-    <projectile>MortarShell</projectile>
-    <impacteffect>effects\impacts\mortar</impacteffect>
+    <projectile>Cannonball</projectile>
+    <impacteffect>effects\impacts\cannon</impacteffect>
     <accuracy>1.0</accuracy>
-    <throw>1</throw>
+    <maxheight>0</maxheight>
+    <rof>3</rof>
     <rate type="All">1.0 </rate>
-    <areasortmode>Radial</areasortmode>
-    <perfectaccuracy>1</perfectaccuracy>
+    <areasortmode>Directional</areasortmode>
     <targetground>1</targetground>
+    <numberbounces>1</numberbounces>
     <basedamagecap>1</basedamagecap>
+    <perfectaccuracy>1</perfectaccuracy>
+    <unrandomizecannonrof>1</unrandomizecannonrof>
   </action>
   <action>
-    <name stringid="38119">MortarAttackContained</name>
+    <name stringid="38133">RangedAttackContained</name>
     <type>BroadsideAttack</type>
     <active>0</active>
     <attackaction>1</attackaction>
     <rangedlogic>1</rangedlogic>
     <anim>Idle</anim>
     <idleanim>Idle</idleanim>
-    <projectile>MortarShell</projectile>
-    <impacteffect>effects\impacts\mortar</impacteffect>
+    <projectile>Cannonball</projectile>
+    <impacteffect>effects\impacts\cannon</impacteffect>
     <accuracy>1.0</accuracy>
+    <maxheight>0</maxheight>
+    <rof>3</rof>
     <scalebycontainedunittype>
+      <rate type="deMinuteman">0.1</rate>
       <rate type="Minuteman">0.1</rate>
       <rate type="deStateMilitia">0.1</rate>
     </scalebycontainedunittype>
     <damagefactorcap>1.6</damagefactorcap>
-    <throw>1</throw>
     <rate type="All">1.0 </rate>
-    <areasortmode>Radial</areasortmode>
-    <perfectaccuracy>1</perfectaccuracy>
+    <areasortmode>Directional</areasortmode>
     <targetground>1</targetground>
+    <numberbounces>1</numberbounces>
     <basedamagecap>1</basedamagecap>
+    <perfectaccuracy>1</perfectaccuracy>
+    <unrandomizecannonrof>1</unrandomizecannonrof>
   </action>
   <action>
     <name stringid="38122">LongRangeAttack</name>
@@ -71,7 +78,7 @@
     <persistent>1</persistent>
   </action>
   <tactic>Normal<speedmodifier>1.0</speedmodifier>
-    <action priority="100">MortarAttack</action>
+    <action priority="100">RangedAttack</action>
     <action priority="1">LongRangeAttack</action>
     <action>Discover</action>
     <action>BoatManager</action>
@@ -86,8 +93,8 @@
     <autoretarget>1</autoretarget>
   </tactic>
   <tactic>Line<speedmodifier>1.0</speedmodifier>
-    <action priority="100">MortarAttack</action>
-    <action priority="100">MortarAttackContained</action>
+    <action priority="100">RangedAttack</action>
+    <action priority="100">RangedAttackContained</action>
     <action priority="1">LongRangeAttack</action>
     <action>Discover</action>
     <action>BoatManager</action>
@@ -102,8 +109,8 @@
     <autoretarget>1</autoretarget>
   </tactic>
   <tactic>Wedge<speedmodifier>1.0</speedmodifier>
-    <action priority="100">MortarAttack</action>
-    <action priority="100">MortarAttackContained</action>
+    <action priority="100">RangedAttack</action>
+    <action priority="100">RangedAttackContained</action>
     <action priority="1">LongRangeAttack</action>
     <action>Discover</action>
     <action>BoatManager</action>
@@ -118,8 +125,8 @@
     <autoretarget>1</autoretarget>
   </tactic>
   <tactic>Square<speedmodifier>1.0</speedmodifier>
-    <action priority="100">MortarAttack</action>
-    <action priority="100">MortarAttackContained</action>
+    <action priority="100">RangedAttack</action>
+    <action priority="100">RangedAttackContained</action>
     <action priority="1">LongRangeAttack</action>
     <action>Discover</action>
     <action>BoatManager</action>
@@ -134,8 +141,8 @@
     <autoretarget>1</autoretarget>
   </tactic>
   <tactic>Circle<speedmodifier>1.0</speedmodifier>
-    <action priority="100">MortarAttack</action>
-    <action priority="100">MortarAttackContained</action>
+    <action priority="100">RangedAttack</action>
+    <action priority="100">RangedAttackContained</action>
     <action priority="1">LongRangeAttack</action>
     <action>Discover</action>
     <action>BoatManager</action>
@@ -150,8 +157,8 @@
     <autoretarget>1</autoretarget>
   </tactic>
   <tactic>NoFormation<speedmodifier>1.0</speedmodifier>
-    <action priority="100">MortarAttack</action>
-    <action priority="100">MortarAttackContained</action>
+    <action priority="100">RangedAttack</action>
+    <action priority="100">RangedAttackContained</action>
     <action priority="1">LongRangeAttack</action>
     <action>Discover</action>
     <action>BoatManager</action>

@@ -198,7 +198,6 @@
       <string _locid="500190">Floating Dragon</string>
       <string _locid="500191">ZP Colonization Wagon Asian</string>
       <string _locid="500192">Turtle Ship</string>
-      <string _locid="500193">ZP Test Turtle Ship</string>
       <string _locid="500194">Hands Off</string>
       <string _locid="500195">Grants resources for future control of Trading Routes.\n • Trade Routes: Future income improved by +25%</string>
       <string _locid="500196">Turtle Armor</string>
@@ -4088,8 +4087,8 @@ Natives: Colonial Estate, Haudenosaunee, Pirates</string>
       <string _locid="600135">Joseon silk lanterns, red above and blue below for yang and yin, lit for weddings and festive nights.</string>
       <string _locid="600136">Turtle Ship</string>
       <string _locid="600137">ZP Turtle Ship</string>
-      <string _locid="600138">Turtle Ship. Armored Korean mortar ship, good at bombarding buildings at great range. Fires from both sides.</string>
-      <string _locid="600139">Turtle Ship. Armored mortar ship</string>
+      <string _locid="600138">Turtle Ship. Armored Korean warship, a smaller Ironclad. Good against ships, with cannons on both sides and a long-range shot.</string>
+      <string _locid="600139">Turtle Ship. Armored warship</string>
       <string _locid="600140">Heavy Turtle Ships</string>
       <string _locid="600141">Heavy Turtle Ship</string>
       <string _locid="600142">Turtle Ship attack and hitpoints increased.</string>
@@ -4305,7 +4304,7 @@ Natives: Colonial Estate, Haudenosaunee, Pirates</string>
       <string _locid="600460">Haenyeo Divers</string>
       <string _locid="600461">Each of your Docks generates 0.35 food every second.</string>
       <string _locid="600462">Turtle Armour</string>
-      <string _locid="600463">Turtle Ships have 50% more hitpoints, Panokseons 15% more.</string>
+      <string _locid="600463">Turtle Ships have a 25% chance to BLOCK all damage from an incoming attack. Panokseons have 15% more hitpoints.</string>
       <string _locid="600476">Twin Temples</string>
       <string _locid="600477">Mountain Temple Rickshaw</string>
       <string _locid="600478">ZP Mountain Temple Rickshaw</string>

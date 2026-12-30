@@ -78919,7 +78919,8 @@
     <flag>NotPlayerPlaceable</flag>
   </unit>
   <!-- zpKoreanTurtleShip: the Geobukseon, displayed as Turtle Ship (PLAN.md M7, Imjin navy; design decision; since 2026-12-28 from the Industrial Age
-       on, as the Monitor). Vanilla Monitor at 80% hitpoints and damage, limit 3; its shells leave the 12 side cannons
+       on, as the Ironclad). Since 2026-12-31 the vanilla Ironclad at 80% hitpoints and damage, a little slower and cheaper, limit 3;
+       its cannonballs leave the 12 side cannons; Puyong Hall gives it the Ironclad's block (zpPuyongTurtleArmour)
        (data/tactics/zpkoreanturtleship.tactics). Own model, clips and Havok break-up. Written by tools/turtle_ship/records.py. -->
   <unit id="22030" name="zpKoreanTurtleShip">
     <dbid>22030</dbid>
@@ -78928,8 +78929,8 @@
     <obstructionradiusx>2.9900</obstructionradiusx>
     <obstructionradiusz>2.9900</obstructionradiusz>
     <formationcategory>Ranged</formationcategory>
-    <maxvelocity>6.5000</maxvelocity>
-    <maxrunvelocity>8.5000</maxrunvelocity>
+    <maxvelocity>7.0000</maxvelocity>
+    <maxrunvelocity>9.0000</maxrunvelocity>
     <movementtype>water</movementtype>
     <turnrate>2.0000</turnrate>
     <animfile>units\korean_turtle_ship\korean_turtle_ship.xml</animfile>
@@ -78940,20 +78941,23 @@
     <rollovertextid>600138</rollovertextid>
     <shortrollovertextid>600139</shortrollovertextid>
     <legacyhotkeycontext>BuildAccel</legacyhotkeycontext>
-    <initialhitpoints>960.0000</initialhitpoints>
-    <maxhitpoints>960.0000</maxhitpoints>
-    <los>38.0000</los>
+    <initialhitpoints>1600.0000</initialhitpoints>
+    <maxhitpoints>1600.0000</maxhitpoints>
+    <los>34.0000</los>
     <projectileprotounit>Cannonball</projectileprotounit>
     <unitaitype>RangedCombative</unitaitype>
     <trainpoints>40.0000</trainpoints>
     <buildlimit>3</buildlimit>
-    <bounty>80.0000</bounty>
-    <buildbounty>80.0000</buildbounty>
-    <cost resourcetype="Wood">600.0000</cost>
-    <cost resourcetype="Gold">200.0000</cost>
+    <bounty>90.0000</bounty>
+    <buildbounty>90.0000</buildbounty>
+    <cost resourcetype="Wood">400.0000</cost>
+    <cost resourcetype="Gold">500.0000</cost>
     <maxcontained>50</maxcontained>
     <allowedage>3</allowedage>
-    <armor type="Ranged" value="0.5000" />
+    <armor type="Ranged" value="0.7500" />
+    <dodgechance>0.0000</dodgechance>
+    <dodgemessageid>110541</dodgemessageid>
+    <dodgesoundset>IroncladBlock</dodgesoundset>
     <unittype>LogicalTypeNavalMilitary</unittype>
     <unittype>LogicalTypeValidSabotage</unittype>
     <unittype>LogicalTypeNeededForVictory</unittype>
@@ -78966,9 +78970,6 @@
     <unittype>LogicalTypeShipsAndBuildings</unittype>
     <unittype>LogicalTypeRangedUnitsAttack</unittype>
     <unittype>LogicalTypeMinimapFilterMilitary</unittype>
-    <unittype>LogicalTypeMalteseCivBonusHealsWhenIdle</unittype>
-    <unittype>LogicalTypeMalteseCivBonusArtilleryAndShips</unittype>
-    <unittype>LogicalTypeMalteseCivBonus</unittype>
     <unittype>Ship</unittype>
     <unittype>Transport</unittype>
     <unittype>UnitClass</unittype>
@@ -78976,7 +78977,6 @@
     <unittype>Unit</unittype>
     <unittype>AbstractWarShip</unittype>
     <unittype>HasBountyValue</unittype>
-    <unittype>AbstractSiegeTrooper</unittype>
     <unittype>Ranged</unittype>
     <unittype>CountsTowardMilitaryScore</unittype>
     <unittype>ConvertsHerds</unittype>
@@ -79008,38 +79008,34 @@
       <maxrange>70.000000</maxrange>
       <rof>20.000000</rof>
       <damagecap>320.0000</damagecap>
-      <damagebonus type="Building">10.000000</damagebonus>
-      <damagearea>10.000000</damagearea>
+      <damagebonus type="Building">5.000000</damagebonus>
+      <damagearea>6.000000</damagearea>
       <damageflags>GAIAEnemy</damageflags>
-      <damagebonus type="AbstractDock">0.100000</damagebonus>
       <damagebonus type="AbstractVillager">0.200000</damagebonus>
+      <damagebonus type="AbstractDock">0.200000</damagebonus>
       <damagebonus type="AbstractArtillery">0.500000</damagebonus>
     </protoaction>
     <protoaction>
-      <name>MortarAttack</name>
-      <damage>64.0000</damage>
+      <name>RangedAttack</name>
+      <damage>92.0000</damage>
       <damagetype>Siege</damagetype>
-      <maxrange>36.000000</maxrange>
-      <rof>5.000000</rof>
-      <damagecap>128.0000</damagecap>
-      <damagebonus type="Building">10.000000</damagebonus>
-      <damagearea>3.000000</damagearea>
+      <maxrange>30.000000</maxrange>
+      <rof>2.000000</rof>
+      <damagecap>184.0000</damagecap>
+      <damagebonus type="AbstractArtillery">0.500000</damagebonus>
+      <damagearea>1.000000</damagearea>
       <damageflags>GAIAEnemy</damageflags>
-      <damagebonus type="AbstractDock">0.100000</damagebonus>
-      <damagebonus type="AbstractVillager">0.200000</damagebonus>
     </protoaction>
     <protoaction>
-      <name>MortarAttackContained</name>
-      <damage>64.0000</damage>
+      <name>RangedAttackContained</name>
+      <damage>92.0000</damage>
       <damagetype>Siege</damagetype>
-      <maxrange>36.000000</maxrange>
-      <rof>5.000000</rof>
-      <damagecap>128.0000</damagecap>
-      <damagebonus type="Building">10.000000</damagebonus>
-      <damagearea>3.000000</damagearea>
+      <maxrange>30.000000</maxrange>
+      <rof>2.000000</rof>
+      <damagecap>184.0000</damagecap>
+      <damagebonus type="AbstractArtillery">0.500000</damagebonus>
+      <damagearea>1.000000</damagearea>
       <damageflags>GAIAEnemy</damageflags>
-      <damagebonus type="AbstractDock">0.100000</damagebonus>
-      <damagebonus type="AbstractVillager">0.200000</damagebonus>
     </protoaction>
   </unit>
   <!-- BEGIN korean navy -->
@@ -88512,131 +88508,6 @@
     <flag>ForceUpdateVisualWhenCnverted</flag>
     <flag>EnterHotkeyContext</flag>
     <tactics>socketcapture.tactics</tactics>
-  </unit>
-  <unit id="30042" name="zpTurtleShip">
-    <dbid>30042</dbid>
-    <displaynameid>500192</displaynameid>
-    <editornameid>500193</editornameid>
-    <obstructionradiusx>2.9900</obstructionradiusx>
-    <obstructionradiusz>2.9900</obstructionradiusz>
-    <formationcategory>Ranged</formationcategory>
-    <maxvelocity>7.5000</maxvelocity>
-    <maxrunvelocity>9.5000</maxrunvelocity>
-    <movementtype>water</movementtype>
-    <turnrate>3.0000</turnrate>
-    <animfile>units\naval\destroyer\destroyer_ship.xml</animfile>
-    <impacttype>Wood</impacttype>
-    <physicsinfo>house</physicsinfo>
-    <icon>resources\art\units\naval\spc\destroyer_ship_icon.png</icon>
-    <portraiticon>resources\art\units\naval\spc\destroyer_ship.png</portraiticon>
-    <rollovertextid>46593</rollovertextid>
-    <shortrollovertextid>46592</shortrollovertextid>
-    <legacyhotkeycontext>BuildAccel</legacyhotkeycontext>
-    <initialhitpoints>400.0000</initialhitpoints>
-    <maxhitpoints>400.0000</maxhitpoints>
-    <los>34.0000</los>
-    <projectileprotounit>Cannonball</projectileprotounit>
-    <unitaitype>RangedCombative</unitaitype>
-    <trainpoints>40.0000</trainpoints>
-    <buildlimit>1</buildlimit>
-    <bounty>110.0000</bounty>
-    <buildbounty>110.0000</buildbounty>
-    <cost resourcetype="Wood">1000.0000</cost>
-    <cost resourcetype="Gold">800.0000</cost>
-    <maxcontained>50</maxcontained>
-    <allowedage>3</allowedage>
-    <armor type="Ranged" value="0.7500">
-    </armor>
-    <sharedbuildlimitunittypes>
-      <unittype>zpWokouSteamer</unittype>
-      <unittype>zpHansaSteamer</unittype>
-      <unittype>zpWokouSteamerProxy</unittype>
-    </sharedbuildlimitunittypes>
-    <dodgechance>0.0000</dodgechance>
-    <dodgemessageid>110541</dodgemessageid>
-    <dodgesoundset>IroncladBlock</dodgesoundset>
-    <unittype>LogicalTypeNavalMilitary</unittype>
-    <unittype>LogicalTypeValidSabotage</unittype>
-    <unittype>LogicalTypeNeededForVictory</unittype>
-    <unittype>LogicalTypeHandUnitsAutoAttack</unittype>
-    <unittype>LogicalTypeValidSPCUnitsDeadCondition</unittype>
-    <unittype>LogicalTypeRangedUnitsAutoAttack</unittype>
-    <unittype>LogicalTypeRangedUnitsAutoAttackNoVillagers</unittype>
-    <unittype>LogicalTypeVillagersAttack</unittype>
-    <unittype>LogicalTypeHandUnitsAttack</unittype>
-    <unittype>LogicalTypeShipsAndBuildings</unittype>
-    <unittype>LogicalTypeRangedUnitsAttack</unittype>
-    <unittype>LogicalTypeMinimapFilterMilitary</unittype>
-    <unittype>AbstractWarShip</unittype>
-    <unittype>CountsTowardMilitaryScore</unittype>
-    <unittype>HasBountyValue</unittype>
-    <unittype>Ranged</unittype>
-    <unittype>Unit</unittype>
-    <unittype>UnitClass</unittype>
-    <unittype>Military</unittype>
-    <unittype>Ship</unittype>
-    <unittype>Transport</unittype>
-    <!--<flag>SelectWithObstruction</flag>-->
-    <flag>TieToWaterSurface</flag>
-    <flag>CollidesWithProjectiles</flag>
-    <flag>DontRotateObstruction</flag>
-    <flag>ApplyHandicapTraining</flag>
-    <flag>NavalUnit</flag>
-    <flag>DecalStickToWaterSurface</flag>
-    <flag>NoFadeOnDeath</flag>
-    <flag>FadeOutDecalOnDeath</flag>
-    <flag>NoBloodOnDeath</flag>
-    <flag>HeroName1</flag>
-    <flag>HasGatherPoint</flag>
-    <flag>AllowAutoGarrison</flag>
-    <flag>ObscuresUnits</flag>
-    <flag>ForceBuildingData</flag>
-    <flag>Tracked</flag>
-    <flag>UseSharedBuildLimit</flag>
-
-    <contain>LogicalTypeGarrisonInShips</contain>
-    <command page="10" column="5">Eject</command>
-    <command page="10" column="1">Stop</command>
-    <command page="10" column="7">Delete</command>
-    <command page="11" column="0">Abilities</command>
-    <command page="10" column="3">SetGatherPointMilitary</command>
-    <tactics>destroyer_ship.tactics</tactics>
-    <protoaction>
-      <name>LongRangeAttack</name>
-      <damage>200.000000</damage>
-      <damagetype>Siege</damagetype>
-      <maxrange>80.000000</maxrange>
-      <rof>0.500000</rof>
-      <damagecap>400.000000</damagecap>
-      <damagebonus type="Building">5.000000</damagebonus>
-      <damagearea>6.000000</damagearea>
-      <damageflags>GAIAEnemy</damageflags>
-      <damagebonus type="AbstractVillager">0.200000</damagebonus>
-      <damagebonus type="AbstractDock">0.200000</damagebonus>
-      <damagebonus type="AbstractArtillery">0.500000</damagebonus>
-    </protoaction>
-    <protoaction>
-      <name>RangedAttack</name>
-      <damage>115.000000</damage>
-      <damagetype>Siege</damagetype>
-      <maxrange>30.000000</maxrange>
-      <rof>2.000000</rof>
-      <damagecap>230.000000</damagecap>
-      <damagebonus type="AbstractArtillery">0.500000</damagebonus>
-      <damagearea>1.000000</damagearea>
-      <damageflags>GAIAEnemy</damageflags>
-    </protoaction>
-    <protoaction>
-      <name>RangedAttackContained</name>
-      <damage>115.000000</damage>
-      <damagetype>Siege</damagetype>
-      <maxrange>30.000000</maxrange>
-      <rof>2.000000</rof>
-      <damagecap>230.000000</damagecap>
-      <damagebonus type="AbstractArtillery">0.500000</damagebonus>
-      <damagearea>1.000000</damagearea>
-      <damageflags>GAIAEnemy</damageflags>
-    </protoaction>
   </unit>
 <unit id="30043" name="zpPatriot">
     <dbid>30043</dbid>

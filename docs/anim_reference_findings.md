@@ -29,7 +29,6 @@ FINDINGS: 78
       animfile: units\naval\destroyer\destroyer_ship_pirate.xml
    destroyer_ship.tactics       zpHansaSteamer             missing anims: GatherFish
       animfile: units\naval\destroyer\destroyer_ship.xml
-   destroyer_ship.tactics       zpTurtleShip               missing anims: GatherFish
       animfile: units\naval\destroyer\destroyer_ship.xml
    docholliday.tactics          zpDocHolliday              missing anims: Charge_attack, GatherCrateAttack, RangedAttackSpecial
       animfile: units\wildwest_units\doc_holliday\doc_holliday.xml
