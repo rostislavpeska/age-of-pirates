@@ -1,0 +1,711 @@
+"""The website content: posts whose addresses never change, videos from invented feeds, the export without unasked names.
+
+No network and no game: a small invented mod and a stand-in for YouTube.
+
+    python -m pytest .claude/skills/aoe3de-website-update/tests -q
+"""
+import json
+import subprocess
+import sys
+import urllib.error
+import urllib.parse
+from pathlib import Path
+
+import pytest
+
+SCRIPTS = Path(__file__).resolve().parents[1] / 'scripts'
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(SCRIPTS))
+
+import common  # noqa: E402
+import posts  # noqa: E402
+import videos  # noqa: E402
+import website  # noqa: E402
+
+CHANGELOG = """# Version 1.0: Ships
+
+The first release.
+
+## Maps
+- **Island** — a map.
+  - with a harbour
+- Another.
+
+### Map updates
+- Water.
+
+## Natives
+### Map updates
+- People.
+
+## Bugfixes
+- Fixed one.
+"""
+UC = 'UC' + 'a' * 22
+CHANNEL_URL = 'https://www.youtube.com/@Sailor'
+
+
+@pytest.fixture
+def mod(tmp_path):
+    folder = tmp_path / 'mod'
+    (folder / 'docs').mkdir(parents=True)
+    write(folder, '1.0', CHANGELOG)
+    return folder
+
+
+@pytest.fixture
+def site(tmp_path, mod):
+    folder = tmp_path / 'site'
+    run(folder, mod, 'init', '--name', 'Age of Pirates')
+    return folder
+
+
+def write(mod, version, text):
+    (mod / 'docs' / ('changelog_v%s.md' % version)).write_text(text, encoding='utf-8')
+
+
+def run(folder, mod, *args, net=None):
+    return website.main(['--content', str(folder), '--mod', str(mod)] + list(args), net=net or Tube())
+
+
+def load(folder, name):
+    return json.loads((folder / name).read_text(encoding='utf-8'))
+
+
+def anchors(folder, name='version-1-0'):
+    return posts.addresses(load(folder, 'posts/%s.json' % name)['body'])
+
+
+def release(site, mod, *more):
+    return run(site, mod, 'changelog', '--version', '1.0', '--released', '2020-01-02', *more)
+
+
+class Tube:
+    """stands in for YouTube: what is not listed does not exist"""
+
+    def __init__(self):
+        self.pages, self.calls = {}, []
+
+    def get(self, url):
+        self.calls.append(url)
+        for part, answer in self.pages.items():
+            if part in url:
+                if answer == 429:
+                    raise videos.TooMany()
+                return answer
+        return 404, ''
+
+    def feed(self, key, entries, cid=UC):
+        body = ''.join('<entry><yt:videoId>%s</yt:videoId><yt:channelId>%s</yt:channelId><title>%s</title>'
+                       '<author><name>Sailor</name></author><published>%sT10:00:00+00:00</published>'
+                       '<media:group><media:description>%s</media:description></media:group></entry>'
+                       % (i, cid, title, day, words) for i, title, day, words in entries)
+        self.pages[key] = 200, ('<feed xmlns="http://www.w3.org/2005/Atom" xmlns:yt="http://www.youtube.com/xml/schemas/2015" '
+                                'xmlns:media="http://search.yahoo.com/mrss/">%s</feed>' % body)
+
+    def channel(self, uploads, lives=None, cid=UC):
+        self.feed('channel_id=' + cid, uploads, cid)
+        if lives is not None:
+            self.feed('playlist_id=UULV' + cid[2:], lives, cid)
+
+
+def vid(n):
+    return ('v%d' % n).ljust(11, 'x')
+
+
+def entry(n, title='Age of Pirates: a battle', day='2020-01-01', words=''):
+    return vid(n), title, day, words
+
+
+def known_channel(site, mod, tube):
+    tube.pages[CHANNEL_URL] = 200, '"externalId":"%s" <meta property="og:title" content="Sailor">' % UC
+    assert run(site, mod, 'channel', 'add', CHANNEL_URL, net=tube) == 0
+
+
+# ---------------------------------------------------------------- posts
+
+def test_a_version_appears_only_with_the_release_date(site, mod):
+    assert run(site, mod, 'changelog', '--version', '1.0') == 0
+    assert not list((site / 'posts').glob('*.json'))
+    assert release(site, mod) == 0
+    post = load(site, 'posts/version-1-0.json')
+    assert (post['address'], post['title'], post['released']) == ('version-1-0', 'Version 1.0: Ships', '2020-01-02')
+    assert anchors(site) == ['maps', 'map-updates', 'natives', 'map-updates-2', 'bugfixes']
+    bullets = [b for b in post['body'] if b['type'] == 'list'][0]['items']
+    assert bullets[0] == {'text': '**Island** — a map.', 'items': [{'text': 'with a harbour'}]}
+
+
+@pytest.mark.parametrize('text, day', [
+    (CHANGELOG.replace('The first release.', 'Draft, title is open.'), '2020-01-02'),
+    (CHANGELOG.replace('Version 1.0', 'Version 1.1'), '2020-01-02'),
+    (CHANGELOG, '2999-01-01'),
+    (CHANGELOG, 'yesterday'),
+    (CHANGELOG + '\n| a | table |\n', '2020-01-02'),
+])
+def test_drafts_wrong_titles_and_wrong_dates_are_refused(site, mod, text, day):
+    write(mod, '1.0', text)
+    assert run(site, mod, 'changelog', '--version', '1.0', '--released', day) == 1
+    assert not list((site / 'posts').glob('*.json'))
+
+
+def test_a_changed_text_waits_for_update_and_keeps_every_address(site, mod):
+    release(site, mod)
+    write(mod, '1.0', CHANGELOG.replace('- Fixed one.', '- Fixed two.\n\n## Sound\n- A voice.'))
+    assert run(site, mod, 'changelog', '--version', '1.0') == 2
+    assert 'Fixed one' in json.dumps(load(site, 'posts/version-1-0.json'))
+    assert run(site, mod, 'changelog', '--version', '1.0', '--update') == 0
+    assert anchors(site) == ['maps', 'map-updates', 'natives', 'map-updates-2', 'bugfixes', 'sound']
+
+
+def test_a_renamed_heading_keeps_its_address_only_when_a_person_says_so(site, mod):
+    release(site, mod)
+    write(mod, '1.0', CHANGELOG.replace('## Bugfixes', '## Fixes'))
+    assert run(site, mod, 'changelog', '--version', '1.0', '--update') == 1
+    assert run(site, mod, 'changelog', '--version', '1.0', '--update', '--keep', 'bugfixes=fixes') == 0
+    assert anchors(site)[-1] == 'bugfixes'
+    assert load(site, 'posts/version-1-0.json')['body'][-2]['text'] == 'Fixes'
+
+
+TWINS = CHANGELOG.replace('- People.', '- People.\n\n### Map updates\n- Forts.')
+
+
+def under(site, words):
+    """address of each heading `words` -> the first bullet under it"""
+    body = load(site, 'posts/version-1-0.json')['body']
+    return {b['anchor']: body[i + 1]['items'][0]['text'] for i, b in enumerate(body) if b.get('text') == words}
+
+
+def test_equal_headings_keep_their_address_by_what_stands_under_them(site, mod):
+    write(mod, '1.0', TWINS)
+    release(site, mod)
+    assert under(site, 'Map updates') == {'map-updates': 'Water.', 'map-updates-2': 'People.', 'map-updates-3': 'Forts.'}
+    swapped = TWINS.replace('- People.', '- X.').replace('- Forts.', '- People.').replace('- X.', '- Forts.')
+    write(mod, '1.0', swapped.replace('### Map updates\n- Water.', '### Map updates\n- New.\n\n### Map updates\n- Water.'))
+    assert run(site, mod, 'changelog', '--version', '1.0', '--update') == 0
+    assert under(site, 'Map updates') == {'map-updates': 'Water.', 'map-updates-4': 'New.', 'map-updates-2': 'People.',
+                                          'map-updates-3': 'Forts.'}
+
+
+def test_two_equal_headings_that_both_changed_wait_for_a_person(site, mod):
+    write(mod, '1.0', TWINS)
+    release(site, mod)
+    write(mod, '1.0', TWINS.replace('- People.', '- Folk.').replace('- Forts.', '- Towers.'))
+    assert run(site, mod, 'changelog', '--version', '1.0', '--update') == 1
+    assert under(site, 'Map updates')['map-updates-2'] == 'People.'
+
+
+def test_a_removed_heading_still_leads_somewhere(site, mod):
+    release(site, mod)
+    write(mod, '1.0', CHANGELOG.replace('## Bugfixes\n', ''))
+    assert run(site, mod, 'changelog', '--version', '1.0', '--update') == 1
+    assert run(site, mod, 'changelog', '--version', '1.0', '--update', '--keep', 'bugfixes=natives') == 0
+    natives = [b for b in load(site, 'posts/version-1-0.json')['body'] if b.get('text') == 'Natives'][0]
+    assert natives['also'] == ['bugfixes']
+
+
+def test_the_round_posts_only_the_named_version_and_keeps_old_posts(site, mod):
+    release(site, mod)
+    write(mod, '1.1', CHANGELOG.replace('1.0', '1.1'))
+    write(mod, '1.0', CHANGELOG + '\nMore.\n')
+    before = load(site, 'posts/version-1-0.json')
+    assert run(site, mod, 'round', '--no-facts') == 2           # the changed old text waits
+    assert load(site, 'posts/version-1-0.json') == before
+    assert not (site / 'posts' / 'version-1-1.json').exists()
+    run(site, mod, 'round', '--version', '1.1', '--released', '2020-02-02', '--no-facts')
+    assert (site / 'posts' / 'version-1-1.json').exists()
+
+
+def test_dry_run_writes_nothing_and_content_stays_outside_the_mod(site, mod):
+    assert run(site, mod, '--dry-run', 'changelog', '--version', '1.0', '--released', '2020-01-02') == 0
+    assert not list((site / 'posts').glob('*.json')) and not common.DRY
+    assert run(mod / 'content', mod, 'init', '--name', 'x') == 1
+    assert run(site, mod, 'init', '--name', 'x') == 1
+
+
+# ---------------------------------------------------------------- videos
+
+def test_only_videos_about_the_mod_with_youtubes_live_mark(site, mod):
+    tube = Tube()
+    known_channel(site, mod, tube)
+    tube.channel([entry(1), entry(2, 'Another game'), entry(3, 'Lobbies', words='playing age of the pirates'), entry(4, 'Age of Pirates cast')],
+                 lives=[entry(4, 'Age of Pirates cast')])
+    assert run(site, mod, 'videos', net=tube) == 0
+    rows = {v['youtube']: v for v in load(site, 'videos.json')['videos']}
+    assert set(rows) == {vid(1), vid(3), vid(4)}
+    assert (rows[vid(1)]['live'], rows[vid(4)]['live']) == (False, True)
+    assert rows[vid(1)]['channel'] == 'sailor' and rows[vid(1)]['language'] == 'en' and rows[vid(1)]['published'] == '2020-01-01'
+    before = load(site, 'videos.json')
+    assert run(site, mod, 'videos', net=tube) == 0 and load(site, 'videos.json') == before
+
+
+def test_without_a_list_of_live_streams_youtubes_own_mark_is_asked(site, mod):
+    tube = Tube()
+    known_channel(site, mod, tube)
+    tube.channel([entry(1), entry(2), entry(3)])                  # YouTube has no list of live streams (404)
+    tube.feed('playlist_id=UULF', [entry(1)])                     # 1 stands in the list of videos that were not live
+    tube.pages['watch?v=' + vid(2)] = 200, '"isLiveContent":true'
+    assert run(site, mod, 'videos', net=tube) == 2                # nothing says what 3 was: a person is told
+    assert {v['youtube']: v['live'] for v in load(site, 'videos.json')['videos']} == {vid(1): False, vid(2): True, vid(3): None}
+
+
+def test_a_broken_list_of_live_streams_holds_the_mark_back(site, mod):
+    tube = Tube()
+    known_channel(site, mod, tube)
+    tube.channel([entry(2)])
+    tube.pages['playlist_id=UULV'] = 500, ''
+    assert run(site, mod, 'videos', net=tube) == 2
+    assert load(site, 'videos.json')['videos'][0]['live'] is None
+
+
+def test_a_full_feed_without_a_known_video_is_a_gap(site, mod, capsys):
+    tube = Tube()
+    known_channel(site, mod, tube)
+    tube.channel([entry(1)], lives=[])
+    run(site, mod, 'videos', net=tube)
+    tube.channel([entry(n, 'Another game') for n in range(100, 115)], lives=[])
+    tube.feed('playlist_id=UULF', [entry(50)])
+    assert run(site, mod, 'videos', net=tube) == 2
+    assert 'older videos may be missed' in capsys.readouterr().out
+    assert vid(50) in [v['youtube'] for v in load(site, 'videos.json')['videos']]
+
+
+def test_a_title_change_is_reported_and_nothing_is_ever_removed(site, mod, capsys):
+    tube = Tube()
+    known_channel(site, mod, tube)
+    tube.channel([entry(1)], lives=[])
+    run(site, mod, 'videos', net=tube)
+    tube.channel([entry(1, 'Age of Pirates: a better name')], lives=[])
+    run(site, mod, 'videos', net=tube)
+    assert 'title of' in capsys.readouterr().out
+    tube.channel([], lives=[])
+    run(site, mod, 'videos', net=tube)
+    assert [v['title'] for v in load(site, 'videos.json')['videos']] == ['Age of Pirates: a better name']
+
+
+def test_too_many_requests_stops_the_reading(site, mod):
+    tube = Tube()
+    known_channel(site, mod, tube)
+    tube.pages['channel_id='] = 429
+    assert run(site, mod, 'videos', net=tube) == 2
+    assert load(site, 'videos.json')['videos'] == []
+
+
+def test_the_real_reader_never_asks_again_after_429(monkeypatch):
+    net = videos.Net(delay=0)
+
+    def refuse(url, timeout):
+        raise urllib.error.HTTPError(url, 429, 'slow down', {}, None)
+    monkeypatch.setattr(net.opener, 'open', refuse)
+    with pytest.raises(videos.TooMany):
+        net.get('https://www.youtube.com/a')
+    monkeypatch.setattr(net.opener, 'open', lambda url, timeout: pytest.fail('asked again'))
+    with pytest.raises(videos.TooMany):
+        net.get('https://www.youtube.com/b')
+
+
+def pasted(tube, n, author='Newcomer', cid='UC' + 'b' * 22, live='true'):
+    link = 'https://youtu.be/' + vid(n)
+    tube.pages['oembed?format=json&url=' + urllib.parse.quote(videos.WATCH + vid(n), safe='')] = 200, json.dumps(
+        {'title': 'Age of Pirates %d' % n, 'author_name': author, 'author_url': 'https://www.youtube.com/@' + author})
+    tube.pages['watch?v=' + vid(n)] = 200, '"channelId":"%s" "publishDate":"2020-01-05" "isLiveContent":%s' % (cid, live)
+    return link
+
+
+def test_a_new_channel_is_proposed_not_added(site, mod):
+    tube = Tube()
+    assert run(site, mod, 'videos', 'add', pasted(tube, 7), net=tube) == 2
+    assert load(site, 'videos.json')['videos'] == [] and load(site, 'channels.json')['channels'] == []
+    assert run(site, mod, 'channel', 'accept', 'newcomer', '--language', 'cs', net=tube) == 0
+    row = load(site, 'videos.json')['videos'][0]
+    assert (row['channel'], row['live'], row['language'], row['published']) == ('newcomer', True, 'cs', '2020-01-05')
+
+
+def test_a_rejected_channel_stays_out(site, mod):
+    tube = Tube()
+    run(site, mod, 'videos', 'add', pasted(tube, 7), net=tube)
+    run(site, mod, 'channel', 'reject', 'newcomer', net=tube)
+    assert run(site, mod, 'videos', 'add', pasted(tube, 8), net=tube) == 0
+    assert load(site, 'channels.json')['proposed'] == [] and load(site, 'videos.json')['videos'] == []
+
+
+def test_import_counts_every_entry_and_repeats_without_change(site, mod, tmp_path, capsys):
+    tube = Tube()
+    known_channel(site, mod, tube)
+    rows = [{'youtube': vid(1), 'title': 'Age of Pirates old', 'channel': 'Sailor', 'year': 2024, 'live': False},
+            {'youtube': vid(2), 'title': 'x', 'channel': 'Nobody', 'live': False}, {'title': 'no link'}]
+    listed = tmp_path / 'list.json'
+    listed.write_text(json.dumps(rows), encoding='utf-8')
+    assert run(site, mod, 'videos', 'import', str(listed)) == 2
+    assert 'imported 1 of 3' in capsys.readouterr().out
+    before = load(site, 'videos.json')
+    run(site, mod, 'videos', 'import', str(listed))
+    assert load(site, 'videos.json') == before and before['videos'][0]['year'] == 2024
+
+
+def test_a_video_is_gone_only_after_two_failures_on_two_days(site, mod, monkeypatch):
+    tube = Tube()
+    known_channel(site, mod, tube)
+    tube.channel([entry(1)], lives=[])
+    run(site, mod, 'videos', net=tube)
+    row = lambda: load(site, 'videos.json')['videos'][0]
+    run(site, mod, 'check', '--links', '5', net=tube)
+    run(site, mod, 'check', '--links', '5', net=tube)
+    assert 'gone' not in row() and row()['failed']
+    monkeypatch.setattr(videos, 'today', lambda: '2999-01-01')
+    run(site, mod, 'check', '--links', '5', net=tube)
+    assert row()['gone'] == '2999-01-01'
+
+
+# ---------------------------------------------------------------- checks and export
+
+def test_lost_and_hand_changed_content_fails_the_check(site, mod):
+    release(site, mod)
+    assert run(site, mod, 'check') == 0
+    path = site / 'posts' / 'version-1-0.json'
+    text = path.read_text(encoding='utf-8')
+    path.write_text(text.replace('Fixed one.', 'Fixed none.'), encoding='utf-8')
+    assert run(site, mod, 'check') == 1
+    path.unlink()
+    assert run(site, mod, 'check') == 1
+
+
+def test_only_agreed_makers_reach_the_public_files(site, mod, tmp_path):
+    tube = Tube()
+    release(site, mod)
+    known_channel(site, mod, tube)
+    tube.channel([entry(1)], lives=[])
+    run(site, mod, 'videos', net=tube)
+    assert run(site, mod, 'export', '--out', str(tmp_path / 'a')) == 0
+    assert load(tmp_path / 'a', 'videos.json')['videos'] == []
+    run(site, mod, 'channel', 'consent', 'sailor', 'yes')
+    run(site, mod, 'export', '--out', str(tmp_path / 'b'))
+    assert load(tmp_path / 'b', 'videos.json')['videos'][0]['channel'] == 'Sailor'
+    assert 'source' not in load(tmp_path / 'b', 'posts/version-1-0.json')
+    run(site, mod, 'channel', 'consent', 'sailor', 'no')
+    run(site, mod, 'export', '--out', str(tmp_path / 'b'))
+    assert load(tmp_path / 'b', 'videos.json')['videos'] == []
+    assert run(site, mod, 'export', '--out', str(site / 'public')) == 1
+
+
+@pytest.mark.parametrize('line', ['- zzTEST unit.', '- AOP-TEST-ONLY hook.', '- Thanks Jane Doe.'])
+def test_test_content_and_names_without_a_yes_are_never_exported(site, mod, tmp_path, line):
+    doc = load(site, 'site.json')
+    doc['people']['not_agreed'] = ['Jane Doe']
+    (site / 'site.json').write_text(json.dumps(doc), encoding='utf-8')
+    write(mod, '1.0', CHANGELOG + line + '\n')
+    release(site, mod)
+    assert run(site, mod, 'export', '--out', str(tmp_path / 'out')) == 1
+    assert not (tmp_path / 'out').exists()
+
+
+def test_a_handle_needs_a_person(site, mod):
+    write(mod, '1.0', CHANGELOG + '- Thanks @somebody.\n')
+    assert release(site, mod) == 2
+
+
+# ---------------------------------------------------------------- what a review broke
+
+def agreed_channel(site, mod, tube):
+    known_channel(site, mod, tube)
+    run(site, mod, 'channel', 'consent', 'sailor', 'yes')
+
+
+def public(site, mod, out):
+    return run(site, mod, 'export', '--out', str(out))
+
+
+def test_a_second_run_waits_so_a_no_is_never_written_over(site, mod):
+    tube = Tube()
+    agreed_channel(site, mod, tube)
+    codes = []
+
+    class During(Tube):
+        def get(self, url):
+            if not codes:                                        # a "no" arrives while the feeds are read
+                codes.append(run(site, mod, 'channel', 'consent', 'sailor', 'no'))
+            return super().get(url)
+    reading = During()
+    reading.channel([entry(1)], lives=[])
+    assert run(site, mod, 'videos', net=reading) == 0 and codes == [1]
+    assert not (site / '.lock').exists()
+    assert run(site, mod, 'channel', 'consent', 'sailor', 'no') == 0
+    assert load(site, 'channels.json')['channels'][0]['agreed'] is False
+
+
+@pytest.mark.parametrize('field, value', [('released', '2999-01-01'), ('title', 'Version 1.0: Other'), ('maps', ['zpother'])])
+def test_a_post_changed_by_hand_is_not_checked_off_or_exported(site, mod, tmp_path, field, value):
+    release(site, mod)
+    path = site / 'posts' / 'version-1-0.json'
+    path.write_text(json.dumps(dict(load(site, 'posts/version-1-0.json'), **{field: value})), encoding='utf-8')
+    assert run(site, mod, 'check') == 1
+    assert public(site, mod, tmp_path / 'out') == 1 and not (tmp_path / 'out').exists()
+    assert run(site, mod, 'changelog', '--version', '1.0', '--update') == 1
+
+
+def test_a_shared_address_never_lends_another_maker_a_yes(site, mod, tmp_path):
+    tube = Tube()
+    agreed_channel(site, mod, tube)
+    assert run(site, mod, 'videos', 'add', pasted(tube, 2, author='Sailor', cid='UC' + 'z' * 22), net=tube) == 2
+    assert load(site, 'videos.json')['videos'] == []
+    assert [c['id'] for c in load(site, 'channels.json')['proposed']] == ['UC' + 'z' * 22]
+    link = pasted(tube, 3)
+    tube.pages['watch?v=' + vid(3)] = 200, '"isLiveContent":true'          # no channel id on the page
+    assert run(site, mod, 'videos', 'add', link, net=tube) == 2 and load(site, 'videos.json')['videos'] == []
+
+
+def test_a_second_look_at_a_video_never_crosses_to_another_maker(site, mod, tmp_path, capsys):
+    tube = Tube()
+    agreed_channel(site, mod, tube)
+    listed = tmp_path / 'list.json'
+    listed.write_text(json.dumps([{'youtube': vid(2), 'title': 'Age of Pirates', 'channel': 'Sailor', 'year': 2024}]), encoding='utf-8')
+    run(site, mod, 'videos', 'import', str(listed))
+    assert run(site, mod, 'videos', 'add', pasted(tube, 2, author='Other', cid='UC' + 'z' * 22), net=tube) == 2
+    assert load(site, 'videos.json')['videos'][0]['live'] is None
+    capsys.readouterr()
+    assert run(site, mod, 'check', '--links', '1', net=tube) == 2
+    assert 'check whose it is' in capsys.readouterr().out
+
+
+def test_a_shared_name_never_picks_a_channel(site, mod, tmp_path):
+    tube = Tube()
+    known_channel(site, mod, tube)                                              # key `sailor`, name `Sailor`
+    doc = load(site, 'channels.json')
+    doc['channels'].append(dict(doc['channels'][0], key='other', name='sailor', id='UC' + 'q' * 22, agreed=True))
+    doc['channels'].append(dict(doc['channels'][0], key='third', name='sailor', id='UC' + 'r' * 22))
+    (site / 'channels.json').write_text(json.dumps(doc), encoding='utf-8')
+    listed = tmp_path / 'list.json'
+    listed.write_text(json.dumps([{'youtube': vid(1), 'title': 't', 'channel': 'sailor', 'year': 2024, 'live': False}]), encoding='utf-8')
+    run(site, mod, 'videos', 'import', str(listed))
+    assert load(site, 'videos.json')['videos'][0]['channel'] == 'sailor'          # the key, not the name of the others
+    doc['channels'][0]['key'] = 'first'
+    (site / 'channels.json').write_text(json.dumps(doc), encoding='utf-8')
+    assert run(site, mod, 'channel', 'consent', 'sailor', 'yes') == 1
+
+
+def test_a_video_of_another_maker_is_held_back_and_not_revived(site, mod, tmp_path):
+    tube = Tube()
+    agreed_channel(site, mod, tube)
+    tube.channel([entry(1)], lives=[])
+    run(site, mod, 'videos', net=tube)
+    doc = load(site, 'videos.json')
+    doc['videos'][0]['gone'] = '2020-01-01'
+    (site / 'videos.json').write_text(json.dumps(doc), encoding='utf-8')
+    pasted(tube, 1, author='Someone')
+    assert run(site, mod, 'check', '--links', '1', net=tube) == 2
+    row = load(site, 'videos.json')['videos'][0]
+    assert row['gone'] == '2020-01-01' and row['other_maker']
+    del row['gone']
+    (site / 'videos.json').write_text(json.dumps({'format': 1, 'videos': [row]}), encoding='utf-8')
+    public(site, mod, tmp_path / 'out')
+    assert load(tmp_path / 'out', 'videos.json')['videos'] == []
+
+
+def test_init_never_writes_over_content_or_into_a_repository(site, mod, tmp_path, monkeypatch):
+    tube = Tube()
+    known_channel(site, mod, tube)
+    (site / 'site.json').unlink()
+    before = load(site, 'channels.json')
+    assert run(site, mod, 'init', '--name', 'x') == 1 and load(site, 'channels.json') == before
+    monkeypatch.setattr(website, 'REPO', tmp_path / 'repo')
+    assert run(tmp_path / 'repo' / 'content', mod, 'init', '--name', 'x') == 1
+    fresh = tmp_path / 'fresh'
+    fresh.mkdir()
+    (fresh / '.gitignore').write_text('node_modules/\n', encoding='utf-8')
+    assert run(fresh, mod, 'init', '--name', 'x') == 0
+    assert (fresh / '.gitignore').read_text(encoding='utf-8').split()[0] == 'node_modules/'
+    assert run(tmp_path / 'empty', mod, 'init', '--name', ' ') == 1
+
+
+@pytest.mark.parametrize('line', ['- Thanks @somebody.', '- Put it in C:\\Users\\user\\mods.', '- TODO', '- See D:/notes/list.',
+                                  '- On \\\\box\\share.', '- On //box/share.',
+                                  '- Credit: .@Sailor', '- See /tmp/private/build.log', '- See file:///tmp/a.txt'])
+def test_open_names_and_paths_stop_the_export_of_posts(site, mod, tmp_path, line):
+    write(mod, '1.0', CHANGELOG + line + '\n')
+    release(site, mod)
+    assert public(site, mod, tmp_path / 'out') == 1 and not (tmp_path / 'out').exists()
+
+
+def test_maps_are_ids_and_keep_is_a_pair(site, mod):
+    for wrong in (['--maps', 'Jane Doe'], ['--maps', 'C:\\x'], ['--keep', 'maps']):
+        with pytest.raises(SystemExit):
+            release(site, mod, *wrong)
+    assert not list((site / 'posts').glob('*.json'))
+
+
+def test_only_named_fields_leave_and_a_doubtful_video_stays_behind(site, mod, tmp_path):
+    tube = Tube()
+    agreed_channel(site, mod, tube)
+    rows = [{'youtube': vid(1), 'title': 'Age of Pirates: todo el mapa', 'channel': 'Sailor', 'year': 2024, 'live': False,
+             'meta': {'private': 'C:\\Users\\x'}},
+            {'youtube': vid(2), 'title': 'with @Stranger', 'channel': 'Sailor', 'year': 2024, 'live': False},
+            {'youtube': vid(3), 'title': 'words for marks', 'channel': 'Sailor', 'year': 2024, 'live': 'false'},
+            {'youtube': vid(4), 'title': 'a path', 'channel': 'Sailor', 'year': 2024, 'live': False, 'part': 'C:\\x'}]
+    listed = tmp_path / 'list.json'
+    listed.write_text(json.dumps(rows), encoding='utf-8')
+    assert run(site, mod, 'videos', 'import', str(listed)) == 2
+    assert sorted(v['youtube'] for v in load(site, 'videos.json')['videos']) == [vid(1), vid(2)]
+    assert public(site, mod, tmp_path / 'out') == 2
+    out = load(tmp_path / 'out', 'videos.json')['videos']
+    assert [v['youtube'] for v in out] == [vid(1)] and 'meta' not in out[0]
+
+
+@pytest.mark.parametrize('text', [
+    CHANGELOG + '\n## Draft\n- Not out.\n',
+    CHANGELOG + '\n## Unreleased\n- Not out.\n',
+    CHANGELOG + '- Draft: not out.\n',
+    CHANGELOG + '\nDraft of the next part.\n',
+    CHANGELOG + '- Unreleased: next.\n',
+    CHANGELOG.replace('# Version 1.0: Ships', '# Version 1.0 Unreleased'),
+    CHANGELOG + '- **Draft**: not out.\n',
+    CHANGELOG + '- _Unreleased_: next.\n',
+    CHANGELOG + '\n## Balance (Unreleased)\n- Tuned.\n',
+])
+def test_a_draft_mark_anywhere_stops_the_post(site, mod, text):
+    write(mod, '1.0', text)
+    assert release(site, mod) == 1 and not list((site / 'posts').glob('*.json'))
+
+
+def test_a_name_split_by_emphasis_is_found_and_a_web_address_is_no_path():
+    people = {'people': {'not_agreed': ['Jane Doe']}}
+    for text in ['Thanks Jane **Doe**', 'Thanks Jane [Doe](https://a.invalid)']:
+        assert [kind for kind, _ in website.objections(people, text)] == ['person']
+    assert website.objections({}, 'See https://a.invalid/tmp/x, https://a.invalid/var/y and/or balance/etc/z') == []
+
+
+def history(tmp_path, *rows):
+    path = tmp_path / 'history.json'
+    path.write_text(json.dumps(list(rows)), encoding='utf-8')
+    return str(path)
+
+
+def old(address='big-update', **more):
+    return dict({'address': address, 'title': 'Big update', 'released': '2023-05-06',
+                 'body': [{'type': 'heading', 'level': 2, 'text': 'Maps'}, {'type': 'list', 'items': [{'text': 'One more.'}]}]}, **more)
+
+
+def test_the_older_posts_come_in_once_and_stay(site, mod, tmp_path, capsys):
+    both = history(tmp_path, old(order=0), old('other-update', order=1, maps=['zpnew']))
+    assert run(site, mod, 'changelog', '--import', both) == 0
+    post = load(site, 'posts/big-update.json')
+    assert post['version'] is None and post['body'][0]['anchor'] == 'maps'
+    assert run(site, mod, 'changelog', '--import', history(tmp_path, old(title='Other words'))) == 0
+    assert load(site, 'posts/big-update.json')['title'] == 'Big update'
+    capsys.readouterr()
+    assert run(site, mod, 'round', '--no-videos', '--no-facts') == 0
+    assert 'gone' not in capsys.readouterr().out
+    assert public(site, mod, tmp_path / 'out') == 0
+    assert load(tmp_path / 'out', 'posts/other-update.json')['order'] == 1
+
+
+@pytest.mark.parametrize('bad', [
+    old(body=[{'type': 'paragraph', 'text': 'Fine.', 'private': 'note'}]),
+    old(body=[{'type': 'list', 'items': [{'text': 'Draft: not out.'}]}]),
+    old(released='2999-01-01'), old('version-6-1'), old('Big Update'), old(maps=['Jane Doe']),
+    old('version-1-0', version='1.0'), old('version-1-0', version=1.0), old(title='Release (Dr**af**t)'),
+    old(body=[{'type': 'heading', 'level': 2, 'text': 'A', 'anchor': 'a'}, {'type': 'heading', 'level': 2, 'text': 'B'}]),
+])
+def test_a_history_with_one_wrong_entry_brings_nothing(site, mod, tmp_path, bad):
+    write(mod, '1.0', CHANGELOG)
+    assert run(site, mod, 'changelog', '--import', history(tmp_path, old('good-update'), bad)) == 1
+    assert not list((site / 'posts').glob('*.json'))
+
+
+@pytest.mark.parametrize('anchor', ['aop-test', 'jane-doe'])
+def test_an_address_is_checked_like_any_other_word(site, mod, tmp_path, anchor):
+    doc = load(site, 'site.json')
+    doc['people']['not_agreed'] = ['Jane Doe']
+    (site / 'site.json').write_text(json.dumps(doc), encoding='utf-8')
+    body = [{'type': 'heading', 'level': 2, 'text': 'Maps', 'anchor': anchor}]
+    assert run(site, mod, 'changelog', '--import', history(tmp_path, old(body=body))) != 0
+    assert public(site, mod, tmp_path / 'out') == 1 and not (tmp_path / 'out').exists()
+
+
+def test_the_word_draft_in_a_sentence_is_no_draft_mark(site, mod):
+    write(mod, '1.0', CHANGELOG + '- Draft animals are faster.\n')
+    assert release(site, mod) == 0
+
+
+def test_a_removed_post_returns_only_as_it_was(site, mod):
+    release(site, mod)
+    (site / 'posts' / 'version-1-0.json').unlink()
+    write(mod, '1.0', CHANGELOG.replace('Water.', 'Land.'))
+    assert release(site, mod) == 1 and not list((site / 'posts').glob('*.json'))
+    write(mod, '1.0', CHANGELOG)
+    assert release(site, mod) == 0 and run(site, mod, 'check') == 0
+
+
+def test_an_odd_answer_neither_revives_a_video_nor_crashes(site, mod, tmp_path, monkeypatch):
+    tube = Tube()
+    agreed_channel(site, mod, tube)
+    tube.channel([entry(1)], lives=[])
+    run(site, mod, 'videos', net=tube)
+    run(site, mod, 'check', '--links', '5', net=tube)
+    monkeypatch.setattr(videos, 'today', lambda: '2999-01-01')
+    run(site, mod, 'check', '--links', '5', net=tube)
+    tube.pages['oembed'] = 200, '<html>Before you continue</html>'
+    assert run(site, mod, 'check', '--links', '5', net=tube) == 2
+    assert load(site, 'videos.json')['videos'][0]['gone']
+    assert run(site, mod, 'videos', 'add', 'https://youtu.be/' + vid(9), net=tube) == 1
+
+
+def test_one_bad_link_does_not_lose_the_others(site, mod):
+    tube = Tube()
+    agreed_channel(site, mod, tube)
+    good = pasted(tube, 5, author='Sailor', cid=UC)
+    assert run(site, mod, 'videos', 'add', good, 'https://youtu.be/' + vid(6), net=tube) == 1
+    assert [v['youtube'] for v in load(site, 'videos.json')['videos']] == [vid(5)]
+
+
+def test_every_link_of_the_posts_gets_its_turn(site, mod):
+    write(mod, '1.0', CHANGELOG + '- [a](https://a.invalid/x) and https://b.invalid/y\n')
+    release(site, mod)
+    tube = Tube()
+    tube.pages['//a.invalid'] = 200, ''
+    assert run(site, mod, 'check', '--links', '1', net=tube) == 0
+    assert run(site, mod, 'check', '--links', '1', net=tube) == 2
+    assert tube.calls == ['https://a.invalid/x', 'https://b.invalid/y']
+
+
+def test_a_link_that_answers_429_does_not_stand_first_for_ever(site, mod):
+    write(mod, '1.0', CHANGELOG + '- https://a.invalid/x and https://b.invalid/y\n')
+    release(site, mod)
+    tube = Tube()
+    tube.pages['//a.invalid'] = 429
+    tube.pages['//b.invalid'] = 200, ''
+    run(site, mod, 'check', '--links', '1', net=tube)
+    assert run(site, mod, 'check', '--links', '1', net=tube) == 0
+    assert tube.calls == ['https://a.invalid/x', 'https://b.invalid/y']
+
+
+def test_too_many_requests_still_leaves_the_round_checked(site, mod, capsys):
+    tube = Tube()
+    release(site, mod)
+    known_channel(site, mod, tube)
+    tube.pages['channel_id='] = 429
+    tube.pages['oembed'] = 429
+    assert run(site, mod, 'round', '--no-facts', net=tube) == 2
+    assert 'too many requests' in capsys.readouterr().out
+
+
+@pytest.mark.parametrize('args', [('videos', 'import', 'no-such-list.json'), ('channel', 'add', 'nonsense')])
+def test_an_operator_mistake_is_said_in_words(site, mod, args, capsys):
+    assert run(site, mod, *args) == 1
+    assert 'FAILED' in capsys.readouterr().out
+
+
+# ---------------------------------------------------------------- facts
+
+def test_facts_call_the_wiki_skill_and_keep_the_old_file_without_the_game(site, mod, monkeypatch):
+    calls = []
+
+    def fake(command, **kw):
+        calls.append(command)
+        if '--out' in command:
+            Path(command[command.index('--out') + 1]).write_text('{}', encoding='utf-8')
+            return subprocess.CompletedProcess(command, 0, '3 things, 2 links\n', '')
+        return subprocess.CompletedProcess(command, 2, '', 'The original game is not on this machine: x')
+    monkeypatch.setattr(website.subprocess, 'run', fake)
+    assert run(site, mod, 'facts') == 0
+    assert calls[0][1].endswith('wiki_data.py') and calls[0][calls[0].index('--mod') + 1] == str(mod.resolve())
+    old = (site / 'facts' / 'facts.json').read_text(encoding='utf-8')
+    assert run(site, mod, 'facts') == 2 and (site / 'facts' / 'facts.json').read_text(encoding='utf-8') == old
