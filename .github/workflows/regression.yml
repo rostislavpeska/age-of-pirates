@@ -20,5 +20,5 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python -m pip install pytest pillow numpy opencv-python-headless lz4
+      - run: python -m pip install pytest pillow numpy scipy opencv-python-headless lz4
       - run: python -m pytest scripts/${{ matrix.suite }}/tests -q -rsx
