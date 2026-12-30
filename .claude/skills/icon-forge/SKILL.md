@@ -186,7 +186,7 @@ Then reference it from `protomods.xml` / `techtreemods.xml` with a
 ## Player colour: the game multiplies, it does not show through
 
 Outside `random_map`, keep the original PNG if even one pixel has alpha below 255 because palette conversion can destroy the stored player-colour shading.
-Use `scripts/tools/shrink_pictures.py --check` before `--write` and review the results at native size, including map edges.
+Use `scripts/tools/shrink_pictures.py --check` before `--write` and review the results at native size, including map edges (how: the `picture-compression` skill).
 Keep the originals of the pictures the icon tools measure (`CHOSEN` in `scripts/iconforge.py`): every new frame and green check is taken from them.
 
 A transparent area in a unit/building icon or portrait takes the player colour, but the game does **not** show the

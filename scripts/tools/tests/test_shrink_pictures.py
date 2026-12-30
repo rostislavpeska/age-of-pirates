@@ -89,6 +89,13 @@ def test_all_candidates_preserve_endpoints_and_soft_edges():
     assert methods == {"split", "round", "lossless"}
 
 
+def test_no_palette_for_icons_with_transparency():
+    a = shrink.np.full((16, 16, 4), 255, dtype="uint8")
+    a[0, 0, 3] = 0
+    # object() is no encoder: asking it for a palette would raise
+    assert "palette-256" not in [name for name, _ in shrink.candidates(a, "icons", object())]
+
+
 def test_soft_percentile_uses_only_soft_pixels():
     a = shrink.np.full((10, 100, 4), 255, dtype="uint8")
     a[0,:,3] = 100
