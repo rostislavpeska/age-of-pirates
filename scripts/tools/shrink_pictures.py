@@ -45,6 +45,14 @@ def exclusion(path, image, stock, pending):
         return "player colour"
 
 
+def kind(path, size):
+    """The rules a picture follows. A ship portrait is mostly smooth water, where ordered dots show as grain."""
+    parts = Path(path.lower()).parts
+    if "random_map" in parts:
+        return "loading" if size[0] >= 2048 else "maps"
+    return "ships" if "naval" in parts and min(size) >= 200 else "icons"
+
+
 def metrics(a, b, group="icons"):
     if a.shape != b.shape:
         return {"failure": "dimensions"}
@@ -78,17 +86,24 @@ def metrics(a, b, group="icons"):
     high = float(np.partition(worst.ravel(), -1-worst.size//1000)[-1-worst.size//1000])
     y, x = np.unravel_index(worst.argmax(), worst.shape)
     result.update(psnr=psnr, block=float(worst.max()), block999=high, xy=[int(x)*16,int(y)*16])
-    if psnr is not None and psnr < {"loading":38,"maps":36,"icons":34}[group]:
+    if psnr is not None and psnr < {"loading":38,"maps":36,"icons":34,"ships":44}[group]:
         result["failure"] = "PSNR"
-    elif high > 3 or worst.max() > (3 if group == "icons" else 6):
+    elif high > 3 or worst.max() > (3 if group in ("icons","ships") else 6):
         result["failure"] = "block"
     return result
 
 
-def encode(image):
+def encode(image, level=6):
     out = io.BytesIO()
-    image.save(out, format="PNG", compress_level=6)
+    image.save(out, format="PNG", compress_level=level)
     return out.getvalue()
+
+
+def smooth(rgb, step=4):
+    """Nearest colour in steps of 4, without dots: at most 2 of 255 off, flat stays flat, black and white stay exact."""
+    out = np.minimum(255, (rgb.astype(np.int16) + step//2)//step*step)
+    out[rgb==255] = 255
+    return out.astype(np.uint8)
 
 
 def quantize(rgb, count, encoder):
@@ -150,6 +165,9 @@ def indexed(a, encoder):
 
 def candidates(a, group, encoder):
     alpha = a[:,:,3]
+    if group == "ships":
+        yield "smooth-4", encode(Image.fromarray(smooth(a[:,:,:3])), level=9)
+        return
     if group == "icons" and encoder is not None and alpha.min() == 255:
         yield "palette-256", indexed(a, encoder)
     if group != "icons":
@@ -183,7 +201,7 @@ def process(path, stock, pending, encoder, write):
     reason = exclusion(path, image, stock, pending)
     if reason:
         return dict(record, reason=reason)
-    group = ("loading" if image.width>=2048 else "maps") if "random_map" in Path(path.lower()).parts else "icons"
+    group = kind(path, image.size)
     a = np.asarray(image.convert("RGBA"))
     best = source
     trials = {}
