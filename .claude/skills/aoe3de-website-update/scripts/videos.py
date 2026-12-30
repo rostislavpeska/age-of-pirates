@@ -15,6 +15,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+from collections import Counter
 
 from common import Problem, day, today
 
@@ -24,6 +25,7 @@ OEMBED = 'https://www.youtube.com/oembed?format=json&url='
 NS = {'a': 'http://www.w3.org/2005/Atom', 'yt': 'http://www.youtube.com/xml/schemas/2015', 'media': 'http://search.yahoo.com/mrss/'}
 WINDOW = 15          # what a feed holds
 REMEMBER = 60        # ids kept per channel and feed, to see a gap
+SPOKEN = 3       # how many videos of a new channel are asked what YouTube hears
 PAGES = 20           # video pages asked per channel and run at most, for the live mark
 ABSENT = 'absent'    # YouTube has no such list (404): it says nothing about any video
 
@@ -170,6 +172,76 @@ def oembed(net, url):
     if not isinstance(meta, dict) or not all(isinstance(meta.get(k), str) and meta[k] for k in ('title', 'author_name', 'author_url')):
         return 'no proper answer', None
     return 200, meta
+
+
+def original_audio(page):
+    """the language of the original audio where YouTube offers more than one (its own dubs), else nothing"""
+    tracks = []
+    for text in re.findall(r'"audioTrack":(\{[^{}]*\})', page):
+        try:
+            tracks.append(json.loads(text))
+        except ValueError:
+            pass
+    dubbed = any(t.get('isAutoDubbed') for t in tracks)
+    return {str(t.get('id', '')).split('.')[0].split('-')[0] for t in tracks
+            if str(t.get('displayName', '')).endswith(' original') or dubbed and not t.get('isAutoDubbed')} - {''}
+
+
+def heard_on(page):
+    """what YouTube hears on the page of a video: the original audio it names, else the languages of its automatic
+    captions; None when the page does not say"""
+    if '"videoDetails"' not in page:
+        return None
+    original = original_audio(page)
+    if original:                  # a dubbed video has captions for every dub too
+        return original
+    at = page.find('"captionTracks":')
+    if at < 0:
+        return set()
+    try:
+        tracks, _ = json.JSONDecoder().raw_decode(page, at + len('"captionTracks":'))
+        return {str(t.get('languageCode', '')).split('-')[0] for t in tracks if t.get('kind') == 'asr'} - {''}
+    except (ValueError, TypeError, AttributeError):
+        return None
+
+
+def hear(net, ids, report):
+    """what YouTube hears on the newest videos of a channel: {'es': 2, 'none': 1}. A hint: it can mishear"""
+    count = Counter()
+    for found in ids[:SPOKEN]:
+        try:
+            status, page = net.get(WATCH + found)
+        except TooMany:
+            report.person.append('YouTube said "too many requests": the language was not checked on every video')
+            break
+        spoken = heard_on(page) if status == 200 else None
+        if spoken is not None:
+            count.update(spoken or ['none'])
+    return dict(count)
+
+
+def said(heard):
+    if not heard:
+        return 'YouTube did not say what it hears'
+    return 'YouTube hears ' + ', '.join('%s on %d' % ('no speech' if k == 'none' else k, n)
+                                        for k, n in sorted(heard.items(), key=lambda kv: (-kv[1], kv[0]))) + ' of its newest videos'
+
+
+def give_language(net, row, ids, language, report):
+    """the language of a new channel: a person says it, after what YouTube hears; never the titles"""
+    if language and not re.fullmatch(r'[a-z]{2,3}', language):
+        raise Problem('--language wants a code as en, es, ko or zxx (without words), not %r' % language)
+    heard = hear(net, ids, report)
+    if not language:
+        raise Problem('say the language of %s with --language (en, es, ko, zxx = without words). %s. Listen to one video; '
+                      'never go by the title' % (row['name'], said(heard)))
+    row['language'] = language
+    if not heard:
+        report.person.append('the language of %s is not checked: %s (`channel hear %s` later)' % (row['name'], said(heard), row['key']))
+        return
+    row['heard'] = heard
+    if not (language in heard or language == 'zxx' and 'none' in heard):
+        report.person.append('you say %s for %s, but %s: listen to one video' % (language, row['name'], said(heard)))
 
 
 def merged(new, old):
@@ -465,7 +537,12 @@ def channel(content, action, report, value=None, net=None, language=None, name=N
             report.note.append('that channel is already known')
             return
         row = {'key': new_key(channels, name or found), 'name': name or found, 'id': cid, 'url': value,
-               'language': language or 'en', 'agreed': None, 'added': today()}
+               'agreed': None, 'added': today()}
+        ids = []
+        if content.site().get('videos', {}).get('feeds', True):
+            listed = feed(net, 'channel_id=' + cid, cid)
+            ids = [x['id'] for x in listed] if isinstance(listed, list) else []
+        give_language(net, row, ids, language, report)
         for group in ('proposed', 'rejected'):
             channels[group] = [c for c in channels[group] if c.get('id') != cid]
         channels['channels'].append(row)
@@ -474,10 +551,11 @@ def channel(content, action, report, value=None, net=None, language=None, name=N
         row = pick('proposed')
         if not row or not row.get('id'):
             raise Problem('no proposed channel %r with a channel id (see `channel list`)' % value)
+        give_language(net, row, [v['id'] for v in row.get('videos', [])], language, report)
         channels['proposed'].remove(row)
         found = row.pop('videos', [])
         row.pop('found', None)
-        row.update(language=language or 'en', agreed=None, added=today())
+        row.update(agreed=None, added=today())
         channels['channels'].append(row)
         videos = content.videos()
         have = {v['youtube'] for v in videos['videos']}
@@ -491,6 +569,24 @@ def channel(content, action, report, value=None, net=None, language=None, name=N
         channels['proposed'].remove(row)
         channels['rejected'].append({k: row.get(k) for k in ('key', 'name', 'id', 'url')})
         report.changed.append('channel %s is rejected and will not be proposed again' % row['name'])
+    elif action == 'hear':
+        row = pick('channels')
+        if not row:
+            raise Problem('no known channel %r' % value)
+        videos = content.videos()
+        mine = [v for v in videos['videos'] if v['channel'] == row['key']]
+        if language:
+            old = row.get('language')
+            give_language(net, row, [v['youtube'] for v in mine], language, report)
+            for v in mine:
+                if v.get('language') in (None, old):
+                    v['language'] = language
+            content.save_videos(videos)
+            report.changed.append('%s speaks %s' % (row['name'], language))
+        else:
+            report.note.append('%s is listed as %s; %s' % (row['name'], row.get('language') or 'no language',
+                                                          said(hear(net, [v['youtube'] for v in mine], report))))
+            return
     elif action == 'consent':
         row = pick('channels')
         if not row:

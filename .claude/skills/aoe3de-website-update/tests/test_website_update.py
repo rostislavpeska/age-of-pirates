@@ -119,7 +119,15 @@ def entry(n, title='Age of Pirates: a battle', day='2020-01-01', words=''):
 
 def known_channel(site, mod, tube):
     tube.pages[CHANNEL_URL] = 200, '"externalId":"%s" <meta property="og:title" content="Sailor">' % UC
-    assert run(site, mod, 'channel', 'add', CHANNEL_URL, net=tube) == 0
+    tube.channel([entry(0)])
+    tube.pages['watch?v=' + vid(0)] = 200, spoken('en')
+    assert run(site, mod, 'channel', 'add', CHANNEL_URL, '--language', 'en', net=tube) == 0
+    del tube.pages['channel_id=' + UC], tube.pages['watch?v=' + vid(0)]
+
+
+def spoken(*languages):
+    """the page of a video, with the automatic captions YouTube made from what it hears"""
+    return '"videoDetails":{} "captionTracks":%s' % json.dumps([{'languageCode': code, 'kind': 'asr'} for code in languages])
 
 
 # ---------------------------------------------------------------- posts
@@ -315,6 +323,7 @@ def test_a_new_channel_is_proposed_not_added(site, mod):
     tube = Tube()
     assert run(site, mod, 'videos', 'add', pasted(tube, 7), net=tube) == 2
     assert load(site, 'videos.json')['videos'] == [] and load(site, 'channels.json')['channels'] == []
+    tube.pages['watch?v=' + vid(7)] = 200, spoken('cs')
     assert run(site, mod, 'channel', 'accept', 'newcomer', '--language', 'cs', net=tube) == 0
     row = load(site, 'videos.json')['videos'][0]
     assert (row['channel'], row['live'], row['language'], row['published']) == ('newcomer', True, 'cs', '2020-01-05')
@@ -618,6 +627,101 @@ def test_an_address_is_checked_like_any_other_word(site, mod, tmp_path, anchor):
     body = [{'type': 'heading', 'level': 2, 'text': 'Maps', 'anchor': anchor}]
     assert run(site, mod, 'changelog', '--import', history(tmp_path, old(body=body))) != 0
     assert public(site, mod, tmp_path / 'out') == 1 and not (tmp_path / 'out').exists()
+
+
+def setting(site, **values):
+    doc = load(site, 'site.json')
+    doc.update(values)
+    (site / 'site.json').write_text(json.dumps(doc), encoding='utf-8')
+
+
+@pytest.mark.parametrize('bad', [
+    old(title='Version 6.7'), old(title='Patch **6**.7'), old('patch-6-7'), old('old-one', version='6.7'),
+    old(body=[{'type': 'heading', 'level': 2, 'text': 'Bugfixes 6.6'}, {'type': 'paragraph', 'text': 'One.'}]),
+])
+def test_an_update_from_before_the_numbers_has_only_name_and_day(site, mod, tmp_path, bad):
+    setting(site, first_version='7.2')
+    assert run(site, mod, 'changelog', '--import', history(tmp_path, bad)) == 1
+    assert not list((site / 'posts').glob('*.json'))
+
+
+def test_numbers_begin_where_the_site_says(site, mod, tmp_path, capsys):
+    setting(site, first_version='7.2')
+    fine = old(title='Historical Maps vol.2 of 2024', body=[{'type': 'heading', 'level': 2, 'text': 'Damage +1.5%'},
+                                                           {'type': 'paragraph', 'text': 'As since 6.7.'}])
+    assert run(site, mod, 'changelog', '--import', history(tmp_path, fine)) == 0
+    assert release(site, mod) == 1 and 'numbers of this site begin with 7.2' in capsys.readouterr().out
+    write(mod, '7.3', CHANGELOG.replace('Version 1.0', 'Version 7.3'))
+    assert run(site, mod, 'changelog', '--version', '7.3', '--released', '2024-01-01') == 0
+    setting(site, first_version='8.0')
+    assert run(site, mod, 'check') == 1
+
+
+def test_the_export_lists_the_channels_in_the_order_of_the_site(site, mod, tmp_path):
+    tube = Tube()
+    known_channel(site, mod, tube)
+    doc = load(site, 'channels.json')
+    one = dict(doc['channels'][0], agreed=True)
+    doc['channels'] = doc['channels'] + [dict(one, key=key, name=name, id='UC' + key[0] * 22, language=lang)
+                       for key, name, lang in [('b', 'beta', 'es'), ('z', 'Zeta', 'en'), ('a', 'Alpha', 'zxx'), ('n', 'Nobody', 'ko')]]
+    (site / 'channels.json').write_text(json.dumps(doc), encoding='utf-8')
+    listed = tmp_path / 'list.json'
+    listed.write_text(json.dumps([{'youtube': vid(n), 'title': 'Age of Pirates %d' % n, 'channel': key, 'year': 2024, 'live': False}
+                                  for n, key in enumerate('bza', 1)]), encoding='utf-8')
+    run(site, mod, 'videos', 'import', str(listed))
+    setting(site, first_channels=['z'])
+    assert public(site, mod, tmp_path / 'out') == 0 and public(site, mod, tmp_path / 'again') == 0
+    out = load(tmp_path / 'out', 'channels.json')['channels']
+    assert [(c['name'], c['language']) for c in out] == [('Zeta', 'en'), ('Alpha', 'zxx'), ('beta', 'es')]
+    for path in (tmp_path / 'out').rglob('*.json'):                             # the same content gives the same bytes
+        assert path.read_bytes() == (tmp_path / 'again' / path.relative_to(tmp_path / 'out')).read_bytes()
+
+
+def test_the_language_of_a_new_channel_is_what_youtube_hears(site, mod, capsys):
+    tube = Tube()
+    tube.pages[CHANNEL_URL] = 200, '"externalId":"%s" <meta property="og:title" content="Sailor">' % UC
+    tube.channel([entry(1, 'Age of Pirates en español'), entry(2)])
+    tube.pages['watch?v=' + vid(1)] = 200, spoken('en-US', 'en')
+    tube.pages['watch?v=' + vid(2)] = 200, spoken()
+    assert run(site, mod, 'channel', 'add', CHANNEL_URL, net=tube) == 1
+    assert 'YouTube hears en on 1, no speech on 1' in capsys.readouterr().out and not load(site, 'channels.json')['channels']
+    assert run(site, mod, 'channel', 'add', CHANNEL_URL, '--language', 'es', net=tube) == 2
+    row = load(site, 'channels.json')['channels'][0]
+    assert (row['language'], row['heard']) == ('es', {'en': 1, 'none': 1}) and 'listen to one video' in capsys.readouterr().out
+    run(site, mod, 'videos', net=tube)
+    assert run(site, mod, 'channel', 'hear', 'sailor', '--language', 'en', net=tube) == 0
+    assert {v['language'] for v in load(site, 'videos.json')['videos']} == {'en'}
+    assert run(site, mod, 'channel', 'hear', 'sailor', '--language', 'English', net=tube) == 1
+    assert videos.heard_on('consent page') is None
+
+
+def test_a_dubbed_video_counts_only_its_original_audio():
+    audio = ''.join('"audioTrack":%s ' % json.dumps(t) for t in [
+        {'displayName': 'Arabic', 'id': 'ar.10', 'isAutoDubbed': True},
+        {'displayName': 'English (US)', 'id': 'en-US.10', 'isAutoDubbed': True},
+        {'displayName': 'Spanish (US) original', 'id': 'es-US.4'}])
+    assert videos.heard_on(audio + spoken('ar', 'en-US', 'es')) == {'es'}
+    assert videos.heard_on(spoken('ko')) == {'ko'}
+
+
+def test_the_export_runs_from_the_skill_folder_alone(site, mod, tmp_path):
+    release(site, mod)
+    scripts = Path(website.__file__).parent
+    alone = tmp_path / 'build' / 'skill' / 'scripts'
+    alone.mkdir(parents=True)
+    for source in scripts.glob('*.py'):
+        (alone / source.name).write_bytes(source.read_bytes())
+    done = subprocess.run([sys.executable, '-B', str(alone / 'website.py'), '--content', str(site), 'export', '--out',
+                           str(tmp_path / 'public')], capture_output=True, text=True, encoding='utf-8')
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert load(tmp_path / 'public', 'posts/version-1-0.json')['title'] == 'Version 1.0: Ships'
+    assert website.repo_of(alone) is None and website.repo_of(scripts) == scripts.parents[3]
+
+
+def test_the_facts_never_go_into_the_mod(site, mod, capsys):
+    setting(site, facts={'mods': ['.'], 'out': '../mod/facts.json'})
+    assert run(site, mod, 'facts') == 1
+    assert 'never goes into the public mod' in capsys.readouterr().out
 
 
 def test_the_word_draft_in_a_sentence_is_no_draft_mark(site, mod):

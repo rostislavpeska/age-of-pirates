@@ -18,6 +18,8 @@ UNFINISHED = re.compile(r'\b(?:draft|unreleased)\b', re.I)      # in the title
 DRAFT = re.compile(r'^\W*(?:draft|unreleased)\b', re.I)          # a heading or paragraph that starts so
 DRAFT_ITEM = re.compile(r'^\W*(?:draft|unreleased)\s*(?:$|[:\u2013\u2014-])', re.I)   # "Draft animals" is no mark
 SLUG = re.compile(r'[a-z0-9]+(?:-[a-z0-9]+)*')
+NUMBER = re.compile(r'(?<![\d.])(\d{1,2}(?:\.\d{1,2})+)(?![\d%x]|\.\d)')      # "6.7", not "1.5x" or "2.5%"
+NUMBER_IN_ADDRESS = re.compile(r'(?:^(?:version-|update-|patch-|v-?)?|-(?:version|update|patch|v)-?)(\d{1,2})-(\d{1,2})(?=-|$)')
 BRACKETED = re.compile(r'[(\[]\s*(?:draft|unreleased)\s*[)\]]', re.I)         # "(unreleased)" anywhere
 MAP_ID = re.compile(r'^[A-Za-z0-9_-]+$')
 PINNED = ('address', 'version', 'title', 'released', 'language', 'maps', 'body')   # what a post says
@@ -212,6 +214,27 @@ def visible(text):
     return re.sub(r'[*`~]', '', re.sub(r'\[([^\]]*)\]\([^)]*\)', r'\1', text))
 
 
+def first_version(site):
+    """the version the numbers of the site begin with (site.json `first_version`), else None"""
+    first = site.get('first_version')
+    if first is None or isinstance(first, str) and re.fullmatch(r'\d+(\.\d+)*', first):
+        return first
+    raise Problem('site.json: first_version is a version as a string, "7.2", not %r' % first)
+
+
+def before(version, first):
+    return tuple(int(x) for x in version.split('.')) < tuple(int(x) for x in first.split('.'))
+
+
+def old_numbers(first, name, version, title, body):
+    """what carries a number from before the numbers begin: an older update has only its name and day"""
+    if version is not None:
+        return ['version %s' % version] if before(str(version), first) else []
+    found = [n for text in [title, *[block['text'] for block, _ in headings(body)]] for n in NUMBER.findall(visible(text))]
+    found += ['%s.%s' % pair for pair in NUMBER_IN_ADDRESS.findall(name)]
+    return list(dict.fromkeys(n for n in found if before(n, first)))
+
+
 def draft_line(title, body):
     """the line that says the changelog is not finished, else None"""
     if UNFINISHED.search(title) or UNFINISHED.search(visible(title).replace('_', ' ')):
@@ -259,6 +282,10 @@ def post(content, mod, version, report, released=None, update=False, keep=None, 
             report.note.append('%s is posted; its file docs/changelog_v%s.md is gone, the post stays' % (name, version))
             return
         raise Problem('there is no docs/changelog_v%s.md in %s' % (version, mod))
+    first = first_version(content.site())
+    if first and before(version, first):
+        raise Problem('the numbers of this site begin with %s: version %s has no post under its number; an older update comes '
+                      'in with `changelog --import` under its name and day' % (first, version))
     text = read_source(path)
     source = hashlib.sha256(text.encode()).hexdigest()
     pin = content.ledger().get('pins', {}).get(name)
@@ -334,7 +361,7 @@ def good_block(b):
     return kind == 'list' and only(b, ['type', 'items']) and good_items(b['items'])
 
 
-def old_post(row, from_files):
+def old_post(row, from_files, first=None):
     """one entry of a history list -> the content file of that post"""
     if not only(row, ['address', 'title', 'released', 'body'], ['version', 'maps', 'language', 'order']):
         raise Problem('wants address, title, released, body and at most version, maps, language, order')
@@ -368,6 +395,10 @@ def old_post(row, from_files):
         raise Problem('two headings share an address')
     if draft_line(row['title'], body):
         raise Problem('it still says it is a draft')
+    numbers = old_numbers(first, name, version, row['title'], body) if first else []
+    if numbers:
+        raise Problem('the numbers of this site begin with %s: an older update has only its name and day (title, headings, '
+                      'address), not %s' % (first, ', '.join(numbers)))
     doc = {'format': FORMAT, 'address': name, 'version': version, 'title': row['title'], 'released': released,
            'language': language, 'maps': maps, 'body': body}
     if isinstance(row.get('order'), int):
@@ -380,6 +411,7 @@ def import_posts(content, mod, rows, report):
     if not isinstance(rows, list):
         raise Problem('the history is a list of posts')
     have, pins, from_files = content.posts(), content.ledger().get('pins', {}), sources(mod)
+    first = first_version(content.site())
     new, seen = [], set()
     for n, row in enumerate(rows, 1):
         name = str(row.get('address')) if isinstance(row, dict) else '?'
@@ -390,7 +422,7 @@ def import_posts(content, mod, rows, report):
             report.note.append('%s is already posted and stays as it is' % name)
             continue
         try:
-            doc = old_post(row, from_files)
+            doc = old_post(row, from_files, first)
             if pins.get(name) not in (None, post_hash(doc)):
                 raise Problem('it was posted before with other words and its file is gone: restore that file')
         except Problem as e:

@@ -31,7 +31,16 @@ import posts  # noqa: E402
 import videos  # noqa: E402
 from common import FORMAT, Content, Lock, Problem, Report, day, read_json, today, write_json  # noqa: E402
 
-REPO = HERE.parents[3]
+
+
+def repo_of(here):
+    """the mod repository the skill is installed in (<repo>/.claude/skills/<skill>/scripts), else None: the skill folder
+    on its own, as a build server takes it"""
+    parents = here.parents
+    return parents[3] if len(parents) > 3 and parents[1].name == 'skills' and parents[2].name == '.claude' else None
+
+
+REPO = repo_of(HERE)
 FACTS = HERE.parents[1] / 'aoe3de-wiki-content' / 'scripts' / 'wiki_data.py'
 CONTENT_FILES = ('site.json', 'channels.json', 'videos.json', 'addresses.json')
 IGNORED = ('facts/', '*.part', '.lock')
@@ -59,7 +68,9 @@ def init(folder, name, report):
         'format': FORMAT,
         'mod': {'name': name, 'names': [pattern]},
         'videos': {'feeds': True},
-        'facts': {'mods': ['.'], 'nations': [], 'hand': None},
+        'facts': {'mods': ['.'], 'nations': [], 'hand': None, 'out': 'facts/facts.json'},
+        'first_version': None,          # the numbers of the site begin here: an older update has only its name and day
+        'first_channels': [],           # keys of the channels that stand first; the others follow from A to Z
         'people': {'agreed': [], 'not_agreed': []},
     })
     write_json(content.root / 'channels.json', {'format': FORMAT, 'channels': [], 'proposed': [], 'rejected': []})
@@ -87,7 +98,10 @@ def facts(content, mod, report):
         command += ['--nation', nation]
     if cfg.get('hand'):
         command += ['--hand', str(content.root / cfg['hand'])]
-    out = content.root / 'facts' / 'facts.json'
+    out = (content.root / (cfg.get('out') or 'facts/facts.json')).resolve()
+    for public in (Path(mod).resolve(), REPO):
+        if public and public in out.parents:
+            raise Problem('site.json facts.out: the facts file never goes into the public mod repository')
     run = lambda more: subprocess.run(command + more, capture_output=True, text=True, encoding='utf-8', errors='replace')
 
     def failed(r):
@@ -139,9 +153,20 @@ def objections(site, text):
     return out
 
 
+def channel_order(site, rows):
+    """the channels of `first_channels` in that order, then the others from A to Z"""
+    first = site.get('first_channels') or []
+    return sorted(rows, key=lambda c: (first.index(c['key']) if c['key'] in first else len(first), c['name'].casefold()))
+
+
 def check_posts(site, all_posts, report, strict=False):
     """what the posts say; `strict` is for the public files, where an open question stops the export"""
+    begin = posts.first_version(site)
     for name, post in all_posts.items():
+        numbers = posts.old_numbers(begin, name, post['version'], post['title'], post['body']) if begin else []
+        if numbers:
+            report.fail.append('%s carries %s: the numbers begin with %s, an older update has only its name and day'
+                               % (name, ', '.join(numbers), begin))
         addresses = [name, *posts.addresses(post['body'])]                     # they go public too
         for text in [post['title'], *post['maps'], *posts.texts(post['body']),
                      *addresses, *(a.replace('-', ' ') for a in addresses)]:
@@ -215,6 +240,9 @@ def check(content, report):
         if v.get('live') is None:
             report.person.append('%s: not known whether it was live; `videos add %s` asks YouTube' % (v['url'], v['url']))
     check_posts(site, all_posts, report)
+    keys = [c['key'] for c in channels['channels']]
+    report.person += ['site.json first_channels names %s, which is no channel' % k
+                      for k in site.get('first_channels') or [] if k not in keys and listed]
     report.person += ['%s: YouTube names another channel (%s): check whose it is' % (v['url'], v['other_maker'])
                       for v in listed if v.get('other_maker')]
     makers = {c['key']: c['name'] for c in channels['channels']}
@@ -261,7 +289,7 @@ def export(content, mod, folder, report):
     """the public files: released posts, and videos only of makers who agreed; written only when the posts pass"""
     out = Path(folder).resolve()
     for forbidden in (content.root.resolve(), mod, REPO):
-        if out == forbidden or forbidden in out.parents:
+        if forbidden and (out == forbidden or forbidden in out.parents):
             raise Problem('the export goes outside the content folder and the mod')
     site = content.site()
     channels, listed, _, all_posts, _ = integrity(content, report)
@@ -275,7 +303,7 @@ def export(content, mod, folder, report):
         if type(p.get('order')) is int:                 # which of two posts of one day is the later
             public[name]['order'] = p['order']
     by_key = {c['key']: c for c in channels['channels']}
-    shown, left, doubted = [], Counter(), []
+    shown, left, doubted, seen = [], Counter(), [], set()
     for v in listed:
         maker = by_key[v['channel']]
         if maker.get('agreed') is not True:
@@ -298,11 +326,15 @@ def export(content, mod, folder, report):
                 doubted.append('%s is left out of the export: %s' % (row['url'], ', '.join(doubts)))
             else:
                 shown.append(row)
+                seen.add(maker['key'])
     report.note += ['%d videos left out: %s' % (n, why) for why, n in left.items()]
     report.person += doubted
     for name, doc in public.items():
         write_json(out / 'posts' / (name + '.json'), doc)
-    write_json(out / 'videos.json', {'format': FORMAT, 'videos': shown})
+    write_json(out / 'videos.json', {'format': FORMAT, 'videos': shown})          # the one list: the site's search reads it
+    write_json(out / 'channels.json', {'format': FORMAT, 'channels': [
+        {'name': c['name'], 'url': c['url'], 'language': c.get('language')}
+        for c in channel_order(site, [by_key[k] for k in seen])]})
     report.new.append('public files in %s: %d posts, %d videos' % (out, len(public), len(shown)))
 
 
@@ -351,7 +383,7 @@ def keep_pair(text):
 def parser():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--content', help='the content folder of the website (else AOP_WEBSITE_CONTENT)')
-    p.add_argument('--mod', default=str(REPO), help='the mod folder with docs/ and data/ (default: this repository)')
+    p.add_argument('--mod', default=REPO and str(REPO), help='the mod folder with docs/ and data/ (default: this repository)')
     p.add_argument('--dry-run', action='store_true', help='read and report, write nothing')
     sub = p.add_subparsers(dest='command', required=True)
     sub.add_parser('init').add_argument('--name', required=True, help='the name of the mod, as a video title writes it')
@@ -373,10 +405,10 @@ def parser():
     v.add_argument('action', nargs='?', default='update', choices=['update', 'add', 'import'])
     v.add_argument('values', nargs='*')
     h = sub.add_parser('channel')
-    h.add_argument('action', nargs='?', default='list', choices=['list', 'add', 'accept', 'reject', 'consent'])
+    h.add_argument('action', nargs='?', default='list', choices=['list', 'add', 'accept', 'reject', 'consent', 'hear'])
     h.add_argument('value', nargs='?')
     h.add_argument('answer', nargs='?', choices=['yes', 'no'])
-    h.add_argument('--language')
+    h.add_argument('--language', help='en, es, ko, zxx (without words): what is spoken, not what the title says')
     h.add_argument('--name')
     sub.add_parser('facts')
     sub.add_parser('check').add_argument('--links', type=int, default=0)
@@ -399,6 +431,8 @@ def read_list(path):
 
 
 def command(args, content, mod, net, report):
+    if mod is None and args.command in ('round', 'changelog', 'facts'):
+        raise Problem('say where the mod is: --mod <folder>')
     if args.command == 'round':
         round_(content, mod, args, net, report)
     elif args.command == 'changelog':
@@ -437,9 +471,9 @@ def command(args, content, mod, net, report):
 
 def run(args, net, report):
     folder = content_folder(args.content).resolve()
-    mod = Path(args.mod).resolve()
+    mod = Path(args.mod).resolve() if args.mod else None
     for outside in (mod, REPO):
-        if folder == outside or outside in folder.parents:
+        if outside and (folder == outside or outside in folder.parents):
             raise Problem('the content folder stays outside the mod: the mod repository is public and the folder ships nowhere')
     if args.command == 'init':
         with Lock(folder):
