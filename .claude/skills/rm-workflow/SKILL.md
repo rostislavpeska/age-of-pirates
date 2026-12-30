@@ -35,9 +35,9 @@ before the map.
 
 ## Standard map or historical map: decide in phase 0
 
-Owner 2026-10-29, on the Danube: "it's standard map, not historical". The Danube had taken a Trade Monopoly ban and a
-forced merc list from Crownlands. Owner: "don't use it, also don't enforce any mercs and any objective". The five
-features below belong to historical maps only. A standard map has none of them, whatever map its blocks came from.
+Danube is a standard map. It disables the default mercenary pool and draws three distinct
+Central European units from eight once per match, after placement (`game/randmaps/zpdanube.xs`).
+It has no fixed roster or Trade Monopoly ban.
 
 | Feature | Historical map | Standard map | File |
 |---|---|---|---|
@@ -45,7 +45,7 @@ features below belong to historical maps only. A standard map has none of them, 
 | Pre-configured teams and lobby rules | `<enforcedSettings>` of `<setting type="..." state="enforced\|forbidden" />`: the team mode (`TwoTeams` enforced on most; `FFA` enforced on King of Bohemia; `OneVsAll` enforced on Aztec City), `DefaultRules` and `AltTeamNames` enforced, `RecordGame` forbidden, `Diplomacy` forbidden on Crownlands and King of Bohemia | none | lobby `.xml` |
 | No Trade Monopoly | `rmForbidTradeMonopoly(true);` (all 11) | never | map `.xs` |
 | Objectives | `rmObjectiveScreenSetTitle` / `rmObjectiveScreenSetGoal` / `rmObjectiveAdd` with the map's own goals | none. Only the KotH entry, inside `if (rmGetIsKOTH())` (Black Sea), because KotH is a lobby option | map `.xs` |
-| Mercenaries | a local list: `rmDisableDefaultMercs(true);` `rmDisableCivTypeMercRestriction(true);` + `rmEnableMerc(...)` (all but Aztec City) | `chooseMercs();` alone, the default pool | map `.xs` |
+| Mercenaries | a local list: `rmDisableDefaultMercs(true);` `rmDisableCivTypeMercRestriction(true);` + `rmEnableMerc(...)` (all but Aztec City) | Usually `chooseMercs();` alone. See Danube above for a regional draw | map `.xs` |
 
 The historical maps are the ones with the silver lobby border (lobby-minimap): London, Paris, Istanbul, Independence War,
 Versailles, Aztec City, Civil War, Florence, Fall of Venice, Crownlands, King of Bohemia. Survey of 2026-10-29: every one
@@ -58,8 +58,7 @@ carries the lobby settings and the Monopoly ban; every one except Aztec City car
   - The lobby `<filter>Historical</filter>` is also on Balearic Islands, Iceland and Black Sea, and only 4 of the 11
     historical maps have it.
 - **Copying from a historical map into a standard one** (King of Bohemia, Crownlands): take the terrain, starts and
-  resources; leave the merc list, the Monopoly line, the objectives and the lobby settings behind. On 2026-10-29 the
-  Danube's merc list and Monopoly ban were removed for this reason.
+  resources; leave the merc list, the Monopoly line, the objectives and the lobby settings behind.
 - **Do not copy these deviations** (owner decision pending, 2026-10-29):
   - standard maps that still force a local merc list: Elbe, Black Sea, Winter Wonderland II, Caribbean Wars, Unknown
     (random local mercs);

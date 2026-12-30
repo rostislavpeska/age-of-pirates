@@ -6,6 +6,9 @@ from pathlib import Path
 TOOLS_DIR = Path(__file__).resolve().parent.parent
 sys.path.append(str(TOOLS_DIR))
 
+if not (Path(__file__).resolve().parents[3] / ".claude/skills/blender-mcp-safety/scripts/operator_diff.py").is_file():
+    pytest.skip("requires the external blender-mcp-safety skill", allow_module_level=True)
+
 from blender_scene_tracker import compute_diff, format_diff_markdown
 
 

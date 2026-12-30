@@ -68,23 +68,23 @@ def check_vanilla_bugfixes(root, snapshot=VANILLA_SNAPSHOT):
     lost = sorted(n for n in ARTILLERY_LOAD_DELAY_FIX
                   if not any(_contains(u, "AbstractArtillery", True) for u in by_name.get(n, [])))
     if lost:
-        errors.append("❌ Artillery load-delay fix missing - restore <contain mergeMode='remove'>AbstractArtillery"
+        errors.append("ERROR Artillery load-delay fix missing - restore <contain mergeMode='remove'>AbstractArtillery"
                       "</contain> on: " + ", ".join(lost) + " (" + why + ")")
     cut = sorted(n for n in ARTILLERY_LOAD_DELAY_FIX for u in by_name.get(n, [])
                  if _contains(u, "LogicalTypeGarrisonInShips", True) or (u.findtext("maxcontained") or "").strip() == "0")
     if cut:
-        errors.append("❌ Artillery capacity cut on: " + ", ".join(cut) + " - LogicalTypeGarrisonInShips removed or "
+        errors.append("ERROR Artillery capacity cut on: " + ", ".join(cut) + " - LogicalTypeGarrisonInShips removed or "
                       "maxcontained 0 (" + why + ")")
     for n in sorted(MOD_SHIPS_WITHOUT_ARTILLERY_DELAY):
         us = by_name.get(n, [])
         if any(_contains(u, "AbstractArtillery", False) for u in us):
-            errors.append(f"❌ {n}: delayed AbstractArtillery load entry is back - strip it ({why})")
+            errors.append(f"ERROR {n}: delayed AbstractArtillery load entry is back - strip it ({why})")
         if not any(_contains(u, "LogicalTypeGarrisonInShips", False) for u in us):
-            errors.append(f"❌ {n}: LogicalTypeGarrisonInShips missing - artillery could not board ({why})")
+            errors.append(f"ERROR {n}: LogicalTypeGarrisonInShips missing - artillery could not board ({why})")
     extra = sorted(n for n, us in by_name.items() if n not in ARTILLERY_LOAD_DELAY_FIX
                    and any(_contains(u, "AbstractArtillery", True) for u in us))
     if extra:
-        warnings.append("⚠️ More ships carry the artillery load-delay fix than ARTILLERY_LOAD_DELAY_FIX lists: "
+        warnings.append("WARNING More ships carry the artillery load-delay fix than ARTILLERY_LOAD_DELAY_FIX lists: "
                         + ", ".join(extra) + " - add them to the list")
     if os.path.isfile(snapshot):
         snap = {}
@@ -93,7 +93,7 @@ def check_vanilla_bugfixes(root, snapshot=VANILLA_SNAPSHOT):
         noboard = sorted(n for n in ARTILLERY_LOAD_DELAY_FIX
                          if n in snap and not _contains(snap[n], "LogicalTypeGarrisonInShips", False))
         if noboard:
-            errors.append("❌ Vanilla " + ", ".join(noboard) + " no longer list LogicalTypeGarrisonInShips: removing "
+            errors.append("ERROR Vanilla " + ", ".join(noboard) + " no longer list LogicalTypeGarrisonInShips: removing "
                           "their AbstractArtillery entry would now cut the capacity - owner decision needed")
     return errors, warnings
 
@@ -147,53 +147,53 @@ def validate_protomods(xml_file):
 
             if unit_name and not re.match(r"^[a-zA-Z][a-zA-Z0-9]*$", unit_name):
                 warnings.append(
-                    f"⚠️ Unit name {unit_name} does not match the ideal format [a-zA-Z][a-zA-Z0-9]*"
+                    f"WARNING Unit name {unit_name} does not match the ideal format [a-zA-Z][a-zA-Z0-9]*"
                 )
 
             if unit_id and not re.match(r"^\d+$", unit_id):
                 warnings.append(
-                    f"⚠️ Unit ID {unit_id} does not match the ideal format [0-9]+"
+                    f"WARNING Unit ID {unit_id} does not match the ideal format [0-9]+"
                 )
 
         fix_errors, fix_warnings = check_vanilla_bugfixes(root)
         errors += fix_errors
         warnings += fix_warnings
         if not fix_errors:
-            print_success(f"✅ Vanilla bugfixes intact ({len(ARTILLERY_LOAD_DELAY_FIX)} vanilla + "
+            print_success(f"OK Vanilla bugfixes intact ({len(ARTILLERY_LOAD_DELAY_FIX)} vanilla + "
                           f"{len(MOD_SHIPS_WITHOUT_ARTILLERY_DELAY)} mod ships: artillery load delay removed, capacity kept)")
 
     except Exception as e:
-        errors.append(f"❌ Error occurred while parsing {xml_file}: {e}")
+        errors.append(f"ERROR Error occurred while parsing {xml_file}: {e}")
 
     if duplicate_names:
         errors.append(
-            "❌ Duplicate names found:\n - "
+            "ERROR Duplicate names found:\n - "
             + "\n - ".join(
                 [f"{name} (x{count + 1})" for name, count in duplicate_names.items()]
             )
         )
     else:
-        print_success("✅ No duplicate names found!")
+        print_success("OK No duplicate names found!")
 
     if duplicate_ids:
         errors.append(
-            "❌ Duplicate IDs found:\n - "
+            "ERROR Duplicate IDs found:\n - "
             + "\n - ".join(
                 [f"{id} (x{count + 1})" for id, count in duplicate_ids.items()]
             )
         )
     else:
-        print_success("✅ No duplicate IDs found!")
+        print_success("OK No duplicate IDs found!")
 
     if duplicate_dbids:
         errors.append(
-            "❌ Duplicate DBIDs found:\n - "
+            "ERROR Duplicate DBIDs found:\n - "
             + "\n - ".join(
                 [f"{dbid} (x{count + 1})" for dbid, count in duplicate_dbids.items()]
             )
         )
     else:
-        print_success("✅ No duplicate DBIDs found!")
+        print_success("OK No duplicate DBIDs found!")
 
     if errors:
         for error in errors:
@@ -205,7 +205,7 @@ def validate_protomods(xml_file):
             print_warning(warning)
 
     if not errors:
-        print_success(f"✅ {os.path.basename(xml_file)} validation passed!")
+        print_success(f"OK {os.path.basename(xml_file)} validation passed!")
 
 
 if __name__ == "__main__":

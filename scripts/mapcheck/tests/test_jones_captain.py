@@ -175,7 +175,7 @@ class TestTechs:
     def test_every_other_set_turns_jones_off(self):
         te = _techs()
         sets = [n for n, b in te.items() if "zpConsulatePiratesBlackbeard</effect>" in b and n != SET]
-        assert len(sets) == 38, len(sets)  # 2026-09-18: + zpTurnConsulateOffParliament
+        assert len(sets) == 39, len(sets)  # a78eddf6 added one more switch
         for n in sets:
             assert 'status="unobtainable">%s</effect>' % CAPTAIN in te[n], n
 
@@ -307,7 +307,10 @@ class TestPlacement:
         p = _read("politicianmods.xml")     # 2026-09-24: only later leaders may follow (the Parliament cards, 2026-09-19), not "Jones is last"
         dbid = {n.lower(): int(d) for n, d in re.findall(r'<tech\s+name\s*=\s*"(\w+)"[^>]*>\s*<dbid>(\d+)</dbid>', _read("techtreemods.xml"))}
         cards = re.findall(r"<(zp\w+) portraitfilename", p[p.find("</zpconsulatepiratesjones>"):])
-        assert all(dbid.get(c, 0) > dbid["zpconsulatepiratesjones"] for c in cards), cards
+        # a78eddf6 appended three portrait-only keys alongside the later techs.
+        portraits = ["zpbigconsulatespcchina", "zpbigconsulateamericans", "zpbigconsulatejapaneseallies"]
+        assert [c for c in cards if c not in dbid] == portraits
+        assert all(dbid[c] > dbid["zpconsulatepiratesjones"] for c in cards if c not in portraits), cards
         a = _read("abilities/abilitymods.xml")     # 2026-09-24: blocks are appended when an ability is added, not in id order -
         assert "<zpspcserapis>" in a                # older protos' blocks follow Serapis's (Mutineer, Minster, Lord ...), so no "is last" pin
         r = _read("randomnamemods.xml")     # 2026-09-24: only later protos' name lists may follow (Lord, Armed Merchantman), not "Serapis is last"

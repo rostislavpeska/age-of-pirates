@@ -43,10 +43,10 @@ def validate_stringmods(xml_file, expected_language):
 
         if lang_name.lower() != expected_language.lower():
             print_error(
-                f"❌ Non-{str(expected_language).capitalize()} stringtable ({str(lang_name).capitalize()}) in the `{expected_language}` folder")
+                f"ERROR Non-{str(expected_language).capitalize()} stringtable ({str(lang_name).capitalize()}) in the `{expected_language}` folder")
             return False
 
-        print_info(f"ℹ️ Validating {lang_name}")
+        print_info(f"INFO Validating {lang_name}")
 
         invalid_locids = set()
         empty_locids = 0
@@ -71,30 +71,30 @@ def validate_stringmods(xml_file, expected_language):
                 empty_strings.add(locid)
 
         if invalid_locids:
-            print_error("❌ Found invalid locids:")
+            print_error("ERROR Found invalid locids:")
             for locid in invalid_locids:
-                print_error(f"    🔴 {locid}")
+                print_error(f"    - {locid}")
             if empty_locids:
-                print_error(f"    🔴 {empty_locids} empty locids")
+                print_error(f"    - {empty_locids} empty locids")
 
         if duplicate_locids:
-            print_error("❌ Found duplicate locids:")
+            print_error("ERROR Found duplicate locids:")
             for locid in duplicate_locids:
-                print_error(f"    🔴 {locid}")
+                print_error(f"    - {locid}")
 
         if empty_strings:
-            print_error("❌ Found empty strings:")
+            print_error("ERROR Found empty strings:")
             for locid in empty_strings:
-                print_error(f"    🔴 {locid}")
+                print_error(f"    - {locid}")
 
         if not invalid_locids and not duplicate_locids and not empty_strings:
-            print_success(f"✅ {lang_name} stringtable validation passed!")
+            print_success(f"OK {lang_name} stringtable validation passed!")
         else:
-            print_error(f"❌ {lang_name} stringtable validation failed!")
+            print_error(f"ERROR {lang_name} stringtable validation failed!")
             success = False
 
     except Exception as e:
-        print_error(f"❌ Error occurred while parsing {xml_file}: {e}")
+        print_error(f"ERROR Error occurred while parsing {xml_file}: {e}")
         success = False
 
     return success
@@ -109,7 +109,7 @@ def validate_strings_folder(folder_path):
 
         if language_folder.lower() in SUPPORTED_LANGUAGES and not stringmods_files:
             print_warning(
-                f"⚠️ No stringmods.xml found in the \033[0m\033[1;97m{language_folder}\033[0m\033[93m folder")
+                f"WARNING No stringmods.xml found in the \033[0m\033[1;97m{language_folder}\033[0m\033[93m folder")
             continue
 
         for file in stringmods_files:

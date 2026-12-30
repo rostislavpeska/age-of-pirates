@@ -113,6 +113,7 @@ class TestGeneratedMap:
             B.main(["gen", "--proto", SUBJECT, "--tag", "t", "--out", str(ROOT / "randmaps"), "--no-preflight"])
 
 
+@pytest.mark.skipif(sys.platform != "win32", reason="reads the Windows desktop")
 class TestScreenAccess:
     def test_input_desktop_is_named(self):
         """The harness stops on anything but 'Default' (a screen saver hid the game on 2026-09-28)."""

@@ -59,31 +59,31 @@ def validate_techtreemods(xml_file):
 
             if tech_name and not re.match(r"^[a-zA-Z][a-zA-Z0-9]*$", tech_name):
                 warnings.append(
-                    f"⚠️ Tech name {tech_name} does not match the ideal format [a-zA-Z][a-zA-Z0-9]*"
+                    f"WARNING Tech name {tech_name} does not match the ideal format [a-zA-Z][a-zA-Z0-9]*"
                 )
 
     except Exception as e:
-        errors.append(f"❌ Error occurred while parsing {xml_file}: {e}")
+        errors.append(f"ERROR Error occurred while parsing {xml_file}: {e}")
 
     if duplicate_names:
         errors.append(
-            "❌ Duplicate names found:\n - "
+            "ERROR Duplicate names found:\n - "
             + "\n - ".join(
                 [f"{name} (x{count + 1})" for name, count in duplicate_names.items()]
             )
         )
     else:
-        print_success("✅ No duplicate names found!")
+        print_success("OK No duplicate names found!")
 
     if duplicate_dbids:
         errors.append(
-            "❌ Duplicate DBIDs found:\n - "
+            "ERROR Duplicate DBIDs found:\n - "
             + "\n - ".join(
                 [f"{dbid} (x{count + 1})" for dbid, count in duplicate_dbids.items()]
             )
         )
     else:
-        print_success("✅ No duplicate DBIDs found!")
+        print_success("OK No duplicate DBIDs found!")
 
     if errors:
         for error in errors:
@@ -95,7 +95,7 @@ def validate_techtreemods(xml_file):
             print_warning(warning)
 
     if not errors:
-        print_success(f"✅ {os.path.basename(xml_file)} validation passed!")
+        print_success(f"OK {os.path.basename(xml_file)} validation passed!")
 
 
 if __name__ == "__main__":

@@ -17,26 +17,47 @@ Every `data/*.xml` here has a `.xml.xmb` twin (22/22); `data/abilities/*.xml` to
 | `placementrules/*.xml` | building placement rules | file name | vanilla `buildinglarge.xml` etc. are in the archive; the mod adds `_city` variants |
 | `wpfg/` | UI xaml + icon pngs | path | icons are referenced from protos as `resources\art\...` |
 
+## Data editing standards
+
+1. **Placement.** Append above the first long TEST or commented section, using the markers below.
+   If a record uses one of the ten settings in the [protected order](top-records.md), or has
+   no effect at the normal position, check placement before proceeding. Preserve the existing order.
+   Button swaps alone do not establish a placement requirement. Below the protected section,
+   116 technologies already pair `CommandRemove` with `CommandAdd`.
+2. **Numbers.** Read the current file. Take the next free number in the real sequence, checking
+   the whole file for collisions. For units use the highest occupied unit ID plus one and match
+   `id` and `dbid`. Reserved ranges start at 22000 for units, 60000 for technologies and
+   600000 for texts. Leave existing IDs in place.
+3. **Names.** Start new internal names with `zp` and the group, such as `zpNat` for natives or
+   `zpSPC` for special content. Keep shipped names even if their spelling or style differs.
+4. **Comments.** Explain why in one or two lines. Leave old records in Git history. Omit
+   personal remarks and machine paths.
+5. **Verification.** Rebuild the affected twins using the [family commands](../SKILL.md).
+   Attach the output of `python scripts/tools/same_as_before.py` to each change.
+   It compares additive XML and English strings against HEAD. Use `--base REV` for another
+   commit, or pass two XML paths for a single pair. Repeat `--allow NAME` for planned
+   records (use the numeric text ID for a string). Review shifts separately. A stale
+   twin fails even when the record was announced.
+
 ## Ids and ranges
 
-- Protos: mod ids start at 20000 (`zp*`), real sequence ends at the last record above the TEST block (21175 today).
+- Protos: mod ids start at 20000 (`zp*`).
   Vanilla protoy ids are 0-~5000 (`scripts/source/protoy.xml`); re-declaring one needs `mergeMode='replace'`.
-- Strings: vanilla tops out at 300366; mod NEW STRINGS 400001-400290 (legacy) and 500001+ (503439 today). Display
+- Strings: vanilla tops out at 300366; mod NEW STRINGS 400001-400290 (legacy) and 500001+. Display
   name, editor name (`ZP Unit Name`, `ZP WON - ...`, `ZP TEST - ...`: `docs/editor_naming_convention.md`), long rollover, short rollover are separate ids.
-- Techs, commands, abilities, soundsets: names, prefixed `zp`.
 - Test content: 90001+ / 990001+ live in `playground/`, never in the shipped files.
 
 ## Insertion points (verbatim markers)
 
-- `protomods.xml`: the line `  <!--TEST AND TEMPORARY CONTENT-->` (line ~74385 today) - insert the new `<unit>` block
+- `protomods.xml`: the line `  <!--TEST AND TEMPORARY CONTENT-->` - insert the new `<unit>` block
   directly above it, after the `</unit>` of the last real record.
-- `techtreemods.xml`: `<!--TEST TECHS-->` (line ~37550). Blocks that must stay grouped are fenced with
+- `techtreemods.xml`: `<!--TEST TECHS-->`. Blocks that must stay grouped are fenced with
   `<!--CONSULATE CLONES-->` ... `<!--END CONSULATE CLONES-->`, `<!--SEQUESTER CLONES-->`, `<!--Legendary Natives names
   - add all new natives to the list below-->`, `<!--Native upgrade techs activation-->` - a new native goes INTO the
   lists those comments name, not only above TEST TECHS.
 - `strings/english/stringmods.xml`: after the last real `_locid` of NEW STRINGS, before the
   `<!-- Christmas Strings added by AssertiveWall -->` block.
-- Top-of-file exceptions: `techtreemods.xml` opens with ownership/probe techs whose header explains why they lead;
+- Keep the [protected prefixes](top-records.md) in order. The tables distinguish observations from patterns.
   `protomods.xml` keeps its single `mergeMode='replace'` override (`CommunityPlaza`) inside the TEST block on purpose.
 
 ## Cross-references a proto drags along (the checker resolves each)
