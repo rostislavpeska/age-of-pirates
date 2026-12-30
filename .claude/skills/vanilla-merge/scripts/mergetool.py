@@ -25,15 +25,15 @@ import os
 import sys
 import xml.etree.ElementTree as ET
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                                "..", "..", "bar-extract", "scripts"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)),
+                                "..", "..", "aoe3de-bar-archives", "scripts"))
 import bartool  # noqa: E402
 
-REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.realpath(__file__)),
                                     "..", "..", "..", ".."))
 
 # Mod top-level dirs that ship into the game VFS. Everything else is repo-only.
-SKIP_TOP = {".git", ".github", ".claude", "docs", "scripts", "playground"}
+SKIP_TOP = {".git", ".github", ".claude", ".agents", "skills", "config", "docs", "scripts", "playground"}
 
 # Attributes that identify a record, in priority order.
 KEY_ATTRS = ("name", "id", "type", "unit", "protounit", "proto", "tech", "resourcetype")

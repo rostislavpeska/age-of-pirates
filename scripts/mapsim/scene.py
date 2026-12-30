@@ -43,6 +43,9 @@ class Scenario:
     teams: int
     koth: bool = False
     nomad: bool = False
+    # Explicit lobby team sizes in team order, contiguous lobby blocks (1v7 = (1, 7): player 1 alone on team 0).
+    # None = the even split of team_of. 2026-10-07, the Danube's uneven 2-team layouts.
+    team_sizes: Optional[Tuple[int, ...]] = None
 
     def __post_init__(self) -> None:
         if self.players < 1:
@@ -51,6 +54,10 @@ class Scenario:
             raise ValueError(
                 f"teams must be in 1..players ({self.players}), got {self.teams!r}"
             )
+        if self.team_sizes is not None and (len(self.team_sizes) != self.teams
+                                            or sum(self.team_sizes) != self.players or min(self.team_sizes) < 1):
+            raise ValueError(f"team_sizes {self.team_sizes!r} must give {self.teams} teams of >= 1 summing to "
+                             f"{self.players} players")
 
 
 def _check_when(when: Dict[str, Any], sc: Scenario) -> bool:
@@ -74,8 +81,8 @@ def _check_when(when: Dict[str, Any], sc: Scenario) -> bool:
             if not sc.teams > expected:
                 return False
         elif key in ("offteam_players_lte", "offteam_players_gte"):
-            # Players NOT on team 0 under the alternating team model
-            # ((p-1) mod teams) — Independence War lumps every non-0 team
+            # Players NOT on team 0 (team_of: the same count under the old
+            # alternating model) — Independence War lumps every non-0 team
             # onto the "west" shore counter, and its fort path shuts off
             # when either lumped shore exceeds 4 players.
             offteam = sc.players - math.ceil(sc.players / sc.teams)
@@ -92,6 +99,23 @@ def _check_when(when: Dict[str, Any], sc: Scenario) -> bool:
         else:
             raise ValueError(f"unknown when-condition {key!r}")
     return True
+
+
+def team_of(player: int, players: int, teams: int, sizes: Optional[Tuple[int, ...]] = None) -> int:
+    """The team (0-based) of lobby player `player` (1-based): contiguous blocks in lobby order, 1,2,3 against 4,5,6 at
+    6 players / 2 teams. The ONE team model of mapsim - rmGetPlayerTeam, rmGetNumberPlayersOnTeam, the placement ring,
+    team-anchored areas, the preview and the twin all use it (until 2026-09-25 rmGetPlayerTeam alternated,
+    (p - 1) % teams, while the ring used blocks). Ground truth: in 44 of 44 live P6T2 editor saves players 1-3 share
+    one side (Versailles' attackers, Malta's team sections, Aztec City's team-0 ring, both London saves 1,2/3,4).
+    `sizes` (Scenario.team_sizes) gives the blocks explicitly: (1, 7) puts player 1 alone on team 0."""
+    if sizes:
+        acc = 0
+        for t, n in enumerate(sizes):
+            acc += int(n)
+            if int(player) <= acc:
+                return t
+        return len(sizes) - 1
+    return (int(player) - 1) * max(1, int(teams)) // max(1, int(players))
 
 
 def resolve_branch(value: Any, sc: Scenario, grid: Optional[MapGrid] = None) -> Any:
@@ -159,6 +183,25 @@ class ResolvedArea:
     constraints: List[str]
     classes: List[str] = field(default_factory=list)
     influence_segments: List[Tuple[float, float, float, float]] = field(default_factory=list)
+    water_type: Optional[str] = None    # rmSetAreaWaterType: paints real water
+    has_paint: bool = False             # painted a terrain mix/type/layer
+    approx: bool = False                # anchor derived (player/team ring), not literal
+    height_blend: float = 0.0           # rmSetAreaHeightBlend; >=2 flattens the stamp
+    has_elevation: bool = False         # any rmSetAreaElevation* call (flat-stamp marker)
+    cliff_height: Optional[float] = None  # rmSetAreaCliffHeight; None = default 4.0 (raised)
+
+    def cliff_raised(self) -> bool:
+        """Raised cliffs (height > 0, or unset -> engine default 4.0) are
+        rock massifs; height-0 cliffs are flat ground with a carved rim
+        (Elbe docks, Paris quays, Crownlands shores)."""
+        return self.cliff_height is None or self.cliff_height > 0.0
+
+    def is_invisible(self) -> bool:
+        """Pure constraint mask (guide:5824 'they mark where water should
+        STAY'): built but paints nothing — no height, no water, no cliff,
+        no terrain paint. Changes nothing on the map."""
+        return (self.base_height is None and self.water_type is None
+                and self.cliff_type is None and not self.has_paint)
 
     def radius_frac_x(self, grid: MapGrid) -> float:
         return grid.x_m_to_frac(self.radius_m)
@@ -187,6 +230,33 @@ class ResolvedPlacement:
     active: bool                    # False when a mode gate (when) excluded it
     classes: List[str] = field(default_factory=list)
     footprint_tiles: Optional[Tuple[float, float]] = None
+    is_grouping: bool = False       # rmCreateGrouping def: proto = the
+                                    # grouping FILE reference (prefix-variant)
+    player_id: Optional[int] = None  # owning player 1-8; None/0 = gaia
+    items: Tuple[str, ...] = ()     # object-def item proto names (type registry)
+    # Grouping solver results (plan Part H3). anchor_x/z = the AUTHORED
+    # anchor when the solver moved the placement (tether display);
+    # solve_unsat = constraint names still violated at the kept spot
+    # (solver failed, red edge); solve_skipped = constraint names the
+    # model could not evaluate (honest limitation, reports only).
+    anchor_x: Optional[float] = None
+    anchor_z: Optional[float] = None
+    # How far the anchor itself may be off: the read-back position of another def the engine may move this far
+    # (xs_extract.Drifting; zpIceland.xs pirate controller -> pirate city).
+    drift_m: float = 0.0
+    solve_unsat: Optional[List[str]] = None
+    solve_skipped: Optional[List[str]] = None
+    # Filled by the .xs bridge (2026-09-24, twin review F4; curated scenes
+    # leave the defaults). players = every literal player 1-8 of the
+    # placement calls this record stands for, in call order, repeats kept
+    # (a per-player loop that lands on one spot is collapsed to ONE record:
+    # zplondon.xs 'london bridge marker' at 4 players -> [1, 2, 3, 4]);
+    # [] = gaia (or a runtime-dependent player). player_id == players[0].
+    players: List[int] = field(default_factory=list)
+    # (proto, count) per object-def item, in rmAddObjectDefItem order - the
+    # `items` names with their counts ('strip seat deer' -> (('Deer', 3),));
+    # a rand count is its HI bound (as `count`), a runtime one 1.
+    item_counts: Tuple[Tuple[str, int], ...] = ()
 
 
 @dataclass
@@ -201,13 +271,43 @@ class ResolvedScene:
     player_placement: Dict[str, Any]
     constraints: Dict[str, Any]
     trade_routes: List[List[Tuple[float, float]]] = field(default_factory=list)
-    rivers: List[Dict[str, Any]] = field(default_factory=list)  # {line, width_m, waypoints}
+    # The rmBuildTradeRoute line of each trade_routes entry (xs pipeline); None or missing = always present.
+    trade_route_lines: List[Optional[int]] = field(default_factory=list)
+    rivers: List[Dict[str, Any]] = field(default_factory=list)  # {line, width_m, waypoints, water_type}
+    connections: List[Dict[str, Any]] = field(default_factory=list)  # {line, width_m, base_height, x1..z2}
+    # Base terrain from rmTerrainInitialize: a flooded base ("water" or a
+    # water-type name) vs a land base at base_elevation_m. Default matches
+    # the historical assumption (water base) for curated scenes without the
+    # config keys.
+    base_is_water: bool = True
+    base_elevation_m: float = 0.0       # init height arg (default 0.0, guide:3145)
+    sea_type: Optional[str] = None      # rmSetSeaType water body name
+    suppressed_variants: int = 0        # alt-arm placements dropped (Part H4)
+    groupings_solved: bool = False      # gsolve.ensure_solved ran (idempotence)
+    # NOMINAL player start locations (fractions) from the placement calls - xs pipeline only (bridge).
+    player_locs: List[Tuple[float, float]] = field(default_factory=list)
 
     def all_routes(self) -> List[List[Tuple[float, float]]]:
         return self.trade_routes or ([self.trade_route_waypoints] if self.trade_route_waypoints else [])
 
     def land_areas(self) -> List[ResolvedArea]:
         return [a for a in self.areas if a.creates_land and not a.engine_placed]
+
+
+def height_floods(base_is_water: bool, sea_level: float, base_height: Optional[float],
+                  water_type: Optional[str]) -> bool:
+    """Whether an area WITHOUT a water type becomes water through its explicit base height: only on a
+    water-initialized map (rmTerrainInitialize("water")), where a base height at or below the sea level is sea floor
+    (Cook Islands' -0.25 shoals and -5.0 reef rings, Barrier Reef's -0.5 shallows).
+
+    On a land-initialized map the sea level floods nothing: the water there is what water-typed areas, rivers and
+    water masks put down. Evidence (2026-09-25, live Scenario Editor minimaps at 2880x1800): zpdeadsea.xs
+    (rmTerrainInitialize("deccan\\ground_grass3_deccan"), rmSetSeaLevel(6.0)) shows land everywhere but its
+    water-typed lake - the 'dead sea valley' (base 0.0) and both players' areas (2.0) are dry ground with the Town
+    Centers on them, 2p and 6p; zpeyrebasin.xs (same setup, pirate sites at 1.0) likewise. Venice's 'bonus island' /
+    'port sites' and Versailles' 'countryside N/S' (base 1.0 = sea 1.0, land base) are named and used as land."""
+    return (water_type is None and base_height is not None and base_height <= sea_level
+            and base_is_water)
 
 
 class Scene:
@@ -272,6 +372,11 @@ class Scene:
                 constraints=list(raw.get("constraints", [])),
                 classes=list(raw.get("classes", [])),
                 influence_segments=[tuple(s) for s in raw.get("influence_segments", [])],
+                water_type=raw.get("water_type"),
+                has_paint=bool(raw.get("has_paint", False)),
+                height_blend=float(raw.get("height_blend", 0.0)),
+                has_elevation=bool(raw.get("has_elevation", False)),
+                cliff_height=raw.get("cliff_height"),
             ))
 
         placements = []
@@ -310,6 +415,9 @@ class Scene:
                 active=active,
                 classes=list(raw.get("classes", [])),
                 footprint_tiles=tuple(raw["footprint_tiles"]) if raw.get("footprint_tiles") else None,
+                is_grouping=(raw["kind"].startswith("grouping")
+                             or bool(raw.get("is_grouping", False))),
+                items=tuple(raw.get("items", [])),
             ))
 
         waypoints: List[Tuple[float, float]] = []
@@ -329,8 +437,11 @@ class Scene:
                 "line": int(raw.get("line", 0)),
                 "width_m": float(resolve_branch(raw["width_m"], sc, grid)),
                 "waypoints": [(float(p[0]), float(p[1])) for p in raw["waypoints"]],
+                "water_type": raw.get("water_type"),
             })
 
+        from scripts.mapsim.waterdata import is_water_type_name
+        terrain_init = str(cfg.get("terrain_init", "water"))
         return ResolvedScene(
             scenario=sc,
             grid=grid,
@@ -343,4 +454,7 @@ class Scene:
             constraints=self.data.get("constraints", {}),
             trade_routes=[waypoints] if waypoints else [],
             rivers=rivers,
+            base_is_water=is_water_type_name(terrain_init),
+            base_elevation_m=float(cfg.get("terrain_init_height", 0.0)),
+            sea_type=cfg.get("sea_type"),
         )

@@ -33,7 +33,7 @@ from dataclasses import dataclass, field as dfield
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from scripts.mapsim.scene import Scenario
+from scripts.mapsim.scene import Scenario, team_of
 
 
 class ExtractError(Exception):
@@ -41,14 +41,29 @@ class ExtractError(Exception):
 
 
 class Tainted:
-    """Runtime-dependent value; propagates through arithmetic and concat."""
+    """Runtime-dependent value; propagates through arithmetic and concat.
 
-    __slots__ = ("expr", "lo", "hi")
+    str_prefix: when the value is a string concat whose LEFT part is a
+    literal ("maori_hawaii_0" + rmRandInt(1,5)), the literal survives here —
+    the engine's grouping variant mechanic resolves by prefix, so the
+    prefix IS the deterministically knowable identity of the reference."""
 
-    def __init__(self, expr: str, lo: Optional[float] = None, hi: Optional[float] = None):
+    __slots__ = ("expr", "lo", "hi", "str_prefix", "nominal_bool")
+
+    def __init__(self, expr: str, lo: Optional[float] = None,
+                 hi: Optional[float] = None,
+                 str_prefix: Optional[str] = None,
+                 nominal_bool: Optional[bool] = None):
         self.expr = expr
         self.lo = lo
         self.hi = hi
+        self.str_prefix = str_prefix
+        # For tainted COMPARISONS: the outcome under the deterministic
+        # nominal roll (rand values collapse to their LO bound — the same
+        # "first variant is the nominal" rule as prefix resolution). None
+        # when either side has no nominal scalar. Drives spawn-chance
+        # branch selection (plan Part H4, the Paris double-monastery bug).
+        self.nominal_bool = nominal_bool
 
     def __repr__(self) -> str:
         return f"?{self.expr}"
@@ -88,11 +103,11 @@ TOKEN_RE = re.compile(r'''
   | (?P<num>\d+\.\d*|\.\d+|\d+)
   | (?P<id>[A-Za-z_][A-Za-z0-9_]*)
   | (?P<str>"[^"\n]*")
-  | (?P<op>==|!=|<=|>=|&&|\|\||\+\+|--|[-+*/<>=!(){};,])
+  | (?P<op>==|!=|<=|>=|&&|\|\||\+\+|--|[-+*/%<>=!(){};,])
 ''', re.X)
 
 KEYWORDS = {"int", "float", "string", "bool", "vector", "void", "if", "else",
-            "for", "break", "return", "include", "true", "false", "rule",
+            "for", "break", "continue", "return", "include", "true", "false", "rule",
             "while", "switch"}
 
 
@@ -217,6 +232,11 @@ class Parser:
             if self.at(";"):
                 self.next()
             return ("break", line)
+        if val == "continue":
+            self.next()
+            if self.at(";"):
+                self.next()
+            return ("continue", line)
         if val == "return":
             self.next()
             expr = None
@@ -276,11 +296,14 @@ class Parser:
         _, _, line = self.next()
         self.expect("(")
         var = self.next()[1]
+        if var in ("int", "float", "bool", "string", "vector"):
+            var = self.next()[1]
         self.expect("=")
         start = self.parse_expr()
         self.expect(";")
-        # shorthand: `< bound` / `<= bound`; C-style: `i < bound; i++`
-        if self.peek()[1] in ("<", "<="):
+        # shorthand: `< bound` / `> bound` etc. (zpunknown:7986 uses
+        # `for (n=2; > fail*1000)`); C-style: `i < bound; i++`
+        if self.peek()[1] in ("<", "<=", ">", ">="):
             op = self.next()[1]
             bound = self.parse_expr()
             self.expect(")")
@@ -345,7 +368,7 @@ class Parser:
 
     def parse_mul(self):
         left = self.parse_unary()
-        while self.peek()[1] in ("*", "/"):
+        while self.peek()[1] in ("*", "/", "%"):
             op = self.next()[1]
             left = ("bin", op, left, self.parse_unary())
         return left
@@ -405,6 +428,13 @@ class XArea:
     smooth: float = 0.0
     obey_world_circle: bool = True
     cliff_type: Optional[str] = None
+    cliff_height: Optional[float] = None   # rmSetAreaCliffHeight val (rand -> lo)
+    water_type: Optional[str] = None   # rmSetAreaWaterType: paints real water
+    has_paint: bool = False            # rmSetAreaMix/TerrainType/TerrainLayer
+    loc_player: Optional[Any] = None   # rmSetAreaLocPlayer: anchored to player N
+    loc_team: Optional[Any] = None     # rmSetAreaLocTeam: anchored to team N
+    height_blend: float = 0.0          # rmSetAreaHeightBlend (>=2 flattens stamps)
+    has_elevation: bool = False        # any rmSetAreaElevation* call
     classes: List[str] = dfield(default_factory=list)
     constraints: List[str] = dfield(default_factory=list)
     influence_segments: List[Tuple[Any, Any, Any, Any]] = dfield(default_factory=list)
@@ -437,6 +467,13 @@ class XPlacement:
     area_refs: List[str] = dfield(default_factory=list)
     count: Any = 1
     variant: str = ""
+    nominal: bool = True               # False = alternative spawn-chance arm
+    # The def's HANDLE (Extraction.defs key). def_line is not an identity:
+    # a helper creates every def on one line (zplondon.xs cityBlock():
+    # 36 grouping defs at line 207), so line-keyed lookups labelled all of
+    # them as the last one (twin review F2, 2026-09-24).
+    def_handle: Optional[int] = None
+    drift: float = 0.0                 # metres the anchor may be off (a Drifting read-back position)
 
 
 @dataclass
@@ -445,6 +482,19 @@ class XRiver:
     water_type: str
     width: Any = 10.0
     waypoints: List[Tuple[Any, Any]] = dfield(default_factory=list)
+    shallow_radius: Any = 15.0             # rmRiverSetShallowRadius (m)
+    shallows: List[Any] = dfield(default_factory=list)   # rmRiverAddShallow t
+
+
+@dataclass
+class XConnection:
+    """rmCreateConnection causeway: a band between two areas at a base
+    height (Tortuga/Cook waterline causeways, Hawaii island links)."""
+    line: int
+    width: Any = 10.0
+    base_height: Optional[float] = None
+    areas: List[int] = dfield(default_factory=list)
+    built: bool = False
 
 
 @dataclass
@@ -453,13 +503,29 @@ class Extraction:
     map_size_x: Optional[float] = None
     map_size_z: Optional[float] = None
     sea_level: Optional[float] = None
+    sea_type: Optional[str] = None            # rmSetSeaType
+    terrain_init: Optional[str] = None        # rmTerrainInitialize terrain arg
+    terrain_init_height: Optional[float] = None   # its height arg, when given
     world_circle: bool = False
     areas: Dict[int, XArea] = dfield(default_factory=dict)          # by handle
     defs: Dict[int, XDef] = dfield(default_factory=dict)
     placements: List[XPlacement] = dfield(default_factory=list)
     waypoints: List[Tuple[Any, Any]] = dfield(default_factory=list)
     route_waypoints: Dict[int, List[Tuple[Any, Any]]] = dfield(default_factory=dict)
+    # rmBuildTradeRoute(handle, "<type>") -> the route-def name the engine looks up in traderoutedefs
+    route_types: Dict[int, Any] = dfield(default_factory=dict)
+    # handle -> the line of its rmBuildTradeRoute: the route exists for constraints only from then on
+    route_build_lines: Dict[int, int] = dfield(default_factory=dict)
+    # rmGetTradeRouteWayPoint reads at a route END (fraction <= 0 or >= 1): (line, route handle, fraction). The engine
+    # returned the map origin there (Danube v8b / v9 saves, 2026-10-07), so these read Tainted and mapcheck S9 FAILs
+    route_end_reads: List[Tuple[int, Any, float]] = dfield(default_factory=list)
+    # The trigger DSL as the script executed it (2026-10-07, the elector ladder test), one dict per rmCreateTrigger in
+    # creation order: {"name", "line", "conditions": [{"name", "params": [(pname, value)]}], "effects": [...],
+    # "priority", "active", "run_immediately", "loop"}. A trigger's id is its index (rmTriggerID resolves underscores
+    # to spaces, rm-triggers law 3); an EventID parameter is recorded as {"trigger": <name with underscores>}.
+    triggers: List[Dict[str, Any]] = dfield(default_factory=list)
     rivers: Dict[int, "XRiver"] = dfield(default_factory=dict)
+    connections: Dict[int, "XConnection"] = dfield(default_factory=dict)
     constraints: Dict[str, Dict[str, Any]] = dfield(default_factory=dict)
     player_events: List[Dict[str, Any]] = dfield(default_factory=list)
     warnings: List[str] = dfield(default_factory=list)
@@ -469,32 +535,101 @@ class Extraction:
             self.warnings.append(msg)
 
 
+# River half-width saturation (see rmRiverCreate handler). RECALIBRATED
+# 2026-08-09 (second pass, lake-calibrated transform + overlay method):
+# - low R is EXACT 2R, uncapped: crownlands R=14 -> 28 m band, riverina
+#   R=15 -> 30 m band, both hugging their minimap edges to the pixel;
+# - saturation is real: civilwar R=180 measures ~60-66 m full width on
+#   clean stretches (incl. the shallow tan fringe) -> cap half = 32;
+# - the original 27 came partly from elbe, whose "river" runs inside its
+#   open estuary and cannot be measured — that calibration is void.
+# Between R=32 and R=180 the corpus has no measurable river (elbe estuary,
+# kingofbohemia city-covered, venice lagoon) — refining the knee is
+# experiment E6 (in-game probe map).
+RIVER_HALF_WIDTH_CAP_M = 32.0
+
+
 class _Break(Exception):
     pass
 
 
+class _Continue(Exception):
+    """`continue;` - skips to the next for-loop iteration. Before 2026-09-25 the parser read `continue` as a bare
+    name (which, starting with 'c', passed as an engine constant) and the loop body ran on: zplondon.xs filler()'s
+    `if (taken) continue;` placed the Academy and treasure blocks on the first cell of every range."""
+
+
 class _Return(Exception):
-    pass
+    """`return <expr>;` unwinding to the user-function call, carrying the
+    value (None for a bare `return;`). Before 2026-09-24 the value was
+    dropped and every user-function call evaluated to 0: zplondon.xs's
+    `int blockTowerS = cityBlock(...)` became handle 0, so its Tower of
+    London, player blocks and ~36 city blocks never placed in mapsim
+    (twin review F2)."""
+
+    def __init__(self, value: Any = None):
+        super().__init__()
+        self.value = value
+
+
+class Drifting(float):
+    """A coordinate read back from a placed def (rmGetUnitPosition(rmGetUnitPlacedOfPlayer(def, 0))) whose def the
+    engine may move up to `drift` metres from its authored anchor. Survives xsVectorGetX/Z and the
+    metre/tile/fraction conversions; any other arithmetic returns a plain float (the drift is then dropped, the
+    conservative side). zpIceland.xs: 'pirate controller 1' is authored at the centre with max distance 0.45 map
+    and its constraints put it on the SW shore; 'pirate city 1' is placed within 22 m of the read-back position."""
+
+    def __new__(cls, value: float, drift: float):
+        obj = super().__new__(cls, value)
+        obj.drift = drift
+        return obj
+
+
+class DriftVec(tuple):
+    """("vec", x, y, z) read back from a movable placed def; carries its drift in metres."""
+
+    def __new__(cls, x: float, y: float, z: float, drift: float):
+        obj = super().__new__(cls, ("vec", x, y, z))
+        obj.drift = drift
+        return obj
+
+
+class OpaqueDef(int):
+    """A def handle built by an include helper the extractor models as a
+    no-op (ypMonasteryBuilder: the Asian monastery def, placed per player
+    under the runtime ypIsAsian(i) test). Behaves as 0 everywhere, names no
+    def, and a placement on it is dropped WITHOUT the unknown-handle
+    warning - that absence is the documented model (curated scenes carry
+    it as the pseudo-entry '(ypMonasteryBuilder)'), not a lost placement."""
+
+    def __new__(cls, builder: str):
+        obj = super().__new__(cls, 0)
+        obj.builder = builder
+        return obj
+
+    def __repr__(self) -> str:
+        return f"<{self.builder} def>"
+
+
+# Include helpers that build and return an object def the extractor does not
+# model (see OpaqueDef).
+OPAQUE_DEF_BUILDERS = {"ypMonasteryBuilder"}
 
 
 # Config / cosmetic / trigger calls that are correct to ignore entirely.
 NOOP_FUNCS = {
     "rmSetStatusText", "rmEchoInfo", "rmEchoError", "rmSetLightingSet",
-    "rmSetSeaType", "rmSetMapType", "rmEnableLocalWater",
+    "rmSetMapType", "rmEnableLocalWater",
     "rmSetMapElevationParameters", "rmSetMapElevationHeightBlend",
-    "rmTerrainInitialize", "rmSetWindMagnitude", "rmSetUnderbrushTree",
+    "rmSetWindMagnitude", "rmSetUnderbrushTree",
     "rmSetGlobalRain", "rmSetGlobalSnow", "rmSetMapElevationOctaves",
-    "rmSetAreaMix", "rmAddAreaTerrainLayer", "rmSetAreaTerrainType",
-    "rmSetAreaElevationType", "rmSetAreaElevationVariation",
-    "rmSetAreaElevationMinFrequency", "rmSetAreaElevationOctaves",
-    "rmSetAreaElevationPersistence", "rmSetAreaElevationNoiseBias",
-    "rmSetAreaHeightBlend", "rmSetAreaReveal", "rmSetAreaWarnFailure",
+    "rmSetAreaReveal", "rmSetAreaWarnFailure",
     "rmSetAreaForestType", "rmSetAreaForestDensity",
     "rmSetAreaForestClumpiness", "rmSetAreaForestUnderbrushDensity",
     "rmSetAreaForestUnderbrush",
     "rmSetAreaMinBlobs", "rmSetAreaMaxBlobs", "rmSetAreaMinBlobDistance",
     "rmSetAreaMaxBlobDistance", "rmAddAreaRemoveType", "rmAddAreaCliffEdge",
-    "rmSetAreaCliffEdge", "rmSetAreaCliffHeight", "rmSetAreaCliffPainting",
+    "rmSetAreaCliffEdge", "rmSetAreaCliffPainting",
     "rmSetAreaEdgeFilling", "rmSetAreaSmoothDistance2",
     "rmSetObjectDefAllowOverlap", "rmSetObjectDefForceFullRotation",
     "rmSetObjectDefCreateHerd", "rmSetObjectDefHerdAngle",
@@ -502,19 +637,31 @@ NOOP_FUNCS = {
     "rmSetNuggetDifficulty", "rmSetIgnoreForceToGaia",
     "rmSetTradeRouteWanderDistance",
     "rmAddClosestPointConstraint", "rmClearClosestPointConstraints",
-    "rmSetSubCiv", "rmAddMerc", "chooseMercs", "ypMonasteryBuilder",
+    "rmSetSubCiv", "rmAddMerc", "chooseMercs",
     "rmDisableDefaultMercs", "rmDisableCivTypeMercRestriction",
     "rmEnableMerc", "rmDisableMerc", "rmSetBaseTerrainMix",
-    "ypKingsHillPlacer", "rmBuildAllAreas", "rmSetPlacementArea",
-    "rmRiverSetShallowRadius", "rmRiverAddShallow",
+    "rmBuildAllAreas", "rmSetPlacementArea",
     "rmRiverAddShallows", "rmRiverSetBankPercent", "rmRiverSetConnections",
     "rmRiverBuild", "rmRiverReveal", "rmRiverSetFoundationTerrain",
-    "rmSetTeamSpacing", "rmSetAreaWaterType",
+    "rmSetTeamSpacing",
+    "rmSetConnectionType", "rmSetConnectionCoherence",
+    "rmSetConnectionWarnFailure", "rmSetConnectionHeightBlend",
+    "rmSetConnectionSmoothDistance", "rmSetConnectionPositionVariance",
+    "rmAddConnectionTerrainReplacement", "rmAddConnectionStartConstraint",
+    "rmAddConnectionEndConstraint", "rmAddConnectionConstraint",
+    "kbGetPlayerName", "rmRiverSetBankNoiseParams", "rmSetOceanReveal",
     # objectives screen: UI-only, no geometry
     "rmObjectiveScreenSetTitle", "rmObjectiveScreenSetGoal",
     "rmObjectiveAdd", "rmObjectiveSetTeam",
     # victory settings: no geometry
     "rmForbidTradeMonopoly",
+    # 2026-09-25 (feedback item 3): engine calls with no geometry, each used by vanilla maps -
+    # outlaw roster (Arctic Territories, CaspianSea), map visibility, terrain-layer paint variance and cliff-edge
+    # painting (rm_commands_reference), garrison contents and player resources (rm_commands_reference), the
+    # colony count of vanilla unknown.xs, a connection's class membership (connections build no class geometry).
+    "rmEnableOutlaw", "rmSetAllMapReveal", "rmSetAreaTerrainLayerVariance", "rmAddAreaCliffEdgeAvoidClass",
+    "rmSetObjectDefGarrisonStartingUnits", "rmSetObjectDefGarrisonSecondaryUnits", "rmAddPlayerResource",
+    "rmSetPlayerResource", "rmSetNumberInitialColonies", "rmAddConnectionToClass",
 }
 
 # Trigger DSL: parse-and-discard (arguments ARE evaluated by the caller).
@@ -528,15 +675,151 @@ TRIGGER_FUNCS = {
     "rmTriggerID", "rmAddTriggerEffectParam",
 }
 
-# Runtime-only reads -> Tainted.
+# Runtime-only reads -> Tainted. (rmPlayerLocX/ZFraction and
+# rmGetTradeRouteWayPoint are NOT here: ring nominals and the authored
+# route polyline make them deterministic — see the call handlers.)
 TAINTED_FUNCS = {
-    "rmGetUnitPosition", "rmGetUnitPlacedOfPlayer", "rmGetUnitPlaced",
-    "rmFindClosestPointVector", "rmGetTradeRouteWayPoint",
-    "rmPlayerLocXFraction", "rmPlayerLocZFraction", "rmGetPlayerCiv",
+    "rmFindClosestPointVector",
+    "rmGetPlayerCiv",
     "rmGetPlayerName", "ypIsAsian",
     "rmGetNumberUnitsPlaced", "rmGetHomeCityLevel",
     "rmGetGroupingInstanceUnitByType",
 }
+
+
+def ring_positions(player_events, players: int, teams: int, sizes=None):
+    """Deterministic NOMINAL player positions from the placement calls
+    recorded so far — the single implementation shared by the bridge and
+    the in-extractor rmPlayerLocX/ZFraction resolution (per-player content
+    like Cook Islands' Maori villages anchors on TC readbacks of these).
+
+    ENGINE ANGLE CONVENTION (pinned 2026-08-10; the "Civil War forts"
+    bug): circle fraction s sits at position angle 90° − s·360° — s=0 at
+    authored NORTH (+z), increasing CLOCKWISE toward +x:
+        pos(s) = (0.5 + r·sin(2πs), 0.5 + r·cos(2πs))
+    i.e. the x/z SWAP of the naive math convention. Full rings (0..1)
+    produce the same uniform point set either way, which is why only
+    SECTIONED team maps exposed the transpose. Evidence: zpunknown's
+    8-way bay ladder pairs each bay compass point with the player
+    section opposite it — exact fit for this formula and no other;
+    zpcivilwar's P2 branch places both players literally at z=0.25
+    (south, mirrored about x=0.5, minimap-confirmed) and its P4+
+    sections (0.28-0.4 / 0.6-0.72) reproduce that design only under
+    this formula; the official RMS doc's minimap clock agrees.
+
+    rmPlacePlayersLine: players evenly spaced from (x1,z1) to (x2,z2),
+    ENDPOINTS INCLUDED, in lobby order (zpbarrierreef widens its line
+    span with player count to hold spacing — interior-only slots would
+    make its 2-player lines absurdly tight). Per-team lines honored
+    (bluemountains/paris shores).
+
+    Fallback: explicit rmPlacePlayer literal coordinates, first concrete
+    pair per player, only when players 1..n are all present (Civil War's
+    2-player branch). None when no form exists. Positions are NOMINAL —
+    variance/variation args are ignored."""
+    import math
+
+    def _n(v):
+        return None if v is None or isinstance(v, Tainted) else float(v)
+
+    def _is_circ(e):
+        return (e.get("call") == "rmPlacePlayersCircular"
+                and _n(e.get("min")) is not None and _n(e.get("max")) is not None)
+
+    def _is_line(e):
+        return (e.get("call") == "rmPlacePlayersLine"
+                and all(_n(e.get(k)) is not None
+                        for k in ("x1", "z1", "x2", "z2")))
+
+    # The NOMINAL world only (2026-09-25): a random `if` records both arms, and since the nominal arm runs last the
+    # first event per team came from the OTHER arm (Paris' mirrored team lines, Malta's teamStartLoc swap). Events
+    # recorded without the flag (hand-built lists) count as nominal.
+    player_events = [e for e in player_events if e.get("nominal", True)]
+    evs = [e for e in player_events if _is_circ(e) or _is_line(e)]
+    placed = {}
+    for e in player_events:
+        if e.get("call") != "rmPlacePlayer":
+            continue
+        p = e.get("player")
+        x, z = _n(e.get("x")), _n(e.get("z"))
+        if (p is not None and not isinstance(p, Tainted)
+                and x is not None and z is not None):
+            placed.setdefault(int(p), (x, z))
+    if not evs:
+        if all(k in placed for k in range(1, players + 1)):
+            return [placed[k] for k in range(1, players + 1)]
+        return None
+
+    def _sec(ev):
+        sec = ev.get("section")
+        if sec and _n(sec[0]) is not None and _n(sec[1]) is not None:
+            s0, s1 = float(sec[0]), float(sec[1])
+        else:
+            s0, s1 = 0.0, 1.0
+        if s1 <= s0:
+            s1 += 1.0
+        return s0, s1
+
+    def _pos(ev, idx, count, whole_ring=False):
+        if ev.get("call") == "rmPlacePlayersCircular":
+            sec = ev.get("section")
+            if sec and _n(sec[0]) is not None and _n(sec[1]) is not None and abs(float(sec[1]) - float(sec[0])) < 1e-9:
+                # A section of no length places NOBODY (Danube v12, 2026-10-07: a lone player's section (c, c) - the
+                # editor saves of 1v1 and 2v1 had no Town Center for the lone players). Not a full ring: the player
+                # stands nowhere, here the map centre, so every start check fails. mapcheck S10 flags the call.
+                return (0.5, 0.5)
+            r = (_n(ev.get("min")) + _n(ev.get("max"))) / 2.0
+            s0, s1 = _sec(ev)
+            w = s1 - s0
+            # A section holds its players from END TO END; a full ring gives n even slots from the start, no doubled
+            # end point. When ONE ring holds every player (whole_ring), a section wider than (n - 1) / n also gets n
+            # slots: its wrap gap would be narrower than the spacing. Fitted on the census of the live editor saves
+            # (2026-09-25), 2 and 6 players. Team sections end to end: Dead Sea 0.2 (teammates ~35 deg apart:
+            # width / (n - 1) = 36, width / n = 24), Eyre Basin 0.25, Black Sea 0.182, Malta 0.66 and 0.677 (3
+            # players at 0.2 / 0.547 / 0.875). One ring: end to end at 2p for widths 0.3-0.5 (Mississippi, Wild
+            # West, Malta, Treasure Island), at 6p for 0.56-0.834 (Eldorado, Philippines, Balearic, Atols, King of
+            # Bohemia); n slots at 2p for 0.7-0.999 (Philippines, Eldorado, Kurils), at 6p for 0.999 (Kurils,
+            # Mediterranean). The 0.002 keeps the designers' 5/6 written as 0.834 (Atols 0.125-0.959) end to end.
+            # One player keeps the section start.
+            if count > 1 and w < 1.0 - 1e-9 and (not whole_ring or w <= (count - 1.0) / count + 0.002):
+                f = idx / (count - 1)
+            else:
+                f = idx / max(1, count)
+            th = 2.0 * math.pi * (s0 + (s1 - s0) * f)
+            return (0.5 + r * math.sin(th), 0.5 + r * math.cos(th))
+        x1, z1 = _n(ev.get("x1")), _n(ev.get("z1"))
+        x2, z2 = _n(ev.get("x2")), _n(ev.get("z2"))
+        t = 0.5 if count <= 1 else idx / (count - 1.0)
+        return (x1 + (x2 - x1) * t, z1 + (z2 - z1) * t)
+
+    n = players
+    n_teams = max(1, teams)
+    team_evs = {}
+    for e in evs:
+        t = e.get("team")
+        if t is not None and not isinstance(t, Tainted) and int(t) not in team_evs:
+            team_evs[int(t)] = e
+    # A player placed by rmPlacePlayer keeps that spot; group calls place the others (2026-09-25, live editor saves):
+    # Istanbul calls rmPlacePlayer for every player and then a full ring, and the real Town Centers stand on the
+    # rmPlacePlayer spots (2p ring fractions 0.052 / 0.551 against 0.054 / 0.563; the ring would give 0 / 0.5).
+    # Team calls place their own team only; a team no call covers keeps its rmPlacePlayer spots (Versailles: team 1
+    # on a line, the attackers by rmPlacePlayer) or else stands at the map centre (Aztec City places team 0 only;
+    # the real team-1 Town Center is 0.03 from the centre at 2p and 6p).
+    untargeted = [e for e in evs if e.get("team") is None]
+    members = {t: [k for k in range(n) if team_of(k + 1, n, n_teams, sizes) == t] for t in range(n_teams)}
+    out = []
+    for k in range(n):
+        if k + 1 in placed:
+            out.append(placed[k + 1])
+            continue
+        t = team_of(k + 1, n, n_teams, sizes)
+        if t in team_evs:
+            out.append(_pos(team_evs[t], members[t].index(k), len(members[t])))
+        elif untargeted:
+            out.append(_pos(untargeted[0], k, n, whole_ring=True))
+        else:
+            out.append((0.5, 0.5))
+    return out
 
 
 class Extractor:
@@ -551,7 +834,16 @@ class Extractor:
         self.constraint_handles: Dict[int, str] = {}
         self.routes: Dict[int, bool] = {}
         self.variant_stack: List[str] = []
+        self._trigger = -1                     # the trigger rmSwitchToTrigger / rmCreateTrigger made current
+        # Depth of enclosing NON-nominal tainted-if arms; placements
+        # recorded at depth > 0 carry nominal=False (Part H4).
+        self.alt_depth: int = 0
         self._pp_state: Dict[str, Any] = {"team": None, "section": None}
+        # Literal-anchor rule for readbacks: last concrete placement anchor
+        # per def handle, consumed by rmGetUnitPosition (the IW pirate-site
+        # idiom places a controller at a literal loc, reads its position
+        # back, and anchors an area there).
+        self.def_last_anchor: Dict[int, Tuple[float, float]] = {}
 
     # -- helpers -------------------------------------------------------------
 
@@ -599,7 +891,7 @@ class Extractor:
                 self.exec_stmt(item)
         if main_def is None:
             raise ExtractError("no main() found")
-        self.scopes.append({})
+        self.scopes.append(_hoisted(main_def[4]))
         try:
             for stmt in main_def[4]:
                 self.exec_stmt(stmt)
@@ -618,6 +910,10 @@ class Extractor:
         if op == "decl":
             _, _type, name, expr, _line = stmt
             value = self.eval(expr) if expr is not None else _default(_type)
+            if _type == "int" and type(value) is float:
+                # XS truncates a float initialiser towards zero (vanilla `int size=2.0*sqrt(...)`; zpdanube.xs
+                # snaps the river skeleton to 16 m cells with `int cell = v / 16.0;`)
+                value = int(value)
             self.scopes[-1][name] = value
             return
         if op == "assign":
@@ -635,16 +931,50 @@ class Extractor:
             _, cond, then, els, line = stmt
             value = self.eval(cond)
             if isinstance(value, Tainted):
-                # Fork: both arms as labeled variants, last write wins.
-                self.variant_stack.append(f"{value.expr}@{line}:true")
-                for s in then:
-                    self.exec_stmt(s)
-                self.variant_stack.pop()
-                if els:
-                    self.variant_stack.append(f"{value.expr}@{line}:false")
-                    for s in els:
-                        self.exec_stmt(s)
-                    self.variant_stack.pop()
+                # Fork: both arms as labeled variants, last write wins for
+                # STATE. For PLACEMENT recording one arm is the NOMINAL
+                # (Part H4): the outcome of the condition under the lo-roll
+                # (nominal_bool); unknown -> then-arm. Placements from the
+                # other arm are recorded nominal=False and suppressed from
+                # the nominal scene (the Paris jesuit/maltese swap places
+                # each compound once, not at both mirror spots).
+                nom_then = (value.nominal_bool
+                            if value.nominal_bool is not None else True)
+                # `return` / `break` inside an arm (2026-09-24): BOTH arms
+                # still run (state, as above); the NOMINAL arm's unwinding
+                # decides - re-raised, with its value, after the other arm.
+                # Before, an arm's return/break escaped with its variant
+                # label still pushed (and alt_depth raised), skipped the
+                # other arm and let a non-nominal arm's return win. No
+                # corpus map hit that path at 2/4 players (probe 2026-09-24).
+                unwind: Optional[Exception] = None
+                # The NOMINAL arm runs LAST (2026-09-25): its state writes win, so area state and the recorded
+                # nominal placements describe one world. zpzealand.xs set the bonus island's location in both arms
+                # of `if (bonusVariation == 1)`; the else arm's location won while the then arm's KotH hill was the
+                # nominal placement - the hill stood in open sea.
+                arms = [(then, True), (els, False)]
+                if nom_then:
+                    arms.reverse()
+                for arm, is_then in arms:
+                    if not is_then and not els:
+                        continue
+                    nominal_arm = is_then == nom_then
+                    self.variant_stack.append(
+                        f"{value.expr}@{line}:{'true' if is_then else 'false'}")
+                    if not nominal_arm:
+                        self.alt_depth += 1
+                    try:
+                        for s in arm:
+                            self.exec_stmt(s)
+                    except (_Return, _Break, _Continue) as u:
+                        if nominal_arm:
+                            unwind = u
+                    finally:
+                        if not nominal_arm:
+                            self.alt_depth -= 1
+                        self.variant_stack.pop()
+                if unwind is not None:
+                    raise unwind
                 return
             for s in (then if value else els):
                 self.exec_stmt(s)
@@ -658,24 +988,35 @@ class Extractor:
                 return
             i = int(start_v)
             end = int(bound_v)
+            step = 1 if cmp_op in ("<", "<=") else -1
+            conds = {"<": lambda v: v < end, "<=": lambda v: v <= end,
+                     ">": lambda v: v > end, ">=": lambda v: v >= end}
+            cond = conds.get(cmp_op)
+            if cond is None:
+                raise ExtractError(f"line {line}: unsupported for-loop "
+                                   f"condition operator {cmp_op!r}")
             iterations = 0
-            while (i < end) if cmp_op == "<" else (i <= end):
+            while cond(i):
                 self.assign(var, i)
                 try:
                     for s in body:
                         self.exec_stmt(s)
+                except _Continue:
+                    pass
                 except _Break:
                     break
-                i += 1
+                i += step
                 self.assign(var, i)
                 iterations += 1
                 if iterations > 5000:
                     raise ExtractError(f"line {line}: runaway loop")
             return
+        if op == "continue":
+            raise _Continue()
         if op == "break":
             raise _Break()
         if op == "return":
-            raise _Return()
+            raise _Return(self.eval(stmt[1]) if stmt[1] is not None else None)
         raise ExtractError(f"unhandled statement {op!r}")
 
     # -- expression evaluation -----------------------------------------------
@@ -722,7 +1063,48 @@ class Extractor:
         a = self.eval(a_expr)
         b = self.eval(b_expr)
         if isinstance(a, Tainted) or isinstance(b, Tainted):
-            return Tainted(f"({a!r} {op} {b!r})")
+            # literal-string + runtime -> keep the literal as str_prefix
+            # (grouping variant refs like "maori_hawaii_0"+rand resolve
+            # deterministically by prefix)
+            prefix = None
+            if op == "+":
+                if isinstance(a, str):
+                    prefix = a + (b.str_prefix or "")
+                elif isinstance(a, Tainted) and a.str_prefix is not None:
+                    prefix = a.str_prefix
+            if op in ("==", "!=", "<", "<=", ">", ">="):
+                # Nominal outcome under the lo-roll (Part H4): tainted
+                # rand values collapse to their LO bound; if both sides
+                # then have a scalar, the comparison resolves nominally.
+                def _nom(v):
+                    if isinstance(v, Tainted):
+                        return v.lo if isinstance(v.lo, (int, float)) else None
+                    return v if isinstance(v, (int, float)) else None
+                na, nb = _nom(a), _nom(b)
+                nominal = None
+                if na is not None and nb is not None:
+                    nominal = {"==": na == nb, "!=": na != nb,
+                               "<": na < nb, "<=": na <= nb,
+                               ">": na > nb, ">=": na >= nb}[op]
+                return Tainted(f"({a!r} {op} {b!r})", nominal_bool=nominal)
+            return Tainted(f"({a!r} {op} {b!r})", str_prefix=prefix)
+        av = isinstance(a, tuple) and len(a) == 4 and a[0] == "vec"
+        bv = isinstance(b, tuple) and len(b) == 4 and b[0] == "vec"
+        if av or bv:
+            if op == "+" and av and bv:
+                return ("vec", a[1] + b[1], a[2] + b[2], a[3] + b[3])
+            if op == "-" and av and bv:
+                return ("vec", a[1] - b[1], a[2] - b[2], a[3] - b[3])
+            if op == "*" and av and not bv:
+                return ("vec", a[1] * b, a[2] * b, a[3] * b)
+            if op == "*" and bv and not av:
+                return ("vec", b[1] * a, b[2] * a, b[3] * a)
+            if op == "/" and av and not bv and float(b) != 0.0:
+                return ("vec", a[1] / b, a[2] / b, a[3] / b)
+            return Tainted(f"vec {op}")
+        if isinstance(a, tuple) or isinstance(b, tuple):
+            # opaque handles (unit_of refs) in arithmetic: runtime-dependent
+            return Tainted(f"({op} on handle)")
         if op == "+":
             if isinstance(a, str) or isinstance(b, str):
                 return _to_str(a) + _to_str(b)
@@ -733,6 +1115,9 @@ class Extractor:
             return a * b
         if op == "/":
             return a / b
+        if op == "%":
+            # XS integer modulo (zpBalearicIslands:945 player parity)
+            return int(a) % int(b)
         if op == "==":
             return a == b
         if op == "!=":
@@ -749,33 +1134,189 @@ class Extractor:
 
     # -- engine dispatch ------------------------------------------------------
 
+    def _trigger_call(self, name: str, args: List[Any], line: int) -> Any:
+        """Record the trigger DSL as executed (Extraction.triggers); no geometry. The engine compiles each trigger to a
+        rule (rm-trigger-testing section 3), so loops, ifs and helpers in the script are already resolved here."""
+        trs = self.res.triggers
+        a0 = args[0] if args else None
+        if name == "rmCreateTrigger":
+            trs.append({"name": str(a0), "line": line, "conditions": [], "effects": [], "priority": None,
+                        "active": None, "run_immediately": None, "loop": None})
+            self._trigger = len(trs) - 1
+            return self._trigger
+        if name == "rmTriggerID":
+            key = str(a0).replace(" ", "_")
+            return next((i for i, t in enumerate(trs) if t["name"].replace(" ", "_") == key), -1)
+        if name == "rmSwitchToTrigger":
+            self._trigger = a0 if isinstance(a0, int) and 0 <= a0 < len(trs) else -1
+            return 0
+        if self._trigger < 0:
+            return 0
+        t = trs[self._trigger]
+        if name in ("rmAddTriggerCondition", "rmAddTriggerEffect"):
+            t["conditions" if "Condition" in name else "effects"].append({"name": str(a0), "params": []})
+        elif name.startswith(("rmSetTriggerConditionParam", "rmSetTriggerEffectParam", "rmAddTriggerEffectParam")):
+            items = t["conditions"] if "Condition" in name else t["effects"]
+            if items and len(args) >= 2:
+                value = args[1]
+                if args[0] == "EventID" and isinstance(value, int) and 0 <= value < len(trs):
+                    value = {"trigger": trs[value]["name"].replace(" ", "_")}
+                items[-1]["params"].append((str(args[0]), value))
+        elif name == "rmSetTriggerPriority":
+            t["priority"] = a0
+        elif name == "rmSetTriggerActive":
+            t["active"] = bool(a0)
+        elif name == "rmSetTriggerRunImmediately":
+            t["run_immediately"] = bool(a0)
+        elif name == "rmSetTriggerLoop":
+            t["loop"] = bool(a0)
+        return 0
+
+    def _kings_hill_placer(self, args: List[Any], line: int) -> int:
+        """Vanilla ypKOTHInclude.xs ypKingsHillPlacer(xLoc, yLoc, walkDistance, extraConstraint), replayed as its
+        builtin calls: eight constraints, object def 'KingsHill' with item ypKingsHill, min distance 0, max distance
+        rmXFractionToMeters(walkDistance), the extra constraint when > 0, rmPlaceObjectDefAtLoc(def, 0, x, y, 1).
+        (Previously a no-op: the hill was never drawn or checked, feedback 2026-09-25 item 2.)"""
+        x, y, walk, extra = (list(args) + [0.0, 0.0, 0.0, 0])[:4]
+        c = self.call
+        cons = [
+            c("rmCreateTerrainDistanceConstraint", ["kings hill avoids impassable land", "Land", False, 4.0], line),
+            c("rmCreateTypeDistanceConstraint", ["kings hill avoids all", "all", 4.0], line),
+            c("rmCreateTypeDistanceConstraint", ["kings hill avoids trade route socket", "socketTradeRoute", 4.0],
+              line),
+            c("rmCreatePieConstraint", ["kings hill edge of map", 0.5, 0.5, c("rmXFractionToMeters", [0.0], line),
+                                        c("rmXFractionToMeters", [0.48], line), c("rmDegreesToRadians", [0], line),
+                                        c("rmDegreesToRadians", [360], line)], line),
+            c("rmCreateTypeDistanceConstraint", ["kings hill avoids TCs", "Towncenter", 45.0], line),
+            c("rmCreateTypeDistanceConstraint", ["kings hill avoids CWs", "CoveredWagon", 45.0], line),
+            c("rmCreateTradeRouteDistanceConstraint", ["kings hill avoids trade route", 6.0], line),
+            c("rmCreateTypeDistanceConstraint", ["avoid flag", "HomeCityWaterSpawnFlag", 4.0], line),
+        ]
+        d = c("rmCreateObjectDef", ["KingsHill"], line)
+        c("rmAddObjectDefItem", [d, "ypKingsHill", 1, 0], line)
+        c("rmSetObjectDefMinDistance", [d, 0.0], line)
+        c("rmSetObjectDefMaxDistance", [d, c("rmXFractionToMeters", [walk], line)], line)
+        for h in cons:
+            c("rmAddObjectDefConstraint", [d, h], line)
+        if not isinstance(extra, Tainted) and extra and extra > 0:
+            c("rmAddObjectDefConstraint", [d, extra], line)
+        c("rmPlaceObjectDefAtLoc", [d, 0, x, y, 1], line)
+        return 0
+
+    def _kings_hill_landfill(self, args: List[Any], line: int) -> int:
+        """Vanilla ypKingsHillLandfill(xLoc, yLoc, fillSize, fillHeight, fillMix, extraConstraint), replayed: area
+        'hill placer' at (x, y), mix, size fillSize, coherence 0.9, base height fillHeight, smooth distance 5, the
+        extra constraint when > 0, warn-failure off, built. (Was an unknown function: zpburma_b.xs 633.)"""
+        x, y, size, height, mix, extra = (list(args) + [0.0, 0.0, 0.0, 0.0, "", 0])[:6]
+        c = self.call
+        a = c("rmCreateArea", ["hill placer"], line)
+        c("rmSetAreaLocation", [a, x, y], line)
+        c("rmSetAreaMix", [a, mix], line)
+        c("rmSetAreaSize", [a, size, size], line)
+        c("rmSetAreaCoherence", [a, 0.9], line)
+        c("rmSetAreaBaseHeight", [a, height], line)
+        c("rmSetAreaSmoothDistance", [a, 5], line)
+        if not isinstance(extra, Tainted) and extra and extra > 0:
+            c("rmAddAreaConstraint", [a, extra], line)
+        c("rmSetAreaWarnFailure", [a, False], line)
+        c("rmBuildArea", [a], line)
+        return 0
+
     def call(self, name: str, args: List[Any], line: int) -> Any:
         res = self.res
         sc = self.sc
 
         if name in self.funcs:
             fdef = self.funcs[name]
-            local: Dict[str, Any] = {}
+            local: Dict[str, Any] = _hoisted(fdef[4])
             for idx, (pname, default) in enumerate(fdef[3]):
                 local[pname] = args[idx] if idx < len(args) else (
                     self.eval(default) if default is not None else 0)
             self.scopes.append(local)
+            value = None
             try:
                 for s in fdef[4]:
                     self.exec_stmt(s)
-            except _Return:
-                pass
-            self.scopes.pop()
-            return 0
+            except _Return as r:
+                value = r.value
+            finally:
+                self.scopes.pop()
+            # The returned value reaches the caller (2026-09-24, twin review
+            # F2: cityBlock()'s grouping handle). No return / a bare
+            # `return;` keeps the old 0.
+            return 0 if value is None else value
 
-        if name in NOOP_FUNCS or name in TRIGGER_FUNCS:
+        if name == "ypKingsHillPlacer":
+            return self._kings_hill_placer(args, line)
+        if name == "ypKingsHillLandfill":
+            return self._kings_hill_landfill(args, line)
+        if name in OPAQUE_DEF_BUILDERS:
+            return OpaqueDef(name)
+        if name in TRIGGER_FUNCS:
+            return self._trigger_call(name, args, line)
+        if name in NOOP_FUNCS:
             return 0
+        if name == "rmGetTradeRouteWayPoint":
+            # Deterministic: the point at arc-length fraction t along the
+            # AUTHORED route polyline, as a METERS vector (the engine's
+            # return convention — callers wrap it in rmX/ZMetersToFraction).
+            # This is the anchor chain for train stations / route sockets /
+            # bridges (wwcanyon, bluemountains, civilwar): waypoint ->
+            # stopper -> readback -> grouping. Nominal: the real route
+            # snaps to 16 m blocks around this polyline.
+            handle = args[0] if args else None
+            t = args[1] if len(args) > 1 else None
+            if isinstance(t, (int, float)) and (float(t) <= 1e-6 or float(t) >= 1.0 - 1e-6):
+                # A read at a route's END is not a point we can trust: in game the Danube's route 1 returned the map
+                # origin at both ends, and a river drawn through those reads ran to the map corner (v8b / v9 saves,
+                # 2026-10-07; scratchpad hypo_test: best of 64 hypotheses on both saves). Recorded for mapcheck S9.
+                res.route_end_reads.append((line, handle, float(t)))
+                return Tainted("rmGetTradeRouteWayPoint(..., route end)")
+            wps = res.route_waypoints.get(handle) if not isinstance(handle, Tainted) else None
+            if (wps and not isinstance(t, Tainted) and t is not None
+                    and res.map_size_x and res.map_size_z
+                    and not any(isinstance(c, Tainted) for p_ in wps for c in p_)):
+                import math as _m
+                pts = [(float(x) * res.map_size_x, float(z) * res.map_size_z)
+                       for x, z in wps]
+                if len(pts) >= 2:
+                    segs = list(zip(pts, pts[1:]))
+                    L = sum(_m.hypot(x2 - x1, z2 - z1)
+                            for (x1, z1), (x2, z2) in segs)
+                    d = min(max(float(t), 0.0), 1.0) * L
+                    for (x1, z1), (x2, z2) in segs:
+                        sl = _m.hypot(x2 - x1, z2 - z1)
+                        if d <= sl and sl > 0:
+                            f = d / sl
+                            return ("vec", x1 + (x2 - x1) * f, 0.0,
+                                    z1 + (z2 - z1) * f)
+                        d -= sl
+                    return ("vec", pts[-1][0], 0.0, pts[-1][1])
+            return Tainted("rmGetTradeRouteWayPoint(...)")
+
+        if name in ("rmPlayerLocXFraction", "rmPlayerLocZFraction"):
+            # Deterministic NOMINAL ring position for the player (the same
+            # doctrine as loc_player areas) — unlocks per-player content
+            # anchored on TC/player-loc readbacks (Cook Islands Maori
+            # villages, starting trees). Tainted only when no placement
+            # call has run yet or the player index is runtime/invalid.
+            p = args[0] if args else None
+            if not isinstance(p, Tainted) and p is not None:
+                ring = ring_positions(res.player_events, sc.players, sc.teams, sc.team_sizes)
+                k = int(p)
+                if ring is not None and 1 <= k <= len(ring):
+                    x, z = ring[k - 1]
+                    return x if name == "rmPlayerLocXFraction" else z
+            return Tainted(f"{name}(...)")
+
         if name in TAINTED_FUNCS:
             return Tainted(f"{name}(...)")
 
         # --- XS math builtins ---
         if name == "sqrt":
             return _t(args[0], math.sqrt)
+        if name in ("sin", "cos"):          # radians, as the engine's (RM dump: float sin(float), float cos(float))
+            return _t(args[0], math.sin if name == "sin" else math.cos)
         if name == "abs":
             return _t(args[0], abs)
         if name == "pow":
@@ -789,23 +1330,61 @@ class Extractor:
         if name == "rmRandFloat":
             return Tainted(f"rmRandFloat({args[0]},{args[1]})", lo=args[0], hi=args[1])
         if name in ("xsVectorGetX", "xsVectorGetY", "xsVectorGetZ"):
-            src = args[0].expr if isinstance(args[0], Tainted) else repr(args[0])
+            v = args[0]
+            if isinstance(v, tuple) and len(v) == 4 and v[0] == "vec":
+                c = float(v[{"xsVectorGetX": 1, "xsVectorGetY": 2, "xsVectorGetZ": 3}[name]])
+                return Drifting(c, v.drift) if isinstance(v, DriftVec) else c
+            src = v.expr if isinstance(v, Tainted) else repr(v)
             return Tainted(f"{name}({src})")
         if name == "xsVectorSet":
+            if not any(isinstance(a, Tainted) for a in args[:3]):
+                return ("vec", float(args[0]), float(args[1]), float(args[2]))
             return Tainted(f"xsVectorSet({args[0]},{args[1]},{args[2]})")
-        if name in ("xsArrayCreateInt", "xsArrayCreateFloat", "xsArrayCreateString"):
+        if name in ("rmGetUnitPlacedOfPlayer", "rmGetUnitPlaced"):
+            return ("unit_of", args[0])
+        if name == "rmGetUnitPosition":
+            ref = args[0]
+            if isinstance(ref, tuple) and len(ref) == 2 and ref[0] == "unit_of":
+                anchor = self.def_last_anchor.get(ref[1])
+                if anchor is not None:
+                    sx, sz = self._need_size()
+                    d = res.defs.get(ref[1])
+                    md = d.max_dist if d is not None else 0.0
+                    if md and not isinstance(md, Tainted) and float(md) > 0.0:
+                        return DriftVec(anchor[0] * sx, 0.0, anchor[1] * sz, float(md))
+                    return ("vec", anchor[0] * sx, 0.0, anchor[1] * sz)
+            return Tainted("rmGetUnitPosition(...)")
+        if name == "xsVectorNormalize":
+            v = args[0] if args else None
+            if isinstance(v, tuple) and len(v) == 4 and v[0] == "vec":
+                import math as _m
+                n = _m.sqrt(v[1] ** 2 + v[2] ** 2 + v[3] ** 2)
+                return ("vec", v[1] / n, v[2] / n, v[3] / n) if n > 0 else v
+            return Tainted("xsVectorNormalize(...)")
+        if name == "xsArrayGetSize":
+            arr = args[0] if args else None
+            return len(arr["__array__"]) if isinstance(arr, dict) else Tainted("xsArrayGetSize(...)")
+        if name in ("xsArrayCreateInt", "xsArrayCreateFloat", "xsArrayCreateString",
+                    "xsArrayCreateBool", "xsArrayCreateVector"):
             return {"__array__": [args[1]] * int(args[0]) if not isinstance(args[0], Tainted) else []}
-        if name in ("xsArraySetInt", "xsArraySetFloat", "xsArraySetString"):
+        if name in ("xsArraySetInt", "xsArraySetFloat", "xsArraySetString", "xsArraySetBool",
+                    "xsArraySetVector"):
             arr, idx, value = args
             if isinstance(arr, dict) and not isinstance(idx, Tainted):
                 lst = arr["__array__"]
                 while len(lst) <= int(idx):
                     lst.append(0)
                 lst[int(idx)] = value
+            elif isinstance(arr, dict):
+                # A write at a runtime index could have hit any element: every later read is runtime (2026-09-25:
+                # zplondon.xs marks shuffled city cells taken at runtime indices; dropping those writes let
+                # filler() see every cell free and place the Academy on the first one).
+                arr["__tainted__"] = True
             return 0
-        if name in ("xsArrayGetInt", "xsArrayGetFloat", "xsArrayGetString"):
+        if name in ("xsArrayGetInt", "xsArrayGetFloat", "xsArrayGetString", "xsArrayGetBool",
+                    "xsArrayGetVector"):
             arr, idx = args
-            if isinstance(arr, dict) and not isinstance(idx, Tainted):
+            if isinstance(arr, dict) and not isinstance(idx, Tainted) and not arr.get("__tainted__"):
                 lst = arr["__array__"]
                 if int(idx) < len(lst):
                     return lst[int(idx)]
@@ -814,19 +1393,41 @@ class Extractor:
         # --- scenario-resolved reads ---
         if name == "rmGetIsKOTH":
             return sc.koth
+        if name == "rmGetIsFFA":
+            # mapsim's convention (sim.py STANDARD_MATRIX): a free-for-all is one team per player.
+            return sc.teams == sc.players
+        if name == "rmGetTechID":
+            # A tech id for trigger parameters (vanilla Arctic Territories, CaspianSea): runtime, no geometry.
+            return Tainted("rmGetTechID(%s)" % (args[0] if args else ""))
+        if name == "rmFindCloserArea":
+            # (x, z, area1, area2) -> whichever area's location is closer to the point; runtime when a location
+            # is not a literal.
+            x, z, a1, a2 = (list(args) + [None] * 4)[:4]
+            A1, A2 = res.areas.get(a1), res.areas.get(a2)
+            vals = [x, z] + ([A1.x, A1.z, A2.x, A2.z] if A1 and A2 else [None])
+            if any(v is None or isinstance(v, Tainted) for v in vals):
+                return Tainted("rmFindCloserArea(...)")
+            d1 = (float(A1.x) - float(x)) ** 2 + (float(A1.z) - float(z)) ** 2
+            d2 = (float(A2.x) - float(x)) ** 2 + (float(A2.z) - float(z)) ** 2
+            return a1 if d1 <= d2 else a2
         if name == "rmGetPlayerTeam":
-            # Deterministic team model: players alternate teams in lobby
-            # order ((p-1) mod teams). Concrete so per-team placement
-            # branches (fort slot counters) exercise BOTH shores.
+            # Deterministic team model scene.team_of (contiguous blocks, the model every part of mapsim uses; it
+            # alternated here until 2026-09-25). Concrete so per-team placement branches exercise both shores.
+            # Outside 1..players (gaia) keeps the old value.
             if isinstance(args[0], Tainted):
                 return Tainted(f"rmGetPlayerTeam({args[0].expr})")
-            return (int(args[0]) - 1) % max(1, sc.teams)
+            p = int(args[0])
+            if 1 <= p <= sc.players:
+                return team_of(p, sc.players, sc.teams, sc.team_sizes)
+            return (p - 1) % max(1, sc.teams)
         if name == "rmGetNomadStart":
             return sc.nomad
         if name == "rmGetNumberPlayersOnTeam":
             t = args[0]
             if isinstance(t, Tainted):
                 return Tainted("rmGetNumberPlayersOnTeam(?)")
+            if sc.team_sizes:
+                return sc.team_sizes[int(t)] if 0 <= int(t) < len(sc.team_sizes) else 0
             base = sc.players // sc.teams
             extra = sc.players % sc.teams
             return base + (1 if int(t) < extra else 0)
@@ -849,6 +1450,22 @@ class Extractor:
             return 0
         if name == "rmSetSeaLevel":
             res.sea_level = float(args[0])
+            return 0
+        if name == "rmSetSeaType":
+            if isinstance(args[0], Tainted):
+                res.warn(f"line {line}: rmSetSeaType is runtime-dependent; "
+                         "sea depth falls back to the default")
+            else:
+                res.sea_type = str(args[0])
+            return 0
+        if name == "rmTerrainInitialize":
+            if isinstance(args[0], Tainted):
+                res.warn(f"line {line}: rmTerrainInitialize terrain is "
+                         "runtime-dependent; base terrain unknown")
+            else:
+                res.terrain_init = str(args[0])
+            if len(args) > 1 and not isinstance(args[1], Tainted):
+                res.terrain_init_height = float(args[1])
             return 0
         if name == "rmSetWorldCircleConstraint":
             res.world_circle = bool(args[0])
@@ -938,15 +1555,29 @@ class Extractor:
             }
             return h
         if name == "rmCreateTerrainMaxDistanceConstraint":
+            # Stay WITHIN d of the named terrain (AoM code reference:
+            # "a constraint to be close to terrain with a certain
+            # passability") — the near-water mirror of the terrain kind.
             h = self._new_handle()
             self.constraint_handles[h] = args[0]
-            res.constraints[args[0]] = {"kind": "opaque", "desc": "terrain_max", "line": line}
+            is_land_type = str(args[1]).lower() == "land"
+            near_land = (bool(args[2]) == is_land_type)
+            res.constraints[args[0]] = {
+                "kind": "terrain_max", "near": "land" if near_land else "water",
+                "distance_m": args[3], "line": line,
+            }
             return h
         if name == "rmCreateTypeDistanceConstraint":
+            # True type semantics (Part H): distance from every placed UNIT
+            # whose proto is (or counts as, via protoy UnitTypes) the named
+            # type — this is how same-anchor groupings scatter in-game
+            # (wwcanyon's avoidSufi = 70 m from "SocketApache", a unit
+            # INSIDE each placed village). Previously modeled as a
+            # class_distance to a class nothing joins: trivially true.
             h = self._new_handle()
             self.constraint_handles[h] = args[0]
             res.constraints[args[0]] = {
-                "kind": "class_distance", "class": str(args[1]),
+                "kind": "type_distance", "type": str(args[1]),
                 "distance_m": args[2], "line": line,
             }
             return h
@@ -970,9 +1601,34 @@ class Extractor:
                 if cname == args[0]:
                     return h
             return Tainted(f"rmConstraintID({args[0]})")
-        if name in ("rmCreateEdgeDistanceConstraint", "rmCreateCliffRampConstraint",
-                    "rmCreateAreaDistanceConstraint", "rmCreateAreaConstraint",
+        if name in ("rmCreateAreaConstraint", "rmCreateAreaDistanceConstraint",
                     "rmCreateAreaMaxDistanceConstraint"):
+            # AoM code reference semantics (verified 2026-08-10):
+            #   AreaConstraint            "remain WITHIN an area"
+            #   AreaDistanceConstraint    "stay AWAY from an area"
+            #   AreaMaxDistanceConstraint "remain within a distance of it"
+            # wwcanyon's west/eastMountainsConstraint therefore pins its
+            # labs and villages ONTO their mesas, not off them.
+            h = self._new_handle()
+            cname = str(args[0])
+            if cname in res.constraints:
+                cname = f"{cname}#{line}"
+            self.constraint_handles[h] = cname
+            target = res.areas.get(args[1])
+            aname = target.name if target is not None else None
+            kind = {"rmCreateAreaConstraint": "area_within",
+                    "rmCreateAreaDistanceConstraint": "area_distance",
+                    "rmCreateAreaMaxDistanceConstraint": "area_max"}[name]
+            spec = {"kind": kind, "area": aname, "line": line}
+            if name != "rmCreateAreaConstraint":
+                spec["distance_m"] = args[2] if len(args) > 2 else 0.0
+            if aname is None:
+                spec = {"kind": "opaque", "desc": name, "line": line}
+            res.constraints[cname] = spec
+            return h
+        if name in ("rmCreateEdgeDistanceConstraint", "rmCreateCliffRampConstraint",
+                    "rmCreateHCGPConstraint", "rmCreateCliffRampDistanceConstraint",
+                    "rmCreateMaxHeightConstraint"):
             h = self._new_handle()
             self.constraint_handles[h] = str(args[0])
             res.constraints[str(args[0])] = {"kind": "opaque", "desc": name, "line": line}
@@ -996,8 +1652,16 @@ class Extractor:
             return 0
         if name == "rmSetAreaBaseHeight":
             a = res.areas.get(args[0])
-            if a is not None and not isinstance(args[1], Tainted):
-                a.base_height = float(args[1])
+            v = args[1] if len(args) > 1 else None
+            if a is not None and isinstance(v, Tainted):
+                # A random height takes its nominal (lo) roll, like rmSetAreaCliffHeight (2026-09-25): zpnewguinea.xs
+                # raises its continent to rmRandFloat(0.6, 0.9) over a -1.6 sea; dropped, the continent had no
+                # height and stayed sea (live minimaps: one continent over most of the map; 46 % agreement, 0/2 Town
+                # Centers on mapsim land at 2p).
+                if v.lo is not None:
+                    a.base_height = float(v.lo)
+            elif a is not None and v is not None:
+                a.base_height = float(v)
             return 0
         if name == "rmSetAreaCoherence":
             a = res.areas.get(args[0])
@@ -1014,10 +1678,60 @@ class Extractor:
             if a is not None:
                 a.obey_world_circle = bool(args[1])
             return 0
+        if name == "rmSetAreaHeightBlend":
+            a = res.areas.get(args[0])
+            if a is not None and not isinstance(args[1], Tainted):
+                a.height_blend = float(args[1])
+            return 0
+        if name == "rmSetAreaLocPlayer":
+            a = res.areas.get(args[0])
+            if a is not None and not isinstance(args[1], Tainted):
+                a.loc_player = int(args[1])
+            return 0
+        if name == "rmSetAreaLocTeam":
+            a = res.areas.get(args[0])
+            if a is not None and not isinstance(args[1], Tainted):
+                a.loc_team = int(args[1])
+            return 0
+        if name == "rmSetPlayerArea":
+            return 0
         if name == "rmSetAreaCliffType":
             a = res.areas.get(args[0])
             if a is not None:
                 a.cliff_type = str(args[1])
+            return 0
+        if name == "rmSetAreaCliffHeight":
+            a = res.areas.get(args[0])
+            if a is not None:
+                v = args[1]
+                if isinstance(v, Tainted):
+                    if v.lo is not None:      # rmRandInt(6,8): lower bound
+                        a.cliff_height = float(v.lo)
+                else:
+                    a.cliff_height = float(v)
+            return 0
+        if name == "rmSetAreaWaterType":
+            a = res.areas.get(args[0])
+            if a is None:
+                return 0
+            if isinstance(args[1], Tainted):
+                res.warn(f"line {line}: water type of area {a.name!r} is "
+                         "runtime-dependent; the lake may render as land")
+            else:
+                a.water_type = str(args[1])
+            return 0
+        if name in ("rmSetAreaMix", "rmSetAreaTerrainType", "rmAddAreaTerrainLayer"):
+            a = res.areas.get(args[0])
+            if a is not None:
+                a.has_paint = True
+            return 0
+        if name in ("rmSetAreaElevationType", "rmSetAreaElevationVariation",
+                    "rmSetAreaElevationMinFrequency", "rmSetAreaElevationOctaves",
+                    "rmSetAreaElevationPersistence", "rmSetAreaElevationNoiseBias",
+                    "rmSetAreaElevationEdgeFalloffDist"):
+            a = res.areas.get(args[0])
+            if a is not None:
+                a.has_elevation = True
             return 0
         if name == "rmAddAreaConstraint":
             a = res.areas.get(args[0])
@@ -1046,28 +1760,67 @@ class Extractor:
                     return h
             return Tainted(f"rmAreaID({args[0]})")
 
-        # --- rivers: painted water bands. Official reference (rm_commands_
-        #     reference.md:699): rmRiverCreate(areaID, waterType, breaks,
-        #     offset, minR, maxR) — minR/maxR are RADII from the centerline
-        #     in meters, so full width = minR + maxR. (guide v2:7400's
-        #     "width, shallowWidth" reading is an erratum; the Elbe bridge
-        #     geometry and the ground-truth band width both confirm radii.)
+        # --- rivers: painted water bands. rmRiverCreate(areaID, waterType,
+        #     breaks, offset, minR, maxR). CALIBRATED 2026-08-09 from
+        #     perpendicular pixel measurements on the minimaps: the args act
+        #     as a HALF-WIDTH that the engine SATURATES around 27 m —
+        #     riverina (15,15) measures 25-35 m wide, elbe (39,39) measures
+        #     38-56 m, civil war (150,150) measures 40-70 m (NOT 300).
+        #     width = 2 * min(avg(minR, maxR), RIVER_HALF_WIDTH_CAP_M).
         if name == "rmRiverCreate":
             h = self._new_handle()
             if len(args) > 5 and not isinstance(args[4], Tainted) \
                     and not isinstance(args[5], Tainted):
-                width = float(args[4]) + float(args[5])
+                half = (float(args[4]) + float(args[5])) / 2.0
             elif len(args) > 4 and not isinstance(args[4], Tainted):
-                width = 2.0 * float(args[4])
+                half = float(args[4])
             else:
-                width = Tainted("river width")
+                half = None
+            width = (2.0 * min(half, RIVER_HALF_WIDTH_CAP_M)
+                     if half is not None else Tainted("river width"))
             res.rivers[h] = XRiver(line=line, water_type=str(args[1]), width=width)
             return h
         if name == "rmRiverAddWaypoint":
             r = res.rivers.get(args[0])
-            if r is not None:
+            if r is not None and self.alt_depth == 0:     # nominal arm only, as for route waypoints
                 r.waypoints.append((args[1], args[2]))
             return 0
+        if name == "rmRiverSetShallowRadius":
+            r = res.rivers.get(args[0])
+            if r is not None and not isinstance(args[1], Tainted):
+                r.shallow_radius = float(args[1])
+            return 0
+        if name == "rmRiverAddShallow":
+            r = res.rivers.get(args[0])
+            if r is not None and not isinstance(args[1], Tainted):
+                r.shallows.append(float(args[1]))
+            return 0
+
+        # --- connections: causeway bands between two areas ---
+        if name == "rmCreateConnection":
+            h = self._new_handle()
+            res.connections[h] = XConnection(line=line)
+            return h
+        if name == "rmSetConnectionWidth":
+            c = res.connections.get(args[0])
+            if c is not None:
+                c.width = args[1]
+            return 0
+        if name == "rmSetConnectionBaseHeight":
+            c = res.connections.get(args[0])
+            if c is not None and not isinstance(args[1], Tainted):
+                c.base_height = float(args[1])
+            return 0
+        if name == "rmAddConnectionArea":
+            c = res.connections.get(args[0])
+            if c is not None:
+                c.areas.append(args[1])
+            return 0
+        if name == "rmBuildConnection":
+            c = res.connections.get(args[0])
+            if c is not None:
+                c.built = True
+            return True
 
         # --- object defs / groupings ---
         if name in ("rmCreateObjectDef", "rmCreateStartingUnitsObjectDef"):
@@ -1106,7 +1859,7 @@ class Extractor:
             return 0
         if name in ("rmPlaceObjectDefAtLoc", "rmPlaceGroupingAtLoc",
                     "rmPlaceGroupingInstanceAtLoc"):
-            d = res.defs.get(args[0])
+            d = self._placed_def(name, args[0] if args else None, line)
             if d is None:
                 return 0
             # ARG-ORDER TRAP (guide-documented): the normal methods take
@@ -1117,13 +1870,29 @@ class Extractor:
             else:
                 player, x, z = args[1], args[2], args[3]
                 count = args[4] if len(args) > 4 else 1
+            if not isinstance(x, Tainted) and not isinstance(z, Tainted):
+                self.def_last_anchor[args[0]] = (float(x), float(z))
             res.placements.append(XPlacement(
                 def_line=d.line, name=d.name, kind="at_loc",
                 players=[player], x=x, z=z, count=count,
-                variant="|".join(self.variant_stack)))
+                variant="|".join(self.variant_stack),
+                nominal=self.alt_depth == 0,
+                def_handle=int(args[0]),
+                drift=max(getattr(x, "drift", 0.0), getattr(z, "drift", 0.0))))
             return 1
-        if name == "rmPlaceObjectDefInArea":
-            d = res.defs.get(args[0])
+        if name == "rmPlaceObjectDefAtAreaLoc":
+            # (def, player, area, count): at the area's location (rm_commands_reference); an area without a
+            # literal location falls back to the in-area placement.
+            a = res.areas.get(args[2]) if len(args) > 2 else None
+            if a is not None and a.x is not None and not isinstance(a.x, Tainted):
+                return self.call("rmPlaceObjectDefAtLoc",
+                                 [args[0], args[1], a.x, a.z, args[3] if len(args) > 3 else 1], line)
+            return self.call("rmPlaceObjectDefInArea", list(args), line)
+        if name in ("rmPlaceObjectDefInArea", "rmPlaceGroupingInArea"):
+            # Third grouping placement method (user 2026-08-10): random
+            # placement INSIDE an area — cookislands underwater patches,
+            # melanesia villages. Same signature as the object-def form.
+            d = self._placed_def(name, args[0] if args else None, line)
             if d is None:
                 return 0
             area_name = res.areas[args[2]].name if args[2] in res.areas else "?"
@@ -1131,19 +1900,29 @@ class Extractor:
             res.placements.append(XPlacement(
                 def_line=d.line, name=d.name, kind="in_area",
                 players=[args[1]], area_refs=[area_name], count=count,
-                variant="|".join(self.variant_stack)))
+                variant="|".join(self.variant_stack),
+                nominal=self.alt_depth == 0,
+                def_handle=int(args[0])))
             return 1
         if name in ("rmPlaceObjectDefAtPoint", "rmPlaceGroupingAtPoint"):
-            d = res.defs.get(args[0])
+            d = self._placed_def(name, args[0] if args else None, line)
             if d is None:
                 return 0
             vec = args[2]
-            expr = vec.expr if isinstance(vec, Tainted) else repr(vec)
+            if isinstance(vec, tuple) and len(vec) == 4 and vec[0] == "vec":
+                sx, sz = self._need_size()
+                x, z = vec[1] / sx, vec[3] / sz
+                self.def_last_anchor[args[0]] = (x, z)
+            else:
+                expr = vec.expr if isinstance(vec, Tainted) else repr(vec)
+                x, z = Tainted(expr), Tainted(expr)
             res.placements.append(XPlacement(
                 def_line=d.line, name=d.name, kind="at_point",
-                players=[args[1]], x=Tainted(expr), z=Tainted(expr),
+                players=[args[1]], x=x, z=z,
                 count=args[3] if len(args) > 3 else 1,
-                variant="|".join(self.variant_stack)))
+                variant="|".join(self.variant_stack),
+                nominal=self.alt_depth == 0,
+                def_handle=int(args[0])))
             return 1
 
         # --- trade routes (per-handle: maps ship several separate routes) ---
@@ -1153,12 +1932,21 @@ class Extractor:
             res.route_waypoints[h] = []
             return h
         if name == "rmAddTradeRouteWaypoint":
+            # Waypoints from the NOMINAL arm only (2026-09-25): zpnewguinea.xs creates one route and adds its five
+            # waypoints in both arms of `if (mapVariant == 1)` (south coast or north coast); keeping both made one
+            # zigzag route straight across the map, and the continent's 'avoid trade route' cut the land in half
+            # (live 2p minimap: one continent, a single route along the coast).
+            if self.alt_depth > 0:
+                return 0
             res.waypoints.append((args[1], args[2]))
             if args[0] in res.route_waypoints:
                 res.route_waypoints[args[0]].append((args[1], args[2]))
             return 0
         if name == "rmBuildTradeRoute":
             self.routes[args[0]] = True
+            res.route_types[args[0]] = args[1] if len(args) > 1 else None
+            if not isinstance(args[0], Tainted):
+                res.route_build_lines.setdefault(args[0], line)
             return True
         if name == "rmAddRandomTradeRouteWaypoints":
             self.res.warn("rmAddRandomTradeRouteWaypoints: waypoints are runtime-dependent")
@@ -1177,16 +1965,27 @@ class Extractor:
             return 0
         if name == "rmPlacePlayersCircular":
             res.player_events.append({
-                "call": name, "min": args[0], "max": args[1], "variance": args[2],
+                "call": name, "min": args[0],
+                "max": args[1] if len(args) > 1 else args[0],
+                "variance": args[2] if len(args) > 2 else 0.0,
                 "team": self._pp_state["team"], "section": self._pp_state["section"],
-                "variant": "|".join(self.variant_stack)})
+                "variant": "|".join(self.variant_stack), "nominal": self.alt_depth == 0})
             return 0
         if name == "rmPlacePlayer":
             res.player_events.append({
                 "call": name, "player": args[0], "x": args[1], "z": args[2],
-                "variant": "|".join(self.variant_stack)})
+                "variant": "|".join(self.variant_stack), "nominal": self.alt_depth == 0})
             return 0
-        if name in ("rmPlacePlayersSquare", "rmPlacePlayersLine", "rmPlacePlayersRiver"):
+        if name == "rmPlacePlayersLine":
+            # (x1, z1, x2, z2[, distVariation, spacingVariation]) — the
+            # variations are noise around the line; nominal ignores them.
+            res.player_events.append({
+                "call": name,
+                "x1": args[0], "z1": args[1], "x2": args[2], "z2": args[3],
+                "team": self._pp_state["team"],
+                "variant": "|".join(self.variant_stack), "nominal": self.alt_depth == 0})
+            return 0
+        if name in ("rmPlacePlayersSquare", "rmPlacePlayersRiver"):
             res.player_events.append({"call": name, "args": args,
                                       "variant": "|".join(self.variant_stack)})
             return 0
@@ -1198,6 +1997,31 @@ class Extractor:
         if self.res.map_size_x is None:
             raise ExtractError("conversion used before rmSetMapSize")
         return self.res.map_size_x, self.res.map_size_z
+
+    def _placed_def(self, fn: str, handle: Any, line: int) -> Optional[XDef]:
+        """The def a placement call names, or None - then nothing is placed
+        and an extraction warning says so (2026-09-24, twin review F2: the
+        London city blocks were dropped silently while cityBlock() returned
+        0). An OpaqueDef (ypMonasteryBuilder) is dropped silently: its
+        absence is the documented model. Probe 2026-09-24 over randmaps/*.xs
+        at 2/4 players, before the return fix: London 90-94 placement calls
+        on handle 0 (every cityBlock/helper-returned def), Istanbul 490 on
+        runtime array picks (xsArrayGetInt(gTreeKinds, rmRandInt(0, 7)),
+        gHouseBlocks), Paris 4-8 on its `?:` ternary (not parsed)."""
+        if isinstance(handle, OpaqueDef):
+            return None
+        try:
+            d = self.res.defs.get(handle)
+        except TypeError:            # unhashable (an xs array value)
+            d = None
+        if d is None:
+            if isinstance(handle, Tainted):
+                self.res.warn(f"line {line}: {fn} on a runtime-dependent def "
+                              f"handle ({handle.expr}); nothing placed")
+            else:
+                self.res.warn(f"line {line}: {fn} on unknown def handle "
+                              f"{handle!r}; nothing placed")
+        return d
 
     # -- postprocessing -------------------------------------------------------
 
@@ -1212,7 +2036,8 @@ class Extractor:
             m = re.match(r"^(.*?)[ ]?(\d+)$", a.name)
             prefix = m.group(1) if m else a.name
             key = (prefix, repr(a.size_min_frac), a.base_height,
-                   a.coherence, a.cliff_type)
+                   a.coherence, a.cliff_type, a.water_type,
+                   a.loc_player, a.loc_team)
             groups.setdefault(key, []).append(h)
         for key, handles in groups.items():
             if len(handles) > 2:
@@ -1221,6 +2046,12 @@ class Extractor:
                 keep.count = len(handles)
                 for h in handles[1:]:
                     del res.areas[h]
+                # Connections referencing a collapsed member must follow the
+                # kept handle (Hawaii links its volcano rings/bonus islets in
+                # a loop — dangling handles silently dropped 6 causeways).
+                for c in res.connections.values():
+                    c.areas = [handles[0] if h in handles[1:] else h
+                               for h in c.areas]
 
         # Same def placed repeatedly merges into one record ONLY when the
         # anchors agree (per-player TCLoc-style runtime anchors, or identical
@@ -1235,10 +2066,15 @@ class Extractor:
                 return (round(float(p.x), 6), round(float(p.z), 6))
             return "runtime"
 
+        # Keyed by def HANDLE (2026-09-24): distinct defs created on one
+        # helper line (cityBlock) are distinct placements even at the same
+        # anchor; the players of the merged calls stay in call order.
         merged: Dict[Tuple, XPlacement] = {}
         out: List[XPlacement] = []
         for p in res.placements:
-            key = (p.def_line, p.kind, p.variant, _coord_key(p))
+            ident = (("handle", p.def_handle) if p.def_handle is not None
+                     else ("line", p.def_line))
+            key = (ident, p.kind, p.variant, _coord_key(p))
             if key in merged:
                 prev = merged[key]
                 prev.players.extend(p.players)
@@ -1258,7 +2094,35 @@ class Extractor:
 
 
 def _default(_type: str) -> Any:
+    if _type == "vector":
+        return ("vec", 0.0, 0.0, 0.0)
     return {"int": 0, "float": 0.0, "string": "", "bool": False}.get(_type, Tainted("uninit"))
+
+
+def _hoisted(stmts) -> Dict[str, Any]:
+    """Every variable declared anywhere in a function body, at its type's zero value. XS has no block scope: a
+    variable declared inside an if or loop exists in the whole function, with value zero when its declaring branch
+    did not run (skills rm-objects-herds - 'Vectors declared inside an if block still exist afterwards ... with
+    value zero ... units land at the map corner' - and rm-skeleton). Maps rely on it: zpeyrebasin.xs declares
+    ControllerLoc2 inside `if (cNumberNonGaiaPlayers >= 4)` and builds pirate_site2 at it unconditionally."""
+    out: Dict[str, Any] = {}
+
+    def walk(block):
+        for st in block or ():
+            if not isinstance(st, tuple) or not st:
+                continue
+            op = st[0]
+            if op == "decl":
+                out.setdefault(st[2], _default(st[1]))
+            elif op == "block":
+                walk(st[1])
+            elif op == "if":
+                walk(st[2])
+                walk(st[3])
+            elif op == "for":
+                walk(st[5])
+    walk(stmts)
+    return out
 
 
 def _to_str(v: Any) -> str:
@@ -1270,6 +2134,8 @@ def _to_str(v: Any) -> str:
 def _t(v: Any, fn) -> Any:
     if isinstance(v, Tainted):
         return Tainted(f"conv({v.expr})")
+    if isinstance(v, Drifting):
+        return Drifting(fn(float(v)), v.drift)
     return fn(float(v))
 
 
@@ -1304,6 +2170,13 @@ def diff_vs_scene(ex: Extraction, scene, sc: Scenario) -> List[str]:
         issues.append(f"config: sea level {ex.sea_level} != {rs.sea_level}")
     if ex.world_circle != rs.world_circle:
         issues.append("config: world-circle flag differs")
+    from scripts.mapsim.waterdata import is_water_type_name
+    ex_base_water = ex.terrain_init is None or is_water_type_name(ex.terrain_init)
+    if ex_base_water != rs.base_is_water:
+        issues.append(f"config: base terrain {ex.terrain_init!r} resolves "
+                      f"water={ex_base_water} != curated {rs.base_is_water}")
+    if (ex.sea_type or None) != (rs.sea_type or None) and rs.sea_type is not None:
+        issues.append(f"config: sea type {ex.sea_type} != {rs.sea_type}")
 
     # -- areas --
     ex_areas = {a.line: a for a in ex.areas.values()}
@@ -1333,7 +2206,8 @@ def diff_vs_scene(ex: Extraction, scene, sc: Scenario) -> List[str]:
                 issues.append(f"area {ca.name}: min radius {r_min:.3f} != {ca.radius_min_m:.3f}")
         for label, xv, cv in (("base_height", xa.base_height, ca.base_height),
                               ("coherence", xa.coherence, ca.coherence),
-                              ("smooth", xa.smooth, ca.smooth_distance)):
+                              ("smooth", xa.smooth, ca.smooth_distance),
+                              ("height_blend", xa.height_blend, ca.height_blend)):
             if cv is None and xv is None:
                 continue
             if (cv is None) != (xv is None) or (cv is not None and not _close(float(xv), float(cv))):
@@ -1342,6 +2216,8 @@ def diff_vs_scene(ex: Extraction, scene, sc: Scenario) -> List[str]:
             issues.append(f"area {ca.name}: obey_world_circle {xa.obey_world_circle} != {ca.obey_world_circle}")
         if (xa.cliff_type or None) != (ca.cliff_type or None):
             issues.append(f"area {ca.name}: cliff {xa.cliff_type} != {ca.cliff_type}")
+        if (xa.water_type or None) != (ca.water_type or None):
+            issues.append(f"area {ca.name}: water {xa.water_type} != {ca.water_type}")
     curated_lines = {a.line for a in rs.areas}
     for line, xa in ex_areas.items():
         if line not in curated_lines:
@@ -1375,7 +2251,13 @@ def diff_vs_scene(ex: Extraction, scene, sc: Scenario) -> List[str]:
         elif cp.kind in ("at_loc", "grouping_at_loc"):
             if cp.runtime_expr is not None:
                 if not isinstance(p0.x, Tainted):
-                    issues.append(f"{cp.name}: curated runtime anchor but extraction is concrete")
+                    # The vector-readback rule resolves anchors the curation
+                    # recorded as runtime-with-approx: accept when the
+                    # concrete value matches the curated approx anchor.
+                    if cp.x is None or not (_close(p0.x, cp.x) and _close(p0.z, cp.z)):
+                        issues.append(f"{cp.name}: concrete anchor "
+                                      f"({p0.x},{p0.z}) != curated approx "
+                                      f"({cp.x},{cp.z})")
             elif isinstance(p0.x, Tainted) or isinstance(p0.z, Tainted):
                 issues.append(f"{cp.name}: extracted anchor tainted but curated is literal")
             elif not (_close(p0.x, cp.x) and _close(p0.z, cp.z)):

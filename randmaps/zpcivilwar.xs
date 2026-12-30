@@ -1344,11 +1344,11 @@ void main(void)
 	rmForbidTradeMonopoly(true);
 
 	// ____________________ MAP OBJECTIVES ____________________
-    rmObjectiveScreenSetTitle(302544);
-    rmObjectiveScreenSetGoal(302643);
-    rmObjectiveAdd(302562, 302644, true, true, true);
+    rmObjectiveScreenSetTitle(502544);
+    rmObjectiveScreenSetGoal(502643);
+    rmObjectiveAdd(502562, 502644, true, true, true);
 	rmObjectiveSetTeam(1, 1);
-	rmObjectiveAdd(302563, 302644, true, true, true);
+	rmObjectiveAdd(502563, 502644, true, true, true);
 	rmObjectiveSetTeam(2, 2);
 	
 
@@ -1461,6 +1461,13 @@ void main(void)
 
     rmCreateTrigger("Starting Techs");
     rmSwitchToTrigger(rmTriggerID("Starting techs"));
+	// players only - gaia keeps its protos (a setup tech on gaia resets AutoConvert suspensions)
+	for(i=1; <= cNumberNonGaiaPlayers) {
+		rmAddTriggerEffect("ZP Set Tech Status (XS)");
+		rmSetTriggerEffectParamInt("PlayerID",i);
+		rmSetTriggerEffectParam("TechID","cTechzpLockShipCapture"); // ships capture nothing: ConvertsHerds off (zpLockShipCapture)
+		rmSetTriggerEffectParamInt("Status",2);
+	}
 	for(i=0; <= cNumberNonGaiaPlayers) {
 		rmAddTriggerEffect("ZP Set Tech Status (XS)");
 		rmSetTriggerEffectParamInt("PlayerID",i);
@@ -1772,8 +1779,8 @@ void main(void)
 		rmSetTriggerEffectParamInt("EventID", rmTriggerID("Victory_Counter_OFF"+i));
 		rmAddTriggerEffect("Counter Set Text Team");
         rmSetTriggerEffectParam("Name", "VictoryCounter"+i);
-        rmSetTriggerEffectParam("Msg", "{302138}");
-        rmSetTriggerEffectParam("EnemyMsg", "{302139}");
+        rmSetTriggerEffectParam("Msg", "{502138}");
+        rmSetTriggerEffectParam("EnemyMsg", "{502139}");
         rmSetTriggerEffectParamInt("RefTeamID", i);
 		rmSetTriggerPriority(4);
 		rmSetTriggerActive(true);
@@ -1860,6 +1867,32 @@ void main(void)
 	rmAddTriggerEffect("ZP Set Tech Status (XS)");
 	rmSetTriggerEffectParamInt("PlayerID",k);
 	rmSetTriggerEffectParam("TechID","cTechzpTurnConsulateOnJapanese"); //operator
+	rmSetTriggerEffectParamInt("Status",2);
+	rmAddTriggerEffect("ZP Set Tech Status (XS)");
+	rmSetTriggerEffectParamInt("PlayerID",k);
+	rmSetTriggerEffectParam("TechID","cTechzpBigButtonResearchDecrease"); //operator
+	rmSetTriggerEffectParamInt("Status",2);
+	rmAddTriggerEffect("ZP Pick Consulate Tech");
+	rmSetTriggerEffectParamInt("Player",k);
+	rmAddTriggerEffect("Fire Event");
+	rmSetTriggerEffectParamInt("EventID", rmTriggerID("Cheat_Returner"+k));
+	rmSetTriggerPriority(4);
+	rmSetTriggerActive(false);
+	rmSetTriggerRunImmediately(true);
+	rmSetTriggerLoop(true);
+	}
+
+	for (k=1; <= cNumberNonGaiaPlayers) {
+	rmCreateTrigger("Activate Consulate Korea"+k);
+	rmAddTriggerCondition("ZP Player Civilization");
+	rmSetTriggerConditionParamInt("Player",k);
+	rmSetTriggerConditionParam("Civilization","zpKoreans");
+	rmAddTriggerCondition("ZP Tech Researching (XS)");
+	rmSetTriggerConditionParam("TechID","cTechzpPickConsulateTechAvailable"); //operator
+	rmSetTriggerConditionParamInt("PlayerID",k);
+	rmAddTriggerEffect("ZP Set Tech Status (XS)");
+	rmSetTriggerEffectParamInt("PlayerID",k);
+	rmSetTriggerEffectParam("TechID","cTechzpTurnConsulateOnKorean"); //operator
 	rmSetTriggerEffectParamInt("Status",2);
 	rmAddTriggerEffect("ZP Set Tech Status (XS)");
 	rmSetTriggerEffectParamInt("PlayerID",k);
@@ -2079,6 +2112,8 @@ void main(void)
 		rmAddTriggerEffect("Fire Event");
 		rmSetTriggerEffectParamInt("EventID", rmTriggerID("Activate_Consulate_Japan"+k));
 		rmAddTriggerEffect("Fire Event");
+		rmSetTriggerEffectParamInt("EventID", rmTriggerID("Activate_Consulate_Korea"+k));
+		rmAddTriggerEffect("Fire Event");
 		rmSetTriggerEffectParamInt("EventID", rmTriggerID("Activate_Consulate_China"+k));
 		rmAddTriggerEffect("Fire Event");
 		rmSetTriggerEffectParamInt("EventID", rmTriggerID("Activate_Consulate_India"+k));
@@ -2134,7 +2169,7 @@ void main(void)
 		rmSetTriggerEffectParam("Civilization","zpRevCSA");
 		rmAddTriggerEffect("Player : Override Civilization Name");
 		rmSetTriggerEffectParamInt("Player",k);
-		rmSetTriggerEffectParam("StringID","302606");
+		rmSetTriggerEffectParam("StringID","502606");
 		rmAddTriggerEffect("Music Filename");
 		rmSetTriggerEffectParam("Music","ypack\music\strategy\Revolootin.mp3"); // Music Filename
 		rmSetTriggerEffectParamFloat("Duration",0.5);

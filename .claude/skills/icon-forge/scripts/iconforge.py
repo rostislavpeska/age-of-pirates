@@ -3,18 +3,24 @@
 
     python iconforge.py <art.png> <out.png> [options]
 
-      --kind tech|unit|ability|building|team|big|portrait   (default tech)
+      --kind tech|unit|ability|building|team|big|portrait|politician   (default tech)
       --full            art fills the canvas and the border overlays it, hiding
                         any frame already painted into the art
       --inset 0.06      trim a fraction off each edge of the source first
       --fit cover|contain                                   (default cover)
       --size N          output size; portraits default to 512
+                        (politician = 512x1024 card portrait, no border)
+      --cut X,Y[,W]     politician only: cut a W x 2W window (default 512x1024, i.e.
+                        native scale) with its top-left at X,Y and scale it to the
+                        card; W < 512 zooms in - use it to match head sizes across a set
       --disabled        also write <out>_disabled.png
 
 Borders ship alongside this script in ../borders, so nothing depends on a local
 OneDrive path. All five square borders share one window, so a single geometry
 covers tech / unit / ability / building / team_tech; big is the only different
-one, and portrait uses no border at all.
+one, portrait uses no border at all, and politician is the 512x1024 (1:2) card
+portrait every entry in data/politicianmods.xml uses - no border, RGB, the
+source is cover-cropped to 1:2 (a 2:3 generation loses its outer sides).
 
     128x128 borders    window (14,18)-(115,114)  ->  101x96
     big_border 270x410 window (34,36)-(239,377)  ->  205x341
@@ -29,6 +35,7 @@ import argparse
 import os
 import sys
 
+import numpy as np
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -37,6 +44,7 @@ NAMES = {'tech': 'tech_border.png', 'unit': 'unit_border.png',
          'ability': 'ability_border.png', 'building': 'building_border.png',
          'team': 'team_tech.png', 'big': 'big_border.png'}
 PORTRAIT_DEFAULT = 512
+POLITICIAN_SIZE = (512, 1024)
 
 
 def window(border):
@@ -48,18 +56,40 @@ def window(border):
     return box
 
 
+def resize_keep_rgb(im, size):
+    """Resize RGBA without premultiplying: Pillow's RGBA resize writes RGB (0,0,0) under every alpha-0 pixel, and the
+    game multiplies the player colour into that RGB, so a transparent player-colour area turns black in game
+    (pccheck.py; Korean monk portraits 2026-10-09). RGB and alpha are resized separately."""
+    if im.size == tuple(size):
+        return im.copy()
+    rgb = im.convert('RGB').resize(size, Image.LANCZOS)
+    rgb.putalpha(im.getchannel('A').resize(size, Image.LANCZOS))
+    return rgb
+
+
+def composite_keep_rgb(base, over):
+    """base.alpha_composite(over) that keeps base's RGB where the result stays transparent (Pillow writes black)."""
+    b = np.asarray(base, dtype=np.float32) / 255
+    o = np.asarray(over, dtype=np.float32) / 255
+    ba, oa = b[..., 3:], o[..., 3:]
+    out_a = oa + ba * (1 - oa)
+    blend = (o[..., :3] * oa + b[..., :3] * ba * (1 - oa)) / np.maximum(out_a, 1e-6)
+    rgb = np.where(out_a > 1e-6, blend, b[..., :3])
+    rgb = np.where(oa > 1e-6, rgb, b[..., :3])           # nothing on top: the art's own colour, unchanged
+    return Image.fromarray((np.concatenate([rgb, out_a], -1) * 255 + 0.5).clip(0, 255).astype(np.uint8))
+
+
 def fit(art, size, mode):
     tw, th = size
     if mode == 'contain':
         out = Image.new('RGBA', size, (0, 0, 0, 0))
-        c = art.copy()
-        c.thumbnail(size, Image.LANCZOS)
+        s = min(tw / art.width, th / art.height, 1)
+        c = resize_keep_rgb(art, (max(1, round(art.width * s)), max(1, round(art.height * s))))
         out.paste(c, ((tw - c.width) // 2, (th - c.height) // 2))
         return out
     # cover: scale so the shorter axis fills, then centre-crop the overflow
     s = max(tw / art.width, th / art.height)
-    r = art.resize((max(1, round(art.width * s)), max(1, round(art.height * s))),
-                   Image.LANCZOS)
+    r = resize_keep_rgb(art, (max(1, round(art.width * s)), max(1, round(art.height * s))))
     return r.crop(((r.width - tw) // 2, (r.height - th) // 2,
                    (r.width - tw) // 2 + tw, (r.height - th) // 2 + th))
 
@@ -70,7 +100,7 @@ def main(argv=None):
     ap.add_argument('art')
     ap.add_argument('out')
     ap.add_argument('--kind', default='tech',
-                    choices=sorted(NAMES) + ['portrait'])
+                    choices=sorted(NAMES) + ['portrait', 'politician'])
     ap.add_argument('--inset', type=float, default=0.0)
     ap.add_argument('--fit', default='cover', choices=('cover', 'contain'))
     ap.add_argument('--full', action='store_true')
@@ -78,6 +108,7 @@ def main(argv=None):
                     help='output size; portraits default to 512, bordered kinds '
                          'default to the border resolution')
     ap.add_argument('--disabled', action='store_true')
+    ap.add_argument('--cut', default='', help='politician: X,Y of a native-scale 512x1024 window')
     a = ap.parse_args(argv)
 
     art = Image.open(a.art).convert('RGBA')
@@ -85,6 +116,28 @@ def main(argv=None):
         w, h = art.size
         dx, dy = round(w * a.inset), round(h * a.inset)
         art = art.crop((dx, dy, w - dx, h - dy))
+
+    if a.kind == 'politician':
+        w, h = POLITICIAN_SIZE
+        if a.size:
+            w, h = a.size, a.size * 2
+        if a.cut:
+            parts = [int(v) for v in a.cut.split(',')]
+            x, y = parts[0], parts[1]
+            cw = parts[2] if len(parts) > 2 else w          # window width; height is always 2x (the card is 1:2)
+            ch = cw * 2
+            if x < 0 or y < 0 or x + cw > art.width or y + ch > art.height:
+                sys.exit(f'--cut window {cw}x{ch} at ({x},{y}) leaves the {art.width}x{art.height} source')
+            canvas = art.crop((x, y, x + cw, y + ch)).convert('RGB')
+            if (cw, ch) != (w, h):
+                canvas = canvas.resize((w, h), Image.LANCZOS)
+            canvas.save(a.out)
+            print(f'{a.out}  {w}x{h}  politician card portrait (no border, RGB)  cut {cw}x{ch} at ({x},{y}) -> scale x{w / cw:.2f}')
+            return 0
+        canvas = fit(art, (w, h), a.fit).convert('RGB')
+        canvas.save(a.out)
+        print(f'{a.out}  {w}x{h}  politician card portrait (no border, RGB)  fit={a.fit} inset={a.inset}')
+        return 0
 
     if a.kind == 'portrait':
         n = a.size or PORTRAIT_DEFAULT
@@ -100,12 +153,11 @@ def main(argv=None):
         canvas.paste(fit(art, border.size, a.fit), (0, 0))
     else:
         canvas.paste(fit(art, (r - l, b - t), a.fit), (l, t))
-    canvas.alpha_composite(border)
+    canvas = composite_keep_rgb(canvas, border)
 
     if a.size and a.size != canvas.width:
         # scale the finished composite so the border stays proportional
-        canvas = canvas.resize(
-            (a.size, round(canvas.height * a.size / canvas.width)), Image.LANCZOS)
+        canvas = resize_keep_rgb(canvas, (a.size, round(canvas.height * a.size / canvas.width)))
     canvas.save(a.out)
     print(f'{a.out}  {canvas.size[0]}x{canvas.size[1]}  border={NAMES[a.kind]}  '
           f'window={r - l}x{b - t} at ({l},{t})  fit={a.fit} '

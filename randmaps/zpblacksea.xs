@@ -614,7 +614,7 @@ void main(void)
 	rmAddAreaConstraint(terrainElevatedID, avoidTradeRouteFar4);
 	rmSetAreaElevationType(terrainElevatedID, cElevTurbulence);
 	rmAddAreaConstraint(terrainElevatedID, avoidCityLong);
-    rmSetAreaElevationVariation(terrainElevatedID, 6.0);
+    rmSetAreaElevationVariation(terrainElevatedID, 9.0);   // was 6.0 - hillier countryside (knob)
     rmSetAreaElevationPersistence(terrainElevatedID, 0.2);
     rmSetAreaElevationNoiseBias(terrainElevatedID, 1);
     rmSetAreaObeyWorldCircleConstraint(terrainElevatedID, false);
@@ -624,6 +624,42 @@ void main(void)
     rmAddAreaInfluencePoint(terrainElevatedID, 0.3, 0.10);
 
 	rmBuildArea(terrainElevatedID);
+	// North shore: seven paint-only italy_cliff_top_dry patches (paintMix5) on the
+	// elevated countryside. Same constraints as terrain_elevated, plus avoidWater7
+	// so the beaches keep their own paint. No height, no elevation: paint only.
+	// No location: the engine rolls a random legal spot each time. Coherence 0.1
+	// = ragged blobs. Built right after the countryside, before any object.
+	for (i=0; < 7){
+		int patchCTn = rmCreateArea("clifftop patch n"+i);
+		rmSetAreaWarnFailure(patchCTn, false);
+		rmSetAreaSize(patchCTn, rmAreaTilesToFraction(600), rmAreaTilesToFraction(600));   // size knob
+		rmSetAreaCoherence(patchCTn, 0.1);
+		rmSetAreaMix(patchCTn, paintMix5);
+		rmAddAreaConstraint(patchCTn, farGreatLakesConstraint);
+		rmAddAreaConstraint(patchCTn, avoidTradeRouteFar4);
+		rmAddAreaConstraint(patchCTn, avoidCityLong);
+		rmAddAreaConstraint(patchCTn, avoidWater7);
+		rmAddAreaConstraint(patchCTn, Northward);
+		rmBuildArea(patchCTn);
+	}
+	// South shore: seven paint-only italy_cliff_top_dry patches (paintMix5) on the
+	// elevated countryside. Same constraints as terrain_elevated, plus avoidWater7
+	// so the beaches keep their own paint. No height, no elevation: paint only.
+	// No location: the engine rolls a random legal spot each time. Coherence 0.1
+	// = ragged blobs. Built right after the countryside, before any object.
+	for (i=0; < 7){
+		int patchCTs = rmCreateArea("clifftop patch s"+i);
+		rmSetAreaWarnFailure(patchCTs, false);
+		rmSetAreaSize(patchCTs, rmAreaTilesToFraction(600), rmAreaTilesToFraction(600));   // size knob
+		rmSetAreaCoherence(patchCTs, 0.1);
+		rmSetAreaMix(patchCTs, paintMix5);
+		rmAddAreaConstraint(patchCTs, farGreatLakesConstraint);
+		rmAddAreaConstraint(patchCTs, avoidTradeRouteFar4);
+		rmAddAreaConstraint(patchCTs, avoidCityLong);
+		rmAddAreaConstraint(patchCTs, avoidWater7);
+		rmAddAreaConstraint(patchCTs, Southward);
+		rmBuildArea(patchCTs);
+	}
 
 	for (i=0; < 100+cNumberNonGaiaPlayers*50){
 		int patchID2 = rmCreateArea("second patch"+i);
@@ -712,23 +748,30 @@ void main(void)
 	rmSetObjectDefMinDistance(harbourID3, 0.0);
   	rmSetObjectDefMaxDistance(harbourID3, 0.5);
 
+	// the harbour guard nuggets stay on walkable land (owner 2026-10-05: 'The nugget guarding the harbour is spawning
+	// sometimes directly in the water and such harbour can then NOT be captured'): 2 m off water and cliffs, and the ring
+	// reaches 12 m so a land spot always exists - a nugget that fails to place leaves its harbour uncapturable too
+	int harbourNuggetAvoidWater = rmCreateTerrainDistanceConstraint("harbour nugget avoid water", "Land", false, 2.0);
 	int nuggetID1=rmCreateObjectDef("nuggets to dock Trade Posts1");
 	rmSetObjectDefTradeRouteID(nuggetID1, tradeRouteID);
 	rmAddObjectDefItem(nuggetID1, "Nugget", 1, 0.0);
 	rmSetObjectDefMinDistance(nuggetID1, 4.0);
-  	rmSetObjectDefMaxDistance(nuggetID1, 6.0);
+  	rmSetObjectDefMaxDistance(nuggetID1, 12.0);
+	rmAddObjectDefConstraint(nuggetID1, harbourNuggetAvoidWater);
 
 	int nuggetID2=rmCreateObjectDef("nuggets to dock Trade Posts2");
 	rmSetObjectDefTradeRouteID(nuggetID2, tradeRouteID);
 	rmAddObjectDefItem(nuggetID2, "Nugget", 1, 0.0);
 	rmSetObjectDefMinDistance(nuggetID2, 4.0);
-  	rmSetObjectDefMaxDistance(nuggetID2, 6.0);
+  	rmSetObjectDefMaxDistance(nuggetID2, 12.0);
+	rmAddObjectDefConstraint(nuggetID2, harbourNuggetAvoidWater);
 
 	int nuggetID3=rmCreateObjectDef("nuggets to dock Trade Posts3");
 	rmSetObjectDefTradeRouteID(nuggetID3, tradeRouteID);
 	rmAddObjectDefItem(nuggetID3, "Nugget", 1, 0.0);
 	rmSetObjectDefMinDistance(nuggetID3, 4.0);
-  	rmSetObjectDefMaxDistance(nuggetID3, 6.0);
+  	rmSetObjectDefMaxDistance(nuggetID3, 12.0);
+	rmAddObjectDefConstraint(nuggetID3, harbourNuggetAvoidWater);
 
 	rmSetNuggetDifficulty(511, 511);
 
@@ -807,10 +850,12 @@ void main(void)
 		rmAddAreaToClass(nativeVillage1, rmClassID("classPlateau"));
 		rmBuildArea(nativeVillage1);
 
+		// the monasteries without the area flattener (owner 2026-10-07): its 40 x 40 m square would cut the
+		// village plateau's 2 m cliff
 		int nativeCampID = -1;
 		if (i == 0){
 			if (placementOrder == 1){
-				nativeCampID = rmCreateGrouping("native camp"+i, "Orthodox_Monastery0" + orthodoxMonastery1Type);
+				nativeCampID = rmCreateGrouping("native camp"+i, "Orthodox_Monastery0" + orthodoxMonastery1Type + "_noflatten");
 			}
 			else{
 				nativeCampID = rmCreateGrouping("native camp"+i, "Cossack_Camp_0"+cossackCamp1Type);
@@ -818,7 +863,7 @@ void main(void)
 		}
 		else if (i == 1){
 			if (placementOrder == 2){
-				nativeCampID = rmCreateGrouping("native camp"+i, "Orthodox_Monastery0" + orthodoxMonastery1Type);
+				nativeCampID = rmCreateGrouping("native camp"+i, "Orthodox_Monastery0" + orthodoxMonastery1Type + "_noflatten");
 			}
 			else{
 				nativeCampID = rmCreateGrouping("native camp"+i, "Cossack_Camp_0"+cossackCamp1Type);
@@ -826,7 +871,7 @@ void main(void)
 		}
 		else if (i == 2){
 			if (placementOrder == 1){
-				nativeCampID = rmCreateGrouping("native camp"+i, "Orthodox_Monastery0" + orthodoxMonastery2Type);
+				nativeCampID = rmCreateGrouping("native camp"+i, "Orthodox_Monastery0" + orthodoxMonastery2Type + "_noflatten");
 			}
 			else{
 				nativeCampID = rmCreateGrouping("native camp"+i, "Cossack_Camp_0"+cossackCamp2Type);
@@ -834,7 +879,7 @@ void main(void)
 		}
 		else{
 			if (placementOrder == 2){
-				nativeCampID = rmCreateGrouping("native camp"+i, "Orthodox_Monastery0" + orthodoxMonastery2Type);
+				nativeCampID = rmCreateGrouping("native camp"+i, "Orthodox_Monastery0" + orthodoxMonastery2Type + "_noflatten");
 			}
 			else{
 				nativeCampID = rmCreateGrouping("native camp"+i, "Cossack_Camp_0"+cossackCamp2Type);
@@ -1300,13 +1345,13 @@ void main(void)
 
 	// ____________________ MAP OBJECTIVES ____________________
     if (rmGetIsKOTH()){
-		rmObjectiveScreenSetTitle(303291);
-		rmObjectiveScreenSetGoal(303264);
+		rmObjectiveScreenSetTitle(503291);
+		rmObjectiveScreenSetGoal(503264);
 		if (blockadeSpawn == 1) {
-			rmObjectiveAdd(303291, 302232, true, true, true);
+			rmObjectiveAdd(503291, 502232, true, true, true);
 		}
 		else {
-			rmObjectiveAdd(302236, 302232, true, true, true);
+			rmObjectiveAdd(502236, 502232, true, true, true);
 		}
 	}
 
@@ -1411,6 +1456,22 @@ void main(void)
 
 	rmCreateTrigger("Starting Techs");
 	rmSwitchToTrigger(rmTriggerID("Starting techs"));
+	// players only - gaia keeps its protos (a setup tech on gaia resets AutoConvert suspensions)
+	for(i=1; <= cNumberNonGaiaPlayers) {
+		// naval KotH - one trigger, so exactly one of the two runs: KotH mode unlocks (every ship captures),
+		// any other mode locks (ships capture nothing). Owner 2026-09-25: 'if / else will be better'
+		if (rmGetIsKOTH()) {
+			rmAddTriggerEffect("ZP Set Tech Status (XS)");
+			rmSetTriggerEffectParamInt("PlayerID",i);
+			rmSetTriggerEffectParam("TechID","cTechzpUnlockNavalKotH"); // naval KotH: every ship captures
+			rmSetTriggerEffectParamInt("Status",2);
+		} else {
+			rmAddTriggerEffect("ZP Set Tech Status (XS)");
+			rmSetTriggerEffectParamInt("PlayerID",i);
+			rmSetTriggerEffectParam("TechID","cTechzpLockShipCapture"); // ships capture nothing: ConvertsHerds off (zpLockShipCapture)
+			rmSetTriggerEffectParamInt("Status",2);
+		}
+	}
 	for(i=0; <= cNumberNonGaiaPlayers) {
 		rmAddTriggerEffect("ZP Set Tech Status (XS)");
 		rmSetTriggerEffectParamInt("PlayerID",i);
@@ -1544,33 +1605,38 @@ void main(void)
 
 	if (rmGetIsKOTH()){
 
-		// KotH Conversion
-		
-		for (k=1; <= cNumberNonGaiaPlayers) {
-			rmCreateTrigger("ConvertKotH_Player"+k);
+		// ------------------------------------------------------------------
+		//  NAVAL KOTH - the ENGINE owns the capture decision.
+		//
+		//  zpKingsHillNaval carries zpnavalkingshill.tactics, an AutoConvert
+		//  action at maxrange 25; a ship trips it only with the ConvertsHerds
+		//  unittype. The base game gives most ships that type since its
+		//  2026-09-10 patch, so every mod map strips it (zpLockShipCapture) and
+		//  this map, in KotH mode, grants zpUnlockNavalKotH instead - both in
+		//  "Starting Techs" (if / else), so exactly one of them runs.
+		//
+		//  No guardians on this castle, so no AutoConvert suspension - capture is
+		//  live from the start, which is what KotH mode wants. Istanbul suspends
+		//  its forts only because a guardian treasure gates them.
+		//
+		//  What used to live here was a hand-rolled rule whose blocker test was
+		//  (i != k) - player IDENTITY, not hostility - so two ALLIES each waited
+		//  for the other to leave and the castle never changed hands. That whole
+		//  family is gone; the engine has no such edge case.
+		// ------------------------------------------------------------------
 
-			rmSwitchToTrigger(rmTriggerID("ConvertKotH_Player"+k));
-			rmAddTriggerCondition("Units in Area");
-			rmSetTriggerConditionParam("DstObject",""+kothCastleMod);
+		//  FOLLOWERS - no logic, they only read who owns the castle. Exactly one
+		//  player can own it, so exactly one of these can ever be true: they need
+		//  no team test and cannot oscillate. AutoConvert converts ONLY the object
+		//  carrying the action, so the city-state flags need this to follow it.
+		for (k=1; <= cNumberNonGaiaPlayers) {
+			rmCreateTrigger("FollowKotH_Player"+k);
+		}
+		for (k=1; <= cNumberNonGaiaPlayers) {
+			rmSwitchToTrigger(rmTriggerID("FollowKotH_Player"+k));
+			rmAddTriggerCondition("Units Owned");
 			rmSetTriggerConditionParamInt("Player",k);
-			rmSetTriggerConditionParamInt("Dist",25);
-			rmSetTriggerConditionParam("UnitType","AbstractWarShip");
-			rmSetTriggerConditionParam("Op",">=");
-			rmSetTriggerConditionParamFloat("Count",1);
-			for (i=1; <= cNumberNonGaiaPlayers) {
-				if (i != k){
-					rmAddTriggerCondition("Units in Area");
-					rmSetTriggerConditionParam("DstObject",""+kothCastleMod);
-					rmSetTriggerConditionParamInt("Player",i);
-					rmSetTriggerConditionParamInt("Dist",25);
-					rmSetTriggerConditionParam("UnitType","AbstractWarShip");
-					rmSetTriggerConditionParam("Op","==");
-					rmSetTriggerConditionParamFloat("Count",0);
-				}
-			}
-			rmAddTriggerEffect("Convert");
-			rmSetTriggerEffectParam("SrcObject",""+kothCastleMod);
-			rmSetTriggerEffectParamInt("PlayerID",k);
+			rmSetTriggerConditionParam("SrcObject",""+kothCastleMod);
 			for (i=0; <= cNumberNonGaiaPlayers) {
 				rmAddTriggerEffect("Convert Units in Area");
 				rmSetTriggerEffectParam("SrcObject",""+kothCastleMod);
@@ -1578,11 +1644,22 @@ void main(void)
 				rmSetTriggerEffectParamInt("TrgPlayer",k);
 				rmSetTriggerEffectParam("UnitType","zpCityStateFlag");
 				rmSetTriggerEffectParamInt("Dist",15);
+				// The lighthouse prop follows the castle too, so the tower reads
+				// as part of the captured fort instead of staying gaia. It sits
+				// 9.75 from the castle - inside Dist 15, same as the flags at
+				// 12.9 - and carries ForceUpdateVisualWhenCnverted.
+				rmAddTriggerEffect("Convert Units in Area");
+				rmSetTriggerEffectParam("SrcObject",""+kothCastleMod);
+				rmSetTriggerEffectParamInt("SrcPlayer",i);
+				rmSetTriggerEffectParamInt("TrgPlayer",k);
+				rmSetTriggerEffectParam("UnitType","zpPropWaterTower");
+				rmSetTriggerEffectParamInt("Dist",15);
 			}
+			// arm the sister followers so the NEXT owner change is caught
 			for (i=1; <= cNumberNonGaiaPlayers) {
 				if (i != k){
 					rmAddTriggerEffect("Fire Event");
-					rmSetTriggerEffectParamInt("EventID", rmTriggerID("ConvertKotH_Player"+i));
+					rmSetTriggerEffectParamInt("EventID", rmTriggerID("FollowKotH_Player"+i));
 				}
 			}
 			rmAddTriggerEffect("Play Soundset");
@@ -1592,6 +1669,7 @@ void main(void)
 			rmSetTriggerRunImmediately(true);
 			rmSetTriggerLoop(false);
 		}
+
 
 		// Team Victory and handling Objectives
 
@@ -1633,7 +1711,7 @@ void main(void)
 			rmSetTriggerEffectParam("Name","VictoryCounter"+i);
 			rmSetTriggerEffectParamInt("Start", victoryCountDown);
 			rmSetTriggerEffectParamInt("Stop",0);
-			rmSetTriggerEffectParam("Msg","{303290}"); // Universal text for all players
+			rmSetTriggerEffectParam("Msg","{503290}"); // Universal text for all players
 			rmSetTriggerEffectParamInt("Event", rmTriggerID("TeamVictory"+i));
 			rmAddTriggerEffect("ZP Set Tech Status (XS)");
 			rmSetTriggerEffectParamInt("PlayerID",1);
@@ -1756,6 +1834,32 @@ void main(void)
 		rmAddTriggerEffect("ZP Set Tech Status (XS)");
 		rmSetTriggerEffectParamInt("PlayerID",k);
 		rmSetTriggerEffectParam("TechID","cTechzpTurnConsulateOnJapanese"); //operator
+		rmSetTriggerEffectParamInt("Status",2);
+		rmAddTriggerEffect("ZP Set Tech Status (XS)");
+		rmSetTriggerEffectParamInt("PlayerID",k);
+		rmSetTriggerEffectParam("TechID","cTechzpBigButtonResearchDecrease"); //operator
+		rmSetTriggerEffectParamInt("Status",2);
+		rmAddTriggerEffect("ZP Pick Consulate Tech");
+		rmSetTriggerEffectParamInt("Player",k);
+		rmAddTriggerEffect("Fire Event");
+		rmSetTriggerEffectParamInt("EventID", rmTriggerID("Cheat_Returner"+k));
+		rmSetTriggerPriority(4);
+		rmSetTriggerActive(false);
+		rmSetTriggerRunImmediately(true);
+		rmSetTriggerLoop(true);
+	}
+
+	for (k=1; <= cNumberNonGaiaPlayers) {
+		rmCreateTrigger("Activate Consulate Korea"+k);
+		rmAddTriggerCondition("ZP Player Civilization");
+		rmSetTriggerConditionParamInt("Player",k);
+		rmSetTriggerConditionParam("Civilization","zpKoreans");
+		rmAddTriggerCondition("ZP Tech Researching (XS)");
+		rmSetTriggerConditionParam("TechID","cTechzpPickConsulateTechAvailable"); //operator
+		rmSetTriggerConditionParamInt("PlayerID",k);
+		rmAddTriggerEffect("ZP Set Tech Status (XS)");
+		rmSetTriggerEffectParamInt("PlayerID",k);
+		rmSetTriggerEffectParam("TechID","cTechzpTurnConsulateOnKorean"); //operator
 		rmSetTriggerEffectParamInt("Status",2);
 		rmAddTriggerEffect("ZP Set Tech Status (XS)");
 		rmSetTriggerEffectParamInt("PlayerID",k);
@@ -1943,6 +2047,8 @@ void main(void)
 		rmSetTriggerEffectParamInt("Status",2);
 		rmAddTriggerEffect("Fire Event");
 		rmSetTriggerEffectParamInt("EventID", rmTriggerID("Activate_Consulate_Japan"+k));
+		rmAddTriggerEffect("Fire Event");
+		rmSetTriggerEffectParamInt("EventID", rmTriggerID("Activate_Consulate_Korea"+k));
 		rmAddTriggerEffect("Fire Event");
 		rmSetTriggerEffectParamInt("EventID", rmTriggerID("Activate_Consulate_China"+k));
 		rmAddTriggerEffect("Fire Event");
@@ -2706,6 +2812,15 @@ void main(void)
 	rmSetTriggerRunImmediately(true);
 	rmSetTriggerLoop(false);
 	}
+
+	// Cliff unloading on: vanilla trigger effect added by the 2026-10-20 game update
+	rmCreateTrigger("Cliff Unloading");
+	rmAddTriggerEffect("Scenario: Enable Cliff Unloading");
+	rmSetTriggerEffectParam("Enable", "true");
+	rmSetTriggerPriority(4);
+	rmSetTriggerActive(true);
+	rmSetTriggerRunImmediately(true);
+	rmSetTriggerLoop(false);
 
 	// Testing
 

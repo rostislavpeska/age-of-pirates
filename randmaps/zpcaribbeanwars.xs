@@ -939,11 +939,11 @@ for(i=1; <cNumberPlayers) {
    //rmForbidTradeMonopoly(true);
 
    // ____________________ MAP OBJECTIVES ____________________
-   rmObjectiveScreenSetTitle(302219);
-   rmObjectiveScreenSetGoal(302869);
+   rmObjectiveScreenSetTitle(502219);
+   rmObjectiveScreenSetGoal(502869);
    if (rmGetIsKOTH())
-      rmObjectiveAdd(302236, 302232, true, true, true);
-   rmObjectiveAdd(302223, 302224, false, true, true);
+      rmObjectiveAdd(502236, 502232, true, true, true);
+   rmObjectiveAdd(502223, 502224, false, true, true);
 
 
 // ------Triggers--------//
@@ -999,6 +999,19 @@ string guardianUnit2 = "zpPirateGuard";
 rmCreateTrigger("Starting Techs");
 rmSwitchToTrigger(rmTriggerID("Starting techs"));
 for(i=1; <= cNumberNonGaiaPlayers) {
+// naval KotH - one trigger, so exactly one of the two runs: KotH mode unlocks (every ship captures),
+// any other mode locks (ships capture nothing). Owner 2026-09-25: 'if / else will be better'
+if (rmGetIsKOTH()) {
+   rmAddTriggerEffect("ZP Set Tech Status (XS)");
+   rmSetTriggerEffectParamInt("PlayerID",i);
+   rmSetTriggerEffectParam("TechID","cTechzpUnlockNavalKotH"); // naval KotH: every ship captures
+   rmSetTriggerEffectParamInt("Status",2);
+} else {
+   rmAddTriggerEffect("ZP Set Tech Status (XS)");
+   rmSetTriggerEffectParamInt("PlayerID",i);
+   rmSetTriggerEffectParam("TechID","cTechzpLockShipCapture"); // ships capture nothing: ConvertsHerds off (zpLockShipCapture)
+   rmSetTriggerEffectParamInt("Status",2);
+}
 rmAddTriggerEffect("ZP Set Tech Status (XS)");
 rmSetTriggerEffectParamInt("PlayerID",i);
 rmSetTriggerEffectParam("TechID","cTechDEEnableTradeRouteWater"); // DEEneableTradeRouteWater
@@ -1036,33 +1049,38 @@ rmSetTriggerEffectParamInt("Status",2);
 
 if (rmGetIsKOTH()){
 
-   // KotH Conversion
-   
-   for (k=1; <= cNumberNonGaiaPlayers) {
-      rmCreateTrigger("ConvertKotH_Player"+k);
+   // ------------------------------------------------------------------
+   //  NAVAL KOTH - the ENGINE owns the capture decision.
+   //
+   //  zpKingsHillNaval carries zpnavalkingshill.tactics, an AutoConvert
+   //  action at maxrange 25; a ship trips it only with the ConvertsHerds
+   //  unittype. The base game gives most ships that type since its
+   //  2026-09-10 patch, so every mod map strips it (zpLockShipCapture) and
+   //  this map, in KotH mode, grants zpUnlockNavalKotH instead - both in
+   //  "Starting Techs" (if / else), so exactly one of them runs.
+   //
+   //  No guardians on this castle, so no AutoConvert suspension - capture is
+   //  live from the start, which is what KotH mode wants.
+   //
+   //  What used to live here was a hand-rolled rule whose blocker test was
+   //  (i != k) - player IDENTITY, not hostility - so two ALLIES each waited
+   //  for the other to leave and the castle never changed hands. That whole
+   //  family is gone; the engine has no such edge case.
+   //  Identical to the system in zpblacksea.xs.
+   // ------------------------------------------------------------------
 
-      rmSwitchToTrigger(rmTriggerID("ConvertKotH_Player"+k));
-      rmAddTriggerCondition("Units in Area");
-      rmSetTriggerConditionParam("DstObject",""+kothCastleMod);
+   //  FOLLOWERS - no logic, they only read who owns the castle. Exactly one
+   //  player can own it, so exactly one of these can ever be true: they need
+   //  no team test and cannot oscillate. AutoConvert converts ONLY the object
+   //  carrying the action, so the city-state flags need this to follow it.
+   for (k=1; <= cNumberNonGaiaPlayers) {
+      rmCreateTrigger("FollowKotH_Player"+k);
+   }
+   for (k=1; <= cNumberNonGaiaPlayers) {
+      rmSwitchToTrigger(rmTriggerID("FollowKotH_Player"+k));
+      rmAddTriggerCondition("Units Owned");
       rmSetTriggerConditionParamInt("Player",k);
-      rmSetTriggerConditionParamInt("Dist",25);
-      rmSetTriggerConditionParam("UnitType","AbstractWarShip");
-      rmSetTriggerConditionParam("Op",">=");
-      rmSetTriggerConditionParamFloat("Count",1);
-      for (i=1; <= cNumberNonGaiaPlayers) {
-         if (i != k){
-            rmAddTriggerCondition("Units in Area");
-            rmSetTriggerConditionParam("DstObject",""+kothCastleMod);
-            rmSetTriggerConditionParamInt("Player",i);
-            rmSetTriggerConditionParamInt("Dist",25);
-            rmSetTriggerConditionParam("UnitType","AbstractWarShip");
-            rmSetTriggerConditionParam("Op","==");
-            rmSetTriggerConditionParamFloat("Count",0);
-         }
-      }
-      rmAddTriggerEffect("Convert");
-      rmSetTriggerEffectParam("SrcObject",""+kothCastleMod);
-      rmSetTriggerEffectParamInt("PlayerID",k);
+      rmSetTriggerConditionParam("SrcObject",""+kothCastleMod);
       for (i=0; <= cNumberNonGaiaPlayers) {
          rmAddTriggerEffect("Convert Units in Area");
          rmSetTriggerEffectParam("SrcObject",""+kothCastleMod);
@@ -1070,11 +1088,22 @@ if (rmGetIsKOTH()){
          rmSetTriggerEffectParamInt("TrgPlayer",k);
          rmSetTriggerEffectParam("UnitType","zpCityStateFlag");
          rmSetTriggerEffectParamInt("Dist",15);
+         // The lighthouse prop follows the castle too, so the tower reads as
+         // part of the captured fort instead of staying gaia. It sits 9.75
+         // from the castle - inside Dist 15, same as the flags at 12.9 - and
+         // carries ForceUpdateVisualWhenCnverted.
+         rmAddTriggerEffect("Convert Units in Area");
+         rmSetTriggerEffectParam("SrcObject",""+kothCastleMod);
+         rmSetTriggerEffectParamInt("SrcPlayer",i);
+         rmSetTriggerEffectParamInt("TrgPlayer",k);
+         rmSetTriggerEffectParam("UnitType","zpPropWaterTower");
+         rmSetTriggerEffectParamInt("Dist",15);
       }
+      // arm the sister followers so the NEXT owner change is caught
       for (i=1; <= cNumberNonGaiaPlayers) {
          if (i != k){
             rmAddTriggerEffect("Fire Event");
-            rmSetTriggerEffectParamInt("EventID", rmTriggerID("ConvertKotH_Player"+i));
+            rmSetTriggerEffectParamInt("EventID", rmTriggerID("FollowKotH_Player"+i));
          }
       }
       rmAddTriggerEffect("Play Soundset");
@@ -1125,7 +1154,7 @@ if (rmGetIsKOTH()){
       rmSetTriggerEffectParam("Name","VictoryCounter"+i);
       rmSetTriggerEffectParamInt("Start", victoryCountDown);
       rmSetTriggerEffectParamInt("Stop",0);
-      rmSetTriggerEffectParam("Msg","{303290}"); // Universal text for all players
+      rmSetTriggerEffectParam("Msg","{503290}"); // Universal text for all players
       rmSetTriggerEffectParamInt("Event", rmTriggerID("TeamVictory"+i));
       rmAddTriggerEffect("ZP Set Tech Status (XS)");
       rmSetTriggerEffectParamInt("PlayerID",1);
@@ -1333,6 +1362,32 @@ rmSetTriggerLoop(false);
 	}
 
 	for (k=1; <= cNumberNonGaiaPlayers) {
+	rmCreateTrigger("Activate Consulate Korea"+k);
+	rmAddTriggerCondition("ZP Player Civilization");
+	rmSetTriggerConditionParamInt("Player",k);
+	rmSetTriggerConditionParam("Civilization","zpKoreans");
+	rmAddTriggerCondition("ZP Tech Researching (XS)");
+	rmSetTriggerConditionParam("TechID","cTechzpPickConsulateTechAvailable"); //operator
+	rmSetTriggerConditionParamInt("PlayerID",k);
+	rmAddTriggerEffect("ZP Set Tech Status (XS)");
+	rmSetTriggerEffectParamInt("PlayerID",k);
+	rmSetTriggerEffectParam("TechID","cTechzpTurnConsulateOnKorean"); //operator
+	rmSetTriggerEffectParamInt("Status",2);
+	rmAddTriggerEffect("ZP Set Tech Status (XS)");
+	rmSetTriggerEffectParamInt("PlayerID",k);
+	rmSetTriggerEffectParam("TechID","cTechzpBigButtonResearchDecrease"); //operator
+	rmSetTriggerEffectParamInt("Status",2);
+	rmAddTriggerEffect("ZP Pick Consulate Tech");
+	rmSetTriggerEffectParamInt("Player",k);
+	rmAddTriggerEffect("Fire Event");
+	rmSetTriggerEffectParamInt("EventID", rmTriggerID("Cheat_Returner"+k));
+	rmSetTriggerPriority(4);
+	rmSetTriggerActive(false);
+	rmSetTriggerRunImmediately(true);
+	rmSetTriggerLoop(true);
+	}
+
+	for (k=1; <= cNumberNonGaiaPlayers) {
 	rmCreateTrigger("Activate Consulate China"+k);
 	rmAddTriggerCondition("ZP Player Civilization");
 	rmSetTriggerConditionParamInt("Player",k);
@@ -1477,6 +1532,8 @@ rmSetTriggerEffectParam("TechID","cTechzpIsPirateMap"); //operator
 rmSetTriggerEffectParamInt("Status",2);
 rmAddTriggerEffect("Fire Event");
 rmSetTriggerEffectParamInt("EventID", rmTriggerID("Activate_Consulate_Japan"+k));
+rmAddTriggerEffect("Fire Event");
+rmSetTriggerEffectParamInt("EventID", rmTriggerID("Activate_Consulate_Korea"+k));
 rmAddTriggerEffect("Fire Event");
 rmSetTriggerEffectParamInt("EventID", rmTriggerID("Activate_Consulate_China"+k));
 rmAddTriggerEffect("Fire Event");
@@ -2825,6 +2882,15 @@ rmSetTriggerActive(true);
 rmSetTriggerRunImmediately(true);
 rmSetTriggerLoop(false);
 }
+
+// Cliff unloading on: vanilla trigger effect added by the 2026-10-20 game update
+rmCreateTrigger("Cliff Unloading");
+rmAddTriggerEffect("Scenario: Enable Cliff Unloading");
+rmSetTriggerEffectParam("Enable", "true");
+rmSetTriggerPriority(4);
+rmSetTriggerActive(true);
+rmSetTriggerRunImmediately(true);
+rmSetTriggerLoop(false);
 
 
 // Testing

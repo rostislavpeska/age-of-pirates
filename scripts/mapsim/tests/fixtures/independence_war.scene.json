@@ -2,7 +2,7 @@
  "map": "independence_war",
  "snapshot": {
   "file": "independence_war.snapshot.xs",
-  "sha256": "d1511d089a4306e06d76ad697724f3a1465f4f0240f54cde0565a484909bc51c",
+  "sha256": "88261599d7546510d95a8586b49ec68e60456757b8cdd8a401b4ce3bd617deda",
   "lines": 2919
  },
  "config": {
@@ -148,6 +148,7 @@
    "creates_land": true,
    "coherence": 1.0,
    "smooth_distance": 6,
+   "height_blend": 2.0,
    "obey_world_circle": false,
    "constraints": [
     "greatLakesConstraint",
@@ -170,6 +171,7 @@
    "creates_land": true,
    "coherence": 1.0,
    "smooth_distance": 6,
+   "height_blend": 2.0,
    "obey_world_circle": false,
    "constraints": [
     "greatLakesConstraint",
@@ -241,6 +243,7 @@
    "creates_land": true,
    "coherence": 1.0,
    "smooth_distance": 15,
+   "height_blend": 2.0,
    "obey_world_circle": false,
    "cliff_type": null,
    "notes": "harbour flat - classic area since the cliff conversion (mix newengland_grass, height blend 2); classPlateau kept to hold forests off the aprons"
@@ -262,6 +265,7 @@
    "creates_land": true,
    "coherence": 1.0,
    "smooth_distance": 15,
+   "height_blend": 2.0,
    "obey_world_circle": false,
    "cliff_type": null,
    "notes": "harbour flat - classic area since the cliff conversion (mix newengland_grass, height blend 2); classPlateau kept to hold forests off the aprons"
@@ -283,6 +287,7 @@
    "creates_land": true,
    "coherence": 1.0,
    "smooth_distance": 15,
+   "height_blend": 2.0,
    "obey_world_circle": false,
    "cliff_type": null,
    "notes": "harbour flat - classic area since the cliff conversion (mix newengland_grass, height blend 2); classPlateau kept to hold forests off the aprons"
@@ -304,6 +309,7 @@
    "creates_land": true,
    "coherence": 1.0,
    "smooth_distance": 15,
+   "height_blend": 2.0,
    "obey_world_circle": false,
    "cliff_type": null,
    "notes": "harbour flat - classic area since the cliff conversion (mix newengland_grass, height blend 2); classPlateau kept to hold forests off the aprons"
@@ -322,6 +328,7 @@
    "creates_land": true,
    "coherence": 1.0,
    "smooth_distance": 6,
+   "height_blend": 2.0,
    "obey_world_circle": false,
    "constraints": [
     "avoidWater5",
@@ -343,6 +350,7 @@
    "creates_land": true,
    "coherence": 1.0,
    "smooth_distance": 6,
+   "height_blend": 2.0,
    "obey_world_circle": false,
    "constraints": [
     "avoidWater5",
@@ -364,6 +372,7 @@
    "creates_land": true,
    "coherence": 1.0,
    "smooth_distance": 15,
+   "height_blend": 2.0,
    "obey_world_circle": false,
    "notes": "runtime-located at the pirate controller; literal anchor curated"
   },
@@ -381,6 +390,7 @@
    "creates_land": true,
    "coherence": 1.0,
    "smooth_distance": 15,
+   "height_blend": 2.0,
    "obey_world_circle": false,
    "notes": "runtime-located at the pirate controller; literal anchor curated"
   },
@@ -398,6 +408,7 @@
    "creates_land": true,
    "coherence": 0.8,
    "smooth_distance": 15,
+   "height_blend": 2.0,
    "notes": "warnFailure false"
   },
   {
@@ -414,6 +425,7 @@
    "creates_land": true,
    "coherence": 0.8,
    "smooth_distance": 15,
+   "height_blend": 2.0,
    "notes": "warnFailure false"
   },
   {
@@ -430,6 +442,7 @@
    "creates_land": true,
    "coherence": 0.8,
    "smooth_distance": 15,
+   "height_blend": 2.0,
    "notes": "warnFailure false"
   },
   {
@@ -446,6 +459,7 @@
    "creates_land": true,
    "coherence": 0.8,
    "smooth_distance": 15,
+   "height_blend": 2.0,
    "notes": "warnFailure false"
   },
   {
@@ -462,6 +476,7 @@
    "creates_land": true,
    "coherence": 0.8,
    "smooth_distance": 15,
+   "height_blend": 2.0,
    "notes": "warnFailure false"
   },
   {
@@ -478,6 +493,7 @@
    "creates_land": true,
    "coherence": 0.8,
    "smooth_distance": 15,
+   "height_blend": 2.0,
    "notes": "warnFailure false"
   },
   {
@@ -763,10 +779,9 @@
    ],
    "terrain_affinity": "either",
    "category": "generic",
-   "notes": "grouping footprint 40x14 tiles; class classPlateau",
+   "notes": "grouping footprint 40x14 tiles; class classPlateau (zpBridgeFace shim removed 2026-08-10: type semantics come from the grouping units now)",
    "classes": [
-    "classPlateau",
-    "zpBridgeFace"
+    "classPlateau"
    ],
    "footprint_tiles": [
     40,
@@ -2046,16 +2061,16 @@
    "line": 211
   },
   "avoidBridge": {
-   "kind": "class_distance",
-   "class": "zpBridgeFace",
+   "kind": "type_distance",
    "distance_m": 15.0,
-   "line": 236
+   "line": 236,
+   "type": "zpBridgeFace"
   },
   "avoidBridgeLong": {
-   "kind": "class_distance",
-   "class": "zpBridgeFace",
+   "kind": "type_distance",
    "distance_m": 70.0,
-   "line": 237
+   "line": 237,
+   "type": "zpBridgeFace"
   },
   "avoidWater5": {
    "kind": "terrain",
@@ -2152,28 +2167,28 @@
    "line": 196
   },
   "avoidTradeSockets": {
-   "kind": "class_distance",
-   "class": "sockettraderoute",
+   "kind": "type_distance",
    "distance_m": 8.0,
-   "line": 198
+   "line": 198,
+   "type": "sockettraderoute"
   },
   "avoidSocket": {
-   "kind": "class_distance",
-   "class": "SocketTradeRoute",
+   "kind": "type_distance",
    "distance_m": 10.0,
-   "line": 212
+   "line": 212,
+   "type": "SocketTradeRoute"
   },
   "avoidSocketLong": {
-   "kind": "class_distance",
-   "class": "Socket",
+   "kind": "type_distance",
    "distance_m": 40.0,
-   "line": 214
+   "line": 214,
+   "type": "Socket"
   },
   "avoidEstate": {
-   "kind": "class_distance",
-   "class": "zpNativeHouseWesternVillageB",
+   "kind": "type_distance",
    "distance_m": 30.0,
-   "line": 220
+   "line": 220,
+   "type": "zpNativeHouseWesternVillageB"
   },
   "avoidNuggets": {
    "kind": "opaque",

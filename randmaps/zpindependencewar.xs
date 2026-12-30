@@ -111,6 +111,19 @@ void main(void)
 
 	chooseMercs();
 
+	// ____________________ LOCAL MERCENARIES ____________________
+	// owner 2026-10-06: the War of Independence (1775-1783); Paris / Venice pattern, outlaws by rmEnableOutlaw
+	rmDisableDefaultMercs(true);
+	rmDisableCivTypeMercRestriction(true);
+	rmEnableMerc("MercJaeger", -1);              // Hessian Jaeger: Britain hired about 30,000 German troops
+	rmEnableMerc("MercHighlander", -1);          // the Highland regiments (Fraser's 71st, the Black Watch)
+	rmEnableMerc("deMercBrigadier", -1);         // Irish Brigadier: Dillon's Irish regiment, Savannah 1779 (French side)
+	rmEnableMerc("MercFusilier", -1);            // Rochambeau's French regulars (1780-81)
+	rmEnableOutlaw("deSaloonOwlhoot");           // American outlaws (owner: 'more American ... like Owlhoot, maybe Desperado')
+	rmEnableOutlaw("deSaloonDesperado");
+
+	rmSetOceanReveal(true);
+
 	// Corner constraint.
 	rmSetWorldCircleConstraint(true);
 
@@ -300,25 +313,33 @@ void main(void)
 	rmSetObjectDefMinDistance(loneSocketID4, 0.0);
 	rmSetObjectDefMaxDistance(loneSocketID4, 0.5);
 
+	// the harbour guard nuggets stay on walkable land (owner 2026-10-05: 'The nugget guarding the harbour is spawning
+	// sometimes directly in the water and such harbour can then NOT be captured'): 2 m off water and cliffs, and the ring
+	// reaches 12 m so a land spot always exists - a nugget that fails to place leaves its harbour uncapturable too
+	int harbourNuggetAvoidWater = rmCreateTerrainDistanceConstraint("harbour nugget avoid water", "Land", false, 2.0);
 	int loneNuggetID1=rmCreateObjectDef("nuggets to dock Trade Posts1");
 	rmAddObjectDefItem(loneNuggetID1, "Nugget", 1, 0.0);
 	rmSetObjectDefMinDistance(loneNuggetID1, 4.0);
-	rmSetObjectDefMaxDistance(loneNuggetID1, 6.0);
+	rmSetObjectDefMaxDistance(loneNuggetID1, 12.0);
+	rmAddObjectDefConstraint(loneNuggetID1, harbourNuggetAvoidWater);
 
 	int loneNuggetID2=rmCreateObjectDef("nuggets to dock Trade Posts2");
 	rmAddObjectDefItem(loneNuggetID2, "Nugget", 1, 0.0);
 	rmSetObjectDefMinDistance(loneNuggetID2, 4.0);
-	rmSetObjectDefMaxDistance(loneNuggetID2, 6.0);
+	rmSetObjectDefMaxDistance(loneNuggetID2, 12.0);
+	rmAddObjectDefConstraint(loneNuggetID2, harbourNuggetAvoidWater);
 
 	int loneNuggetID3=rmCreateObjectDef("nuggets to dock Trade Posts3");
 	rmAddObjectDefItem(loneNuggetID3, "Nugget", 1, 0.0);
 	rmSetObjectDefMinDistance(loneNuggetID3, 4.0);
-	rmSetObjectDefMaxDistance(loneNuggetID3, 6.0);
+	rmSetObjectDefMaxDistance(loneNuggetID3, 12.0);
+	rmAddObjectDefConstraint(loneNuggetID3, harbourNuggetAvoidWater);
 
 	int loneNuggetID4=rmCreateObjectDef("nuggets to dock Trade Posts4");
 	rmAddObjectDefItem(loneNuggetID4, "Nugget", 1, 0.0);
 	rmSetObjectDefMinDistance(loneNuggetID4, 4.0);
-	rmSetObjectDefMaxDistance(loneNuggetID4, 6.0);
+	rmSetObjectDefMaxDistance(loneNuggetID4, 12.0);
+	rmAddObjectDefConstraint(loneNuggetID4, harbourNuggetAvoidWater);
 
 	// River trade route - Elbe's route, flipped 180 degrees. It comes down the
 	// channel, runs a circuit around the gulf and goes back up the channel.
@@ -379,6 +400,13 @@ void main(void)
 	// Additional Constraints - based on dansil original constraints
 	int cityConstraint = rmCreateBoxConstraint("stay in the city", 0.2, 0.0, 0.8, 1.0);
 
+	// One-direction water gating. The gulf (low z) is the only home for
+	// whales and wreck treasures; naval spawn flags may use the channel but
+	// never the water past the bridge line at z=0.88. Fish are deliberately
+	// exempt - the river stays fishable.
+	int gulfWaterOnly = rmCreateBoxConstraint("gulf water only", 0.0, 0.0, 1.0, 0.34);
+	int belowBridgeWater = rmCreateBoxConstraint("below bridge water", 0.0, 0.0, 1.0, 0.86);
+
 	int classPatch = rmDefineClass("patch");
 	int avoidPatch = rmCreateClassDistanceConstraint("avoid patch", rmClassID("patch"), 22.0);
 	int avoidPlateauShort = rmCreateClassDistanceConstraint("avoid patch 1", rmClassID("classPlateau"), 1.0);
@@ -405,7 +433,6 @@ void main(void)
 	rmAddAreaToClass(riverArea1, classGreatLake);
 	rmAddAreaInfluenceSegment(riverArea1, 0.5, 1.0, 0.5, 0.5);
 	rmSetAreaObeyWorldCircleConstraint(riverArea1, false);
-	rmSetAreaReveal(riverArea1, 1);
 	rmBuildArea(riverArea1);
 
 	int centralLake = rmCreateArea("centralLake");
@@ -423,7 +450,6 @@ void main(void)
 	rmSetAreaCoherence(centralLake , 0.8);
 	rmSetAreaElevationVariation(centralLake, 0.0);
 	rmAddAreaToClass(centralLake, classDeepWater);
-	rmSetAreaReveal(centralLake, 1);
 	rmBuildArea(centralLake);
 
 	// Player landmasses
@@ -469,7 +495,7 @@ void main(void)
 	rmSetAreaLocation(bridgeDockEast, bridgeX+rmXTilesToFraction(22), bridgeZ);
 	rmSetAreaCoherence(bridgeDockEast, 1.0);
 	rmSetAreaBaseHeight(bridgeDockEast, 3.0);
-	rmSetAreaCliffType(bridgeDockEast, "ZP Elbe Cliff");
+	rmSetAreaCliffType(bridgeDockEast, "New England");
 	rmSetAreaCliffEdge(bridgeDockEast, 1, 1.0, 0.1, 1.0, 0);
 	rmSetAreaCliffHeight(bridgeDockEast, 0, 0.0, 1.0);
 	rmAddAreaToClass(bridgeDockEast , rmClassID("classPlateau"));
@@ -481,7 +507,7 @@ void main(void)
 	rmSetAreaLocation(bridgeDockWest, bridgeX-rmXTilesToFraction(22), bridgeZ);
 	rmSetAreaCoherence(bridgeDockWest, 1.0);
 	rmSetAreaBaseHeight(bridgeDockWest, 3.0);
-	rmSetAreaCliffType(bridgeDockWest, "ZP Elbe Cliff");
+	rmSetAreaCliffType(bridgeDockWest, "New England");
 	rmSetAreaCliffEdge(bridgeDockWest, 1, 1.0, 0.1, 1.0, 0);
 	rmSetAreaCliffHeight(bridgeDockWest, 0, 0.0, 1.0);
 	rmAddAreaToClass(bridgeDockWest , rmClassID("classPlateau"));
@@ -666,7 +692,7 @@ void main(void)
 	rmPlaceGroupingAtLoc(piratesVillageID1, 0, rmXMetersToFraction(xsVectorGetX(pirateControllerLoc1)), rmZMetersToFraction(xsVectorGetZ(pirateControllerLoc1)), 1);
 	rmEchoInfo("pirate village 1 placed");
 
-	int piratesVillageID2 = rmCreateGrouping("pirate city 2", "Pirate_Village06");
+	int piratesVillageID2 = rmCreateGrouping("pirate city 2", "pirate_village04");
 	rmSetGroupingMinDistance(piratesVillageID2, 0.00);
 	rmSetGroupingMaxDistance(piratesVillageID2, 0.00);
 
@@ -1030,6 +1056,12 @@ void main(void)
 	int eastTeam = 0;
 	if (spawnSwitch == 1)
 		eastTeam = 1;
+	// Fake Frouping to fix the auto-grouping TC bug
+	// (user 2026-09-24) RIGHT BEFORE the first player's start units / start grouping - it prevents the player-selection bug; water is fine (.claude/skills/rm-players)
+	int fakeGroupingLock = rmCreateObjectDef("fake grouping lock");
+	rmAddObjectDefItem(fakeGroupingLock, "zpSPCWaterSpawnPoint", 20, 4.0);
+	rmPlaceObjectDefAtLoc(fakeGroupingLock, 0, 0.5, 0.5);
+
 	if (useForts == 1)
 	{
 		// Slot tables. 1v1 ONLY: mirror-symmetric face-off straight across the
@@ -1279,6 +1311,7 @@ void main(void)
 		rmAddClosestPointConstraint(flagVsFlag);
 		rmAddClosestPointConstraint(flagLand);
 		rmAddClosestPointConstraint(avoidBridgeLong);
+		rmAddClosestPointConstraint(belowBridgeWater);
 		vector closestPoint = rmFindClosestPointVector(TCLoc, rmXFractionToMeters(1.0));
 
 		// Place resources
@@ -1445,6 +1478,7 @@ void main(void)
 	rmAddObjectDefConstraint(nuggetWater, ObjectAvoidTradeRoute);
 	rmAddObjectDefConstraint(nuggetWater, avoidNuggetWater2);
 	rmAddObjectDefConstraint(nuggetWater, playerEdgeConstraint);
+	rmAddObjectDefConstraint(nuggetWater, gulfWaterOnly);
 	rmPlaceObjectDefPerPlayer(nuggetWater, false, 1);
 
 	int nuggetWaterHard = rmCreateObjectDef("nugget water hard");
@@ -1456,6 +1490,7 @@ void main(void)
 	rmAddObjectDefConstraint(nuggetWaterHard, ObjectAvoidTradeRoute);
 	rmAddObjectDefConstraint(nuggetWaterHard, avoidNuggetWater);
 	rmAddObjectDefConstraint(nuggetWaterHard, playerEdgeConstraint);
+	rmAddObjectDefConstraint(nuggetWaterHard, gulfWaterOnly);
 	rmPlaceObjectDefPerPlayer(nuggetWaterHard, false, 1);
 
 	// Place some extra deer herds.
@@ -1547,12 +1582,26 @@ void main(void)
 	rmAddObjectDefConstraint(fishID, fishLand);
 	rmPlaceObjectDefAtLoc(fishID, 0, 0.5, 0.5, 50+10*cNumberNonGaiaPlayers);
 
+	// Fish economy boost: tarpon schools alongside the cod, same species set
+	// as vanilla New England/Carolina (FishCod, FishTarpon, MinkeWhale).
+	// No gulf constraint on purpose - fish are allowed in the river.
+	int avoidFish2=rmCreateTypeDistanceConstraint("fish v fish tarpon", "FishTarpon", 10.0);
+	int fish2ID=rmCreateObjectDef("fish 2");
+	rmAddObjectDefItem(fish2ID, "FishTarpon", 1, 0.0);
+	rmSetObjectDefMinDistance(fish2ID, 0.0);
+	rmSetObjectDefMaxDistance(fish2ID, rmXFractionToMeters(0.45));
+	rmAddObjectDefConstraint(fish2ID, avoidFish1);
+	rmAddObjectDefConstraint(fish2ID, avoidFish2);
+	rmAddObjectDefConstraint(fish2ID, fishLand);
+	rmPlaceObjectDefAtLoc(fish2ID, 0, 0.5, 0.5, 30+10*cNumberNonGaiaPlayers);
+
 	int whaleID=rmCreateObjectDef("whale");
 	rmAddObjectDefItem(whaleID, "MinkeWhale", 1, 0.0);
 	rmSetObjectDefMinDistance(whaleID, 0.0);
 	rmSetObjectDefMaxDistance(whaleID, rmXFractionToMeters(0.5));
 	rmAddObjectDefConstraint(whaleID, whaleVsWhaleID);
 	rmAddObjectDefConstraint(whaleID, whaleLand);
+	rmAddObjectDefConstraint(whaleID, gulfWaterOnly);
 	rmPlaceObjectDefAtLoc(whaleID, 0, 0.5, 0.5, 4*cNumberNonGaiaPlayers);
 
 	// VILLAGE TREES
@@ -1579,8 +1628,8 @@ void main(void)
 	int loneHarbourNuggetID3 = rmGetUnitPlaced(loneNuggetID3, 0);
 	int loneHarbourNuggetID4 = rmGetUnitPlaced(loneNuggetID4, 0);
 
-	// zpSocketPirates is the LAST unit inside both village groupings (29 units
-	// in pirate_village05, 26 in Pirate_Village06). Unit ids are consecutive in
+	// zpSocketPirates is the LAST unit inside both village groupings (44 units
+	// in pirate_village05 and pirate_village04, which are identical). Unit ids are consecutive in
 	// placement order and the second controller is the last unit placed before
 	// the villages, so the sockets sit at fixed offsets from it - same
 	// consecutive-id idiom as the loneHarbour +1 lookups above.
@@ -1621,11 +1670,11 @@ void main(void)
 	for (x=1; <= cNumberNonGaiaPlayers) {
 		rmAddTriggerEffect("ZP Set Tech Status (XS)");
 		rmSetTriggerEffectParamInt("PlayerID",x);
-		rmSetTriggerEffectParam("TechID","cTechzpColonialEstateNativeSetup"); //operator
+		rmSetTriggerEffectParam("TechID","cTechzpLockShipCapture"); // ships capture nothing: ConvertsHerds off (zpLockShipCapture)
 		rmSetTriggerEffectParamInt("Status",2);
 		rmAddTriggerEffect("ZP Set Tech Status (XS)");
 		rmSetTriggerEffectParamInt("PlayerID",x);
-		rmSetTriggerEffectParam("TechID","cTechzpIndependenceWarSetup"); //operator
+		rmSetTriggerEffectParam("TechID","cTechzpColonialEstateNativeSetup"); //operator
 		rmSetTriggerEffectParamInt("Status",2);
 		// Capturable-harbour resource crates: the naval unlock the engine
 		// auto-fires on vanilla water maps (Elbe rides it too) never fires
@@ -1633,6 +1682,12 @@ void main(void)
 		rmAddTriggerEffect("ZP Set Tech Status (XS)");
 		rmSetTriggerEffectParamInt("PlayerID",x);
 		rmSetTriggerEffectParam("TechID","cTechypTradeRouteCaptureable"); //operator
+		rmSetTriggerEffectParamInt("Status",2);
+	}
+	for (x=0; <= cNumberNonGaiaPlayers) {
+		rmAddTriggerEffect("ZP Set Tech Status (XS)");
+		rmSetTriggerEffectParamInt("PlayerID",x);
+		rmSetTriggerEffectParam("TechID","cTechzpIndependenceWarSetup"); //operator
 		rmSetTriggerEffectParamInt("Status",2);
 	}
 	rmAddTriggerEffect("Trade Route Set Level");
@@ -2280,7 +2335,7 @@ void main(void)
 	// Trading Post's owner and back to gaia when the post falls - and the
 	// 480 s countdown fires Team Victory; dropping below 4 stops the clock,
 	// the ON/OFF triggers re-arm each other. Counter text reuses the shared
-	// strings {302138}/{302139}.
+	// strings {502138}/{502139}.
 	int victoryCountDown = 600;
 
 	for(i = 1; < cNumberTeams+1){
@@ -2315,8 +2370,8 @@ void main(void)
 		rmSetTriggerEffectParamInt("EventID", rmTriggerID("Victory_Counter_OFF"+i));
 		rmAddTriggerEffect("Counter Set Text Team");
 		rmSetTriggerEffectParam("Name", "VictoryCounter"+i);
-		rmSetTriggerEffectParam("Msg", "{302138}");
-		rmSetTriggerEffectParam("EnemyMsg", "{302139}");
+		rmSetTriggerEffectParam("Msg", "{502138}");
+		rmSetTriggerEffectParam("EnemyMsg", "{502139}");
 		rmSetTriggerEffectParamInt("RefTeamID", i);
 		rmSetTriggerPriority(4);
 		rmSetTriggerActive(true);
@@ -2502,6 +2557,32 @@ void main(void)
 	}
 
 	for (k=1; <= cNumberNonGaiaPlayers) {
+		rmCreateTrigger("Activate Consulate Korea"+k);
+		rmAddTriggerCondition("ZP Player Civilization");
+		rmSetTriggerConditionParamInt("Player",k);
+		rmSetTriggerConditionParam("Civilization","zpKoreans");
+		rmAddTriggerCondition("ZP Tech Researching (XS)");
+		rmSetTriggerConditionParam("TechID","cTechzpPickConsulateTechAvailable"); //operator
+		rmSetTriggerConditionParamInt("PlayerID",k);
+		rmAddTriggerEffect("ZP Set Tech Status (XS)");
+		rmSetTriggerEffectParamInt("PlayerID",k);
+		rmSetTriggerEffectParam("TechID","cTechzpTurnConsulateOnKorean"); //operator
+		rmSetTriggerEffectParamInt("Status",2);
+		rmAddTriggerEffect("ZP Set Tech Status (XS)");
+		rmSetTriggerEffectParamInt("PlayerID",k);
+		rmSetTriggerEffectParam("TechID","cTechzpBigButtonResearchDecrease"); //operator
+		rmSetTriggerEffectParamInt("Status",2);
+		rmAddTriggerEffect("ZP Pick Consulate Tech");
+		rmSetTriggerEffectParamInt("Player",k);
+		rmAddTriggerEffect("Fire Event");
+		rmSetTriggerEffectParamInt("EventID", rmTriggerID("Cheat_Returner"+k));
+		rmSetTriggerPriority(4);
+		rmSetTriggerActive(false);
+		rmSetTriggerRunImmediately(true);
+		rmSetTriggerLoop(true);
+	}
+
+	for (k=1; <= cNumberNonGaiaPlayers) {
 		rmCreateTrigger("Activate Consulate China"+k);
 		rmAddTriggerCondition("ZP Player Civilization");
 		rmSetTriggerConditionParamInt("Player",k);
@@ -2586,7 +2667,7 @@ void main(void)
 		rmSetTriggerConditionParamInt("PlayerID",k);
 		rmAddTriggerEffect("ZP Set Tech Status (XS)");
 		rmSetTriggerEffectParamInt("PlayerID",k);
-		rmSetTriggerEffectParam("TechID","cTechzpTurnConsulateOffPirates"); //operator
+		rmSetTriggerEffectParam("TechID","cTechzpTurnConsulateOffPiratesIndependence"); //operator
 		rmSetTriggerEffectParamInt("Status",2);
 		rmAddTriggerEffect("ZP Set Tech Status (XS)");
 		rmSetTriggerEffectParamInt("PlayerID",k);
@@ -2754,6 +2835,116 @@ void main(void)
 	rmSetTriggerLoop(false);
 	}
 
+	// AI Revolutionary Fractions - mirrored from zpparis.xs, but for BOTH
+	// teams with side-specific persona sets. Once an AI player reaches the
+	// Industrial Age, a short timer elects one Colonial Estate persona from
+	// its side's set: attackers (team 0) draw Western / Sansculottes /
+	// Jewish - the Patriot picks that activate zpRevolutionAmerica on the
+	// xml side - defenders draw Hannover / Jesuit / PenalColony. Humans are
+	// excluded by the ZP PLAYER Human condition. The persona is baked per
+	// player at map generation (rmRandInt), same as zpparis.
+	//
+	// Timer and Execute both gate on cTechzpNativeColonialEstate, the
+	// estate's alliance shadow tech - the AI must actually own an estate
+	// trading post before it can elect a leader, exactly as zpparis gates
+	// its factions on cTechzpNativeSansculottes. Gating on the map setup
+	// tech instead would hand every AI a revolution leader for free.
+
+	for (k=1; <= cNumberNonGaiaPlayers) {
+		rmCreateTrigger("ZP_Iniciate_Revolution"+k);
+		rmCreateTrigger("ZP_Execute_Revolution"+k);
+		rmCreateTrigger("ZP_Timer_Revolution"+k);
+
+		rmSwitchToTrigger(rmTriggerID("ZP_Iniciate_Revolution"+k));
+		rmAddTriggerCondition("ZP PLAYER Human");
+		rmSetTriggerConditionParamInt("Player",k);
+		rmSetTriggerConditionParam("MyBool", "false");
+		rmAddTriggerCondition("ZP Tech Status Equals (XS)");
+		rmSetTriggerConditionParamInt("PlayerID",k);
+		rmSetTriggerConditionParam("TechID","cTechIndustrialize");
+		rmSetTriggerConditionParamInt("Status",2);
+		rmAddTriggerEffect("Fire Event");
+		rmSetTriggerEffectParamInt("EventID", rmTriggerID("ZP_Timer_Revolution"+k));
+		rmSetTriggerPriority(4);
+		rmSetTriggerActive(true);
+		rmSetTriggerRunImmediately(true);
+		rmSetTriggerLoop(false);
+
+		rmSwitchToTrigger(rmTriggerID("ZP_Timer_Revolution"+k));
+		rmAddTriggerCondition("Timer");
+		rmSetTriggerConditionParamInt("Param1",10);
+		rmAddTriggerCondition("ZP Tech Status Equals (XS)");
+		rmSetTriggerConditionParamInt("PlayerID",k);
+		rmSetTriggerConditionParam("TechID","cTechzpNativeColonialEstate");
+		rmSetTriggerConditionParamInt("Status",2);
+		rmAddTriggerEffect("Fire Event");
+		rmSetTriggerEffectParamInt("EventID", rmTriggerID("ZP_Execute_Revolution"+k));
+		rmSetTriggerPriority(4);
+		rmSetTriggerActive(false);
+		rmSetTriggerRunImmediately(true);
+		rmSetTriggerLoop(false);
+
+		rmSwitchToTrigger(rmTriggerID("ZP_Execute_Revolution"+k));
+		rmAddTriggerCondition("ZP Tech Status Equals (XS)");
+		rmSetTriggerConditionParamInt("PlayerID",k);
+		rmSetTriggerConditionParam("TechID","cTechzpNativeColonialEstate");
+		rmSetTriggerConditionParamInt("Status",2);
+
+		int revPersona=-1;
+		revPersona = rmRandInt(1,3);
+
+		if (rmGetPlayerTeam(k) == 0) {
+			if (revPersona==1)
+			{
+				rmAddTriggerEffect("ZP Set Tech Status (XS)");
+				rmSetTriggerEffectParamInt("PlayerID",k);
+				rmSetTriggerEffectParam("TechID","cTechzpConsulateEstateWestern"); //operator
+				rmSetTriggerEffectParamInt("Status",2);
+			}
+			if (revPersona==2)
+			{
+				rmAddTriggerEffect("ZP Set Tech Status (XS)");
+				rmSetTriggerEffectParamInt("PlayerID",k);
+				rmSetTriggerEffectParam("TechID","cTechzpConsulateEstateSansculottes"); //operator
+				rmSetTriggerEffectParamInt("Status",2);
+			}
+			if (revPersona==3)
+			{
+				rmAddTriggerEffect("ZP Set Tech Status (XS)");
+				rmSetTriggerEffectParamInt("PlayerID",k);
+				rmSetTriggerEffectParam("TechID","cTechzpConsulateEstateJewish"); //operator
+				rmSetTriggerEffectParamInt("Status",2);
+			}
+		}
+		if (rmGetPlayerTeam(k) != 0) {
+			if (revPersona==1)
+			{
+				rmAddTriggerEffect("ZP Set Tech Status (XS)");
+				rmSetTriggerEffectParamInt("PlayerID",k);
+				rmSetTriggerEffectParam("TechID","cTechzpConsulateEstateHannover"); //operator
+				rmSetTriggerEffectParamInt("Status",2);
+			}
+			if (revPersona==2)
+			{
+				rmAddTriggerEffect("ZP Set Tech Status (XS)");
+				rmSetTriggerEffectParamInt("PlayerID",k);
+				rmSetTriggerEffectParam("TechID","cTechzpConsulateEstateJesuit"); //operator
+				rmSetTriggerEffectParamInt("Status",2);
+			}
+			if (revPersona==3)
+			{
+				rmAddTriggerEffect("ZP Set Tech Status (XS)");
+				rmSetTriggerEffectParamInt("PlayerID",k);
+				rmSetTriggerEffectParam("TechID","cTechzpConsulateEstatePenalColony"); //operator
+				rmSetTriggerEffectParamInt("Status",2);
+			}
+		}
+		rmSetTriggerPriority(4);
+		rmSetTriggerActive(false);
+		rmSetTriggerRunImmediately(true);
+		rmSetTriggerLoop(false);
+	}
+
 	// Specific for human players
 
 	for(k=1; <= cNumberNonGaiaPlayers) {
@@ -2767,6 +2958,8 @@ void main(void)
 		rmSetTriggerEffectParamInt("Status",2);
 		rmAddTriggerEffect("Fire Event");
 		rmSetTriggerEffectParamInt("EventID", rmTriggerID("Activate_Consulate_Japan"+k));
+		rmAddTriggerEffect("Fire Event");
+		rmSetTriggerEffectParamInt("EventID", rmTriggerID("Activate_Consulate_Korea"+k));
 		rmAddTriggerEffect("Fire Event");
 		rmSetTriggerEffectParamInt("EventID", rmTriggerID("Activate_Consulate_China"+k));
 		rmAddTriggerEffect("Fire Event");
@@ -2796,8 +2989,8 @@ void main(void)
 			rmCreateTrigger("UniqueShip"+s+"TIMEPlr"+k);
 			rmCreateTrigger("BlackbTrain"+s+"ONPlr"+k);
 			rmCreateTrigger("BlackbTrain"+s+"OFFPlr"+k);
-			rmCreateTrigger("GraceTrain"+s+"ONPlr"+k);
-			rmCreateTrigger("GraceTrain"+s+"OFFPlr"+k);
+			rmCreateTrigger("JonesTrain"+s+"ONPlr"+k);
+			rmCreateTrigger("JonesTrain"+s+"OFFPlr"+k);
 			rmCreateTrigger("CaesarTrain"+s+"ONPlr"+k);
 			rmCreateTrigger("CaesarTrain"+s+"OFFPlr"+k);
 
@@ -2893,32 +3086,32 @@ void main(void)
 			rmSetTriggerRunImmediately(true);
 			rmSetTriggerLoop(false);
 
-			rmSwitchToTrigger(rmTriggerID("GraceTrain"+s+"ONPlr"+k));
+			rmSwitchToTrigger(rmTriggerID("JonesTrain"+s+"ONPlr"+k));
 			rmAddTriggerCondition("Units in Area");
 			rmSetTriggerConditionParam("DstObject",""+pirateSocketID);
 			rmSetTriggerConditionParamInt("Player",k);
-			rmSetTriggerConditionParam("UnitType","zpSPCBlackPearlProxy");
+			rmSetTriggerConditionParam("UnitType","zpSPCBonhommeRichardProxy");
 			rmSetTriggerConditionParamInt("Dist",35);
 			rmSetTriggerConditionParam("Op",">=");
 			rmSetTriggerConditionParamInt("Count",1);
 			rmAddTriggerEffect("ZP Set Tech Status (XS)");
 			rmSetTriggerEffectParamInt("PlayerID",k);
-			rmSetTriggerEffectParam("TechID","cTechzpTrainBlackPearl"+s); //operator
+			rmSetTriggerEffectParam("TechID","cTechzpTrainBonhommeRichard"+s); //operator
 			rmSetTriggerEffectParamInt("Status",2);
 			rmAddTriggerEffect("Fire Event");
 			rmSetTriggerEffectParamInt("EventID", rmTriggerID("UniqueShip"+s+"TIMEPlr"+k));
 			rmAddTriggerEffect("Fire Event");
-			rmSetTriggerEffectParamInt("EventID", rmTriggerID("GraceTrain"+s+"OFFPlr"+k));
+			rmSetTriggerEffectParamInt("EventID", rmTriggerID("JonesTrain"+s+"OFFPlr"+k));
 			rmSetTriggerPriority(4);
 			rmSetTriggerActive(false);
 			rmSetTriggerRunImmediately(true);
 			rmSetTriggerLoop(false);
 
-			rmSwitchToTrigger(rmTriggerID("GraceTrain"+s+"OFFPlr"+k));
+			rmSwitchToTrigger(rmTriggerID("JonesTrain"+s+"OFFPlr"+k));
 			rmAddTriggerCondition("Timer ms");
 			rmSetTriggerConditionParamInt("Param1",1200);
 			rmAddTriggerEffect("Fire Event");
-			rmSetTriggerEffectParamInt("EventID", rmTriggerID("GraceTrain"+s+"ONPlr"+k));
+			rmSetTriggerEffectParamInt("EventID", rmTriggerID("JonesTrain"+s+"ONPlr"+k));
 			rmSetTriggerPriority(4);
 			rmSetTriggerActive(false);
 			rmSetTriggerRunImmediately(true);
@@ -2986,7 +3179,7 @@ void main(void)
 			rmAddTriggerEffect("Fire Event");
 			rmSetTriggerEffectParamInt("EventID", rmTriggerID("BlackbTrain"+s+"ONPlr"+k));
 			rmAddTriggerEffect("Fire Event");
-			rmSetTriggerEffectParamInt("EventID", rmTriggerID("GraceTrain"+s+"ONPlr"+k));
+			rmSetTriggerEffectParamInt("EventID", rmTriggerID("JonesTrain"+s+"ONPlr"+k));
 			rmAddTriggerEffect("Fire Event");
 			rmSetTriggerEffectParamInt("EventID", rmTriggerID("CaesarTrain"+s+"ONPlr"+k));
 			rmSetTriggerPriority(4);
@@ -3012,7 +3205,7 @@ void main(void)
 			rmAddTriggerEffect("Disable Trigger");
 			rmSetTriggerEffectParamInt("EventID", rmTriggerID("BlackbTrain"+s+"ONPlr"+k));
 			rmAddTriggerEffect("Disable Trigger");
-			rmSetTriggerEffectParamInt("EventID", rmTriggerID("GraceTrain"+s+"ONPlr"+k));
+			rmSetTriggerEffectParamInt("EventID", rmTriggerID("JonesTrain"+s+"ONPlr"+k));
 			rmAddTriggerEffect("Disable Trigger");
 			rmSetTriggerEffectParamInt("EventID", rmTriggerID("CaesarTrain"+s+"ONPlr"+k));
 			rmSetTriggerPriority(4);
@@ -3049,7 +3242,7 @@ void main(void)
 	{
 		rmAddTriggerEffect("ZP Set Tech Status (XS)");
 		rmSetTriggerEffectParamInt("PlayerID",k);
-		rmSetTriggerEffectParam("TechID","cTechzpConsulatePiratesGrace"); //operator
+		rmSetTriggerEffectParam("TechID","cTechzpConsulatePiratesJones"); //operator
 		rmSetTriggerEffectParamInt("Status",2);
 	}
 	if (pirateCaptain==3)
