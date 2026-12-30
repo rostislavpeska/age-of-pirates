@@ -168,7 +168,11 @@ class Start:
         """[(age, technology, effect)] of everything that ran up to an age and names the unit or one of its types"""
         names = {low(unit)} | (self.data.types(unit) if types is None else types)
         found = sorted({i for n in names for i in self._by_target.get(n, ()) if self.log[i][0] <= age})
-        return [self.log[i] for i in found]
+        return [self.log[i] for i in found if not self._undone(self.log[i][1], age)]
+
+    def _undone(self, tech, age):
+        """a few technologies take their effects back when a later age closes them; their flag says so"""
+        return self.status_at(tech, age) != 'active' and any(low(f.text) == 'deforceunapplyifactive' for f in self.data.techs[tech].findall('flag'))
 
     def unit(self, name, age, extra=()):
         """a unit at an age; age -1 is the bare record. extra: technologies on top, for example the one that built a wonder"""
@@ -299,7 +303,7 @@ class Unit:
         if key not in self.value:
             if not new or how not in ('absolute', 'assign', 'override'):
                 return                       # a share of nothing stays nothing
-            self.value[key] = self.base[key] = 0.0
+            self.value[key] = self.base[key] = 1.0 if key[0] == 'bonus' else 0.0      # no bonus against somebody means full damage, not none
         if how == 'assign':
             self.value[key] = amount
         elif how == 'override':

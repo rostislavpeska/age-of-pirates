@@ -99,6 +99,9 @@ China, India, Khmer where the map has it, and Korea. Korea's switcher is
 - Istanbul is the exception: one per-player loop holds all its triggers. They are
   declared first and filled in later, so Korea's switcher there is a declaration
   line plus a body inside that loop, after Japan's.
+- The Unknown (`game/randmaps/zpunknown.xs`) has no switchers. The rule `Human_Features` in the effect
+  `ZP Native AutoSetup: 00 General` (`data/trigger/triggerdata.xml`) does the same for China, India, Japan and,
+  since 29 December 2026, Korea. Korea is compared by name (`kbGetCivName`): the constant exists only with the add-on.
 - The ten game-folder copies that matched a repo map got the same text. The
   older copies in the game folder were left as they are.
 

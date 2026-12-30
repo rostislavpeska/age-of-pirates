@@ -3,17 +3,21 @@
   guide   LOGO.png GUIDE.png [--size 1024x1536] [--top 130] [--width 880]
   cutout  PAINTED.png OUT.png [--rows Y0,Y1]        flat blue becomes transparent, soft edges and shadows stay
   compose SCREEN OUT.jpg|png --place LAYER.png,X,Y,W [--place ...] [--shadow .55]   X, Y, W in screenshot pixels
+  columns OUT.png LEFT MIDDLE RIGHT [--template T.png]   three pictures behind the three columns of the big logo.
+          A picture is PATH or PATH,X,Y or PATH,X,Y,ZOOM: the point of the picture (percent) that the column shows in its middle
 
 Reuse search 2026-12-24 (journal 2026-12-24-claude-10): no banner or logo compositor existed.
 """
 import argparse
+import pathlib
 import sys
 
 import numpy as np
 from PIL import Image
-from scipy.ndimage import gaussian_filter
+from scipy.ndimage import find_objects, gaussian_filter, label
 
 BLUE = (0, 60, 255)
+TEMPLATE = pathlib.Path(__file__).resolve().parent.parent / 'assets' / 'aop_logo_template.png'
 
 
 def guide(a):
@@ -66,6 +70,52 @@ def compose(a):
     screen.save(a.out, quality=95, subsampling=0) if a.out.lower().endswith(('jpg', 'jpeg')) else screen.save(a.out)
 
 
+def windows(template):
+    """The three columns, left to right: for each its box and what a picture behind it may fill. The words and the frames stay in front."""
+    solid = np.asarray(template.getchannel('A')) > 200
+    parts, _ = label(~solid)                                     # the page around the logo is one part, each closed hole another one
+    holes = np.where(parts == parts[0, 0], 0, parts)
+    sizes = np.bincount(holes.ravel())
+    sizes[0] = 0
+    if np.count_nonzero(sizes) < 3:
+        sys.exit('the template has no three closed columns')
+    boxes = [find_objects(holes == n)[0] for n in np.argsort(sizes)[-3:]]
+    found = []
+    for _, x in sorted(boxes, key=lambda b: b[1].start):
+        inside = np.zeros(solid.shape, bool)                     # words can cut a column in two: take all holes that lie in its width
+        near = np.unique(holes[:, x])
+        for n in near:                                           # but not the holes of single letters, such as the O of EDITION below it
+            part = find_objects(holes == n)[0] if n else None
+            if part and sizes[n] > sizes[near].max() / 20 and part[1].start >= x.start - 9 and part[1].stop <= x.stop + 9:
+                inside |= holes == n
+        rows = np.flatnonzero(inside.any(1))
+        y = slice(rows[0], rows[-1] + 1)
+        allowed = np.zeros(solid.shape, bool)
+        allowed[y, x] = parts[y, x] != parts[0, 0]
+        found.append(((x.start, y.start, x.stop, y.stop), allowed))
+    return found
+
+
+def columns(a):
+    front = Image.open(a.template).convert('RGBA')
+    back = Image.new('RGBA', front.size)
+    for spec, ((x0, y0, x1, y1), allowed) in zip((a.left, a.middle, a.right), windows(front)):
+        path, *at = spec.split(',')
+        px, py, zoom = [float(v) for v in at] + [50, 35, 1][len(at):]
+        art, w, h = Image.open(path).convert('RGB'), x1 - x0, y1 - y0
+        k = max(w / art.width, h / art.height) * max(zoom, 1)
+        if k > 1.25:
+            print('warning: %s is enlarged %.2f times and will look soft' % (path, k))
+        cut_w, cut_h = w / k, h / k                              # the piece of the picture that fills the column, never past its edge
+        left = min(max(art.width * px / 100 - cut_w / 2, 0), art.width - cut_w)
+        top = min(max(art.height * py / 100 - cut_h / 2, 0), art.height - cut_h)
+        art = art.resize((w, h), Image.LANCZOS, box=(left, top, left + cut_w, top + cut_h))
+        back.paste(art, (x0, y0), Image.fromarray(allowed[y0:y1, x0:x1]))
+        print('%s: column %d,%d %dx%d, picture x%.2f' % (path, x0, y0, w, h, k))
+    back.alpha_composite(front)
+    back.save(a.out)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     s = p.add_subparsers(dest='cmd', required=True)
@@ -84,8 +134,12 @@ def main():
     b.add_argument('out')
     b.add_argument('--place', action='append', required=True)
     b.add_argument('--shadow', type=float, default=.55)
+    t = s.add_parser('columns')
+    for name in ('out', 'left', 'middle', 'right'):
+        t.add_argument(name)
+    t.add_argument('--template', default=TEMPLATE)
     a = p.parse_args()
-    {'guide': guide, 'cutout': cutout, 'compose': compose}[a.cmd](a)
+    {'guide': guide, 'cutout': cutout, 'compose': compose, 'columns': columns}[a.cmd](a)
 
 
 if __name__ == '__main__':

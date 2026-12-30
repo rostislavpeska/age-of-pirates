@@ -116,6 +116,7 @@ assert Sheet(Nation(data, CIV)).text() == SHEET.read_text(encoding='utf-8'), 'ma
   that one at once, whole.
 - A hidden technology (`Shadow`, research time 0, no cost) fires by itself, but only when it is obtainable and its
   conditions are met.
+- A technology with the flag `DEForceUnapplyIfActive` takes its effects back when a later age closes it.
 - `Assign` sets a value, `Absolute` adds, `BasePercent` adds a share of the base, `Percent` multiplies what stands there.
   **`Override` sets the value and the base**, so a later `BasePercent` on a 0 stays 0.
 - An ability is told with its conditions: the age in which it is switched on, units inside, the stance it needs.
@@ -141,5 +142,5 @@ Before this was written, these were searched and reused where they fit: `aoe3de-
 `aoe3de-anim-viewer` `proto_resolve.py` (merges unit records). Nothing here followed a start or described a nation. Before the
 balance table: `ttk_calc.py` compares two records, and nothing compared a nation with the others.
 
-Related: **aoe3de-new-civ** (build a nation), **aoe3de-multi-mod** (which mod wins), **aoe3de-bar-archives**,
+Related: **aoe3de-wiki-content** (the content of a website from the same facts), **aoe3de-new-civ** (build a nation), **aoe3de-multi-mod** (which mod wins), **aoe3de-bar-archives**,
 **aoe3de-reference**.

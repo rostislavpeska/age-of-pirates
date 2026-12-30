@@ -2219,6 +2219,8 @@
       <command>trTechSetStatus(playerID, cTechzpTurnConsulateOnIndian, cTechStatusActive);</command>
       <command>} else if (kbGetCivForPlayer(playerID) == cCivJapanese) {</command>
       <command>trTechSetStatus(playerID, cTechzpTurnConsulateOnJapanese, cTechStatusActive);</command>
+      <command>} else if (kbGetCivName(kbGetCivForPlayer(playerID)) == "zpKoreans") {</command>
+      <command>trTechSetStatus(playerID, cTechzpTurnConsulateOnKorean, cTechStatusActive);</command>
       <command>}</command>
       <command>trTechSetStatus(playerID, cTechzpBigButtonResearchDecrease, cTechStatusActive);</command>
       <command>xsEnableRule("Cheat_Returner");</command>
