@@ -14267,7 +14267,7 @@
       <effect type="TechStatus" status="unobtainable">zpConsulateSultanateSufi</effect>
       <effect type="TechStatus" status="unobtainable">zpConsulateSultanateCorsairs</effect>
 
-      <effect type="TechStatus" status="unobtainable">zpTurnConsulateOnKhmer</effect>
+      <effect type="TechStatus" status="unobtainable">zpTurnConsulateOnKhmers</effect>
       <effect type="TechStatus" status="unobtainable">zpConsulateEstateHannover</effect>
       <effect type="TechStatus" status="unobtainable">zpConsulateEstatePenalColony</effect>
       <effect type="TechStatus" status="unobtainable">zpConsulateEstateJesuit</effect>

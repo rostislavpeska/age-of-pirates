@@ -181,8 +181,7 @@ Still open:
 - `zpTurnConsulateOffRevUSA` and `...RevCSA` each miss the other's three cards. Civil War gives each team one of the
   two, so no player sees this.
 - `zpTurnConsulateOnEuropean` misses 72 cards. No map fires it.
-- Two lines name techs that do not exist, so they do nothing:
-  - `zpTurnConsulateOnKhmers` turns off `zpTurnConsulateOnKhmer`, not itself.
+- One line names a tech that does not exist, so it does nothing:
   - `zpTurnConsulateOffMalteseLand` activates `zpBigButtonResearchDone`.
 
 `scripts/mapcheck/tests/test_consulate_validation.py` guards all of this:
