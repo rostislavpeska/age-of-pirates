@@ -11,6 +11,10 @@
 *.xs        text eol=crlf
 *.xaml      text eol=crlf
 *.set       text eol=crlf
+*.dmg       text=auto eol=crlf
+*.particle  text=auto eol=crlf
+*.personality text=auto eol=crlf
+*.cam       text=auto eol=crlf
 
 # Export source/authorization contracts are SHA256-pinned and must be byte-stable on every device.
 config/gr2_uv_contracts/*.json text eol=lf
