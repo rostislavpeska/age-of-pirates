@@ -232,7 +232,6 @@ def test_never_sources_are_not_used_by_aop():
 
 
 DEAD_LINKS = {
-    "zpTurnConsulateOffMalteseLand": "active zpBigButtonResearchDone",
 }
 
 
