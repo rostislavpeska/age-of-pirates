@@ -111,6 +111,9 @@ the test lines in the folder, never deleting the marker. Only text files the gam
    compare the game process start time against the XMB mtimes before judging
    anything (the engine loads XMBs at process start).
 8. **Then** commit and push - git records what was shipped; it does not ship it.
+9. **After the owner released it**, the rest in this order: the official page (he presses Submit, skill
+   `mod-portal-changelog`), the Discord note (he posts it), the website (skill `aoe3de-website-update`,
+   `round --version <v> --released <day>`; the day is his word, never the zip's date).
 
 ## Building the zip: beta or production
 

@@ -103,6 +103,12 @@ this table gives the handles, not the guest list. Write the handle exactly as be
 The team has more members (owner, 2026-11-08: "I'll tell you other names when they participate on some future
 update"). Add each new member here, with the handle exactly as he writes it and what they were credited for.
 
+## The website comes last
+
+After the owner pressed Submit and says the version is out, the website gets it: skill `aoe3de-website-update`
+(`round --version <v> --released <day>`). It reads `docs/changelog_v<version>.md`, the full text, not the shortened
+`_portal.md` and not the Discord note. Order: zip, official page, Discord, website.
+
 ## Routes that failed (2026-11-07)
 
 | Route | Result |
