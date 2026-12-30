@@ -306,3 +306,13 @@ def test_the_vanilla_snapshot_still_matches_the_game():
     live = _parse(ET.fromstring(live))
     assert _cards(live) == _cards(VANILLA)
     assert _arms((live,), CARDS) == _arms((VANILLA,), CARDS)
+
+
+def test_a_map_that_groups_the_asian_nations_has_the_koreans():
+    """Venice and Riverina give each nation a second religious building beside the Town Center: the Asian nations their monastery, everyone
+    else a tavern. The Koreans fell through to the tavern until 2026-12-30."""
+    maps = [p for d in ("randmaps", "game/randmaps") for p in sorted((REPO / d).glob("*.xs"))]
+    group = [(p.name, n + 1, line) for p in maps for n, line in enumerate(p.read_text(encoding="utf-8", errors="replace").splitlines())
+             if all('rmGetCivID("%s")' % c in line for c in ("Chinese", "Japanese", "Indians"))]
+    assert {name for name, _n, _line in group} >= {"zpvenice.xs", "zpriverina.xs"}
+    assert [(name, n) for name, n, line in group if 'rmGetCivID("zpKoreans")' not in line] == []
