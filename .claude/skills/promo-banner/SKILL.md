@@ -10,6 +10,8 @@ Owner, 2026-12-24: "add the logo to the repo and create a skill for promo banner
 | File in `assets/` | What |
 |---|---|
 | `aop_logo.png` | The official logo (his `aop_logo_condensed.png`), transparent. Never repaint it for an ordinary banner |
+| `aop_logo_characters.png` | The big logo, for posters and the first view of a website: diver, pirate and cowboy in the three columns, the words above and over them, transparent. It is tall (1833 x 2371) and needs about 400 px of width to be read; use `aop_logo.png` where there is less room |
+| `aop_logo_template.png` | The same big logo with three empty columns, for other characters |
 | `aop_logo_christmas.png` | Christmas logo: snow, fir, holly, Santa hat |
 | `merry_christmas.png` | "Merry Christmas" in the logo's gold letters |
 
@@ -24,6 +26,22 @@ python .claude/skills/promo-banner/scripts/banner.py compose SCREEN.jpg OUT.jpg 
 
 X, Y and WIDTH are screenshot pixels; repeat `--place` for each layer. The logo takes about 30% of the width, the text sits
 under it on the same middle line. Nothing covers a unit, a flag or a building.
+
+## Other characters in the big logo (free)
+
+`columns` puts three pictures behind the frames of the template: left, middle, right. The words and frames stay in front.
+
+```bash
+python .claude/skills/promo-banner/scripts/banner.py columns OUT.png LEFT.png MIDDLE.png RIGHT.png,60,30,1.4
+```
+
+- The numbers are optional: the point of the picture (percent from the left and from the top) that stands in the middle of the
+  column, and a zoom. Without them it is 50,35,1.
+- A column is about 260 x 885 pixels, the middle one 310 x 1010: use pictures at least 900 pixels tall. The tool warns when it has to
+  enlarge one.
+- The words "the AGE OF PIRATES" lie over the lower half. Keep faces in the upper half, in all three columns at about the same height.
+- One style for all three: painted, warm light, no blue player colour. Only pictures that the mod may use.
+- Look at the result on a dark and on a light ground.
 
 ## A new season or a new line of text (one paid call)
 
