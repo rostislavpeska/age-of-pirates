@@ -16,7 +16,7 @@ def settings(record):
         yield e.get("subtype")
 
 
-@pytest.mark.parametrize("family,count", [("protomods", 12), ("techtreemods", 29)])
+@pytest.mark.parametrize("family,count", [("protomods", 12), ("techtreemods", 30)])
 def test_prefix(family, count):
     table = GUIDE.read_text("utf8").split("## " + family + ".xml")[1].split("## ")[0]
     rows = [line.split(" | ") for line in table.splitlines() if line.startswith("| zp")]

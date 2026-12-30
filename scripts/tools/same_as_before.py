@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / ".claude/skills/aoe3de-bar-archives/scripts"))
 import xmbc
 
-TOP = {"protomods": 12, "techtreemods": 29}
+TOP = {"protomods": 12, "techtreemods": 30}
 
 
 def content(e):

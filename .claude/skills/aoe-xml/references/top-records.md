@@ -35,6 +35,7 @@ The order test reads the tables below.
 | zpNeutralCathedralSelectableP2 | ProtoUnitFlag | pattern |
 | zpNeutralCathedralSelectableP1 | ProtoUnitFlag | seen |
 | zpNeutralCathedralUnselectableP1 | ProtoUnitFlag | pattern |
+| zpVeteranKoreanBombardShadow | none | unknown |
 | zpNatDryDock | TacticEnable | seen |
 | zpTortugaDryDock | TacticEnable | seen |
 | zpAlexandriaDryDock | TacticEnable | seen |
