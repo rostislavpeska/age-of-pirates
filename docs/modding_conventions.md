@@ -11,6 +11,7 @@ legal advice.
 | Voices and sounds from other games | Used, also in public branches and releases. The source game stays in the file name (`..._AoE2.wav`). |
 | Files of the original game, unchanged | Referenced by their path in the game, never copied (`AGENTS.md` rule 2). |
 | Pictures of the original game, edited | Allowed as an own file under an own name, for a unit of our own. |
+| A model of the original game, shape unchanged, with our own painting | Allowed under an own name for a distinct unit (`AGENTS.md` rule 2). |
 | Unfinished work on a public branch, for the team | Allowed for content that already belongs to this mod: quietly, no pull request, no release, no post. |
 | The note for such a team test | Says: keep it quiet, ideas are welcome, bugs go to the team channel and never to the public one. Everybody installs the same packed file. |
 | Test units and marked test lines | Stay on the branch, never in a release zip (skill `mod-deploy-check`). |
@@ -23,7 +24,7 @@ quotes and addresses, and take them out.
 
 | Case | Why |
 |---|---|
-| An edited model of the original game, for the first time in public | Decided so far for pictures only. |
+| A model of the original game with a changed shape | Not decided yet. |
 | A model, texture or map of another modder | Ask the maker first, then name them in the credits. |
 | The name of a real person on the website | Only with their yes (skill `aoe3de-website-update`). |
 | Content of a private mod, for the first time in public | It cannot be taken back. |
