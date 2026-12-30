@@ -124,3 +124,8 @@ scripts/mapview/out/
 
 .local/
 
+
+# Generated from local retail text
+/game/ai/chatsets.xml
+/data/unithelpy.xml
+/data/unithelpy.xml.xmb

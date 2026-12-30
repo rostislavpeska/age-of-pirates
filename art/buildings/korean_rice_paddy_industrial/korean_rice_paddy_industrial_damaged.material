@@ -1,0 +1,65 @@
+<material>
+  <submaterial name="mata">
+    <materialdef name="default_doublesided" />
+    <parameters>
+      <texture name="BaseColor" override="buildings\korean_shared\textures\korean_shared_civic_industrial_BaseColor" />
+      <texture name="Normals" override="buildings\korean_shared\textures\korean_shared_civic_industrial_Normals" />
+      <texture name="Masks" override="buildings\korean_shared\textures\korean_shared_civic_industrial_Masks" />
+      <texture name="Details" override="buildings\korean_shared\textures\korean_shared_civic_industrial_Details" />
+    </parameters>
+  </submaterial>
+  <submaterial name="matc">
+    <materialdef name="default_doublesided" />
+    <parameters>
+      <texture name="BaseColor" override="buildings\korean_castle_industrial\textures\korean_castle_industrial_mata_BaseColor" />
+      <texture name="Normals" override="buildings\korean_castle_industrial\textures\korean_castle_industrial_mata_Normals" />
+      <texture name="Masks" override="buildings\korean_castle_industrial\textures\korean_castle_industrial_mata_Masks" />
+      <texture name="Details" override="buildings\korean_castle_industrial\textures\korean_castle_industrial_mata_Details" />
+    </parameters>
+  </submaterial>
+  <submaterial name="matd">
+    <materialdef name="default_doublesided_cutout" />
+    <parameters>
+      <texture name="BaseColor" override="buildings\korean_castle_industrial\textures\korean_castle_industrial_matb_BaseColor" />
+      <texture name="Normals" override="buildings\korean_castle_industrial\textures\korean_castle_industrial_matb_Normals" />
+      <texture name="Masks" override="buildings\korean_castle_industrial\textures\korean_castle_industrial_matb_Masks" />
+      <texture name="Details" override="buildings\korean_castle_industrial\textures\korean_castle_industrial_matb_Details" />
+    </parameters>
+  </submaterial>
+  <submaterial name="mate">
+    <materialdef name="granny_legacy\water_nocolor" />
+    <parameters>
+      <float name="FFT Displace" override="0.0500" />
+      <float name="Reflection Normal" override="0.7560" />
+      <float name="Refraction Normal" override="0.1530" />
+      <float name="Surface Roughness" override="0.0500" />
+      <float name="Reflection Intensity" override="0.1990" />
+      <float name="Blur Intensity" override="0.5090" />
+      <float name="Scatter Amount" override="0.0740" />
+      <float name="Fog Color Mult" override="0.5640" />
+      <float name="Fog Density" override="0.4740" />
+      <float name="Caustics Scale" override="0.4000" />
+      <float name="Caustics Intensity" override="1.2300" />
+      <float name="Caustics Scroll Speed" override="0.0500" />
+      <float name="Caustics Depth" override="1.0900" />
+      <vector4 name="Scatter Color" override="0.000, 0.275, 0.258, 1.000" />
+      <vector4 name="Water Color" override="0.000, 0.110, 0.191, 1.000" />
+    </parameters>
+  </submaterial>
+  <submaterial name="matf">
+    <materialdef name="default" />
+    <parameters>
+      <texture name="BaseColor" override="buildings\korean_shared\textures\korean_shared_props_r6_BaseColor" />
+      <texture name="Normals" override="buildings\korean_shared\textures\korean_shared_props_r6_Normals" />
+      <texture name="Masks" override="buildings\korean_shared\textures\korean_shared_props_r6_Masks" />
+    </parameters>
+  </submaterial>
+  <submaterial name="matz">
+    <materialdef name="destructible_doublesided_cutout" />
+    <parameters>
+      <texture name="BaseColor" override="generic_props\destruction\textures\destructionsheet_mata_BaseColor" />
+      <texture name="Normals" override="generic_props\destruction\textures\destructionsheet_mata_Normals" />
+      <texture name="Masks" override="generic_props\destruction\textures\destructionsheet_mata_Masks" />
+    </parameters>
+  </submaterial>
+</material>

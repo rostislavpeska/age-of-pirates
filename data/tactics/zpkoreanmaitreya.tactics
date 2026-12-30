@@ -1,0 +1,62 @@
+<tactics>
+  <!-- Golden Maitreya: one circle of 46 that is always on. Gathering is the Karni Mata's aura (vanilla goldentemple.tactics, EconomicAuraKM), value for
+       value; building is the Basilica's (vanilla basilica.tactics, BuildRateBonus) with 25 % instead of 50 % and the range of the circle.
+       Own player's units only: neither original has includeally. nostack with nostackignorepuid (the pair of vanilla general.tactics): the five
+       records of this wonder never add up on one villager. The circle is shown by DisplayRange and displayedrange in data/protomods.xml. -->
+  <action>
+    <name stringid="68961">MaitreyaGatherRate</name>
+    <type>AutoRangedModify</type>
+    <maxrange>46</maxrange>
+    <modifyabstracttype>AbstractVillager</modifyabstracttype>
+    <persistent>1</persistent>
+    <nostack>1</nostack>
+    <nostackignorepuid>1</nostackignorepuid>
+    <modifytype>GatherRate</modifytype>
+    <modifymultiplier>1.10</modifymultiplier>
+    <modelattachment>effects\ypack_auras\econpower.xml</modelattachment>
+    <modelattachmentbone>bonethatdoesntexist</modelattachmentbone>
+  </action>
+  <action>
+    <name stringid="103418">MaitreyaBuildRate</name>
+    <type>AutoRangedModify</type>
+    <maxrange>46</maxrange>
+    <modifyabstracttype>LogicalTypeLandEconomy</modifyabstracttype>
+    <persistent>1</persistent>
+    <nostack>1</nostack>
+    <nostackignorepuid>1</nostackignorepuid>
+    <modifytype>BuildRate</modifytype>
+    <modifymultiplier>1.25</modifymultiplier>
+  </action>
+  <!-- the card Pilgrims' Road switches the two circles above off and these two on (the original's pattern: DEHCBushburning on the Granary) -->
+  <action>
+    <name stringid="68961">MaitreyaGatherRatePilgrims</name>
+    <type>AutoRangedModify</type>
+    <active>0</active>
+    <maxrange>69</maxrange>
+    <modifyabstracttype>AbstractVillager</modifyabstracttype>
+    <persistent>1</persistent>
+    <nostack>1</nostack>
+    <nostackignorepuid>1</nostackignorepuid>
+    <modifytype>GatherRate</modifytype>
+    <modifymultiplier>1.15</modifymultiplier>
+    <modelattachment>effects\ypack_auras\econpower.xml</modelattachment>
+    <modelattachmentbone>bonethatdoesntexist</modelattachmentbone>
+  </action>
+  <action>
+    <name stringid="103418">MaitreyaBuildRatePilgrims</name>
+    <type>AutoRangedModify</type>
+    <active>0</active>
+    <maxrange>69</maxrange>
+    <modifyabstracttype>LogicalTypeLandEconomy</modifyabstracttype>
+    <persistent>1</persistent>
+    <nostack>1</nostack>
+    <nostackignorepuid>1</nostackignorepuid>
+    <modifytype>BuildRate</modifytype>
+    <modifymultiplier>1.25</modifymultiplier>
+  </action>
+  <tactic>Normal<action>MaitreyaGatherRate</action>
+    <action>MaitreyaBuildRate</action>
+    <action>MaitreyaGatherRatePilgrims</action>
+    <action>MaitreyaBuildRatePilgrims</action>
+  </tactic>
+</tactics>

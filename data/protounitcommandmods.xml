@@ -970,4 +970,64 @@
     <usemultiple>
     </usemultiple>
   </protounitcommand>
+<!-- KOREANS BEGIN -->
+  <!-- The four cards of Gyeongbok Palace, in the form of the Summer Palace's (vanilla WonderStandardArmy). The tactics are in
+       data/tactics/zpkoreanpalace.tactics. -->
+  <protounitcommand>
+    <name>zpTacticPalaceSettlers</name>
+    <icon>resources\images\icons\command\palace_settlers_off.png</icon>
+    <activeicon>resources\images\icons\command\palace_settlers_on.png</activeicon>
+    <disabledicon>resources\images\icons\command\palace_settlers_off.png</disabledicon>
+    <rollovertextid>600308</rollovertextid>
+    <activerollovertextid>600309</activerollovertextid>
+    <command>unitSetTactic("Settlers")</command>
+  </protounitcommand>
+  <protounitcommand>
+    <name>zpTacticPalaceSpearArmy</name>
+    <icon>resources\images\icons\command\palace_colonial_army_1_off.png</icon>
+    <activeicon>resources\images\icons\command\palace_colonial_army_1_on.png</activeicon>
+    <disabledicon>resources\images\icons\command\palace_colonial_army_1_off.png</disabledicon>
+    <rollovertextid>600310</rollovertextid>
+    <activerollovertextid>600311</activerollovertextid>
+    <command>unitSetTactic("SpearArmy")</command>
+  </protounitcommand>
+  <protounitcommand>
+    <name>zpTacticPalaceLancerArmy</name>
+    <icon>resources\images\icons\command\palace_colonial_army_2_off.png</icon>
+    <activeicon>resources\images\icons\command\palace_colonial_army_2_on.png</activeicon>
+    <disabledicon>resources\images\icons\command\palace_colonial_army_2_off.png</disabledicon>
+    <rollovertextid>600312</rollovertextid>
+    <activerollovertextid>600313</activerollovertextid>
+    <command>unitSetTactic("LancerArmy")</command>
+  </protounitcommand>
+  <protounitcommand>
+    <name>zpTacticPalaceHorseArmy</name>
+    <icon>resources\images\icons\command\palace_fortress_army_off.png</icon>
+    <activeicon>resources\images\icons\command\palace_fortress_army_on.png</activeicon>
+    <disabledicon>resources\images\icons\command\palace_fortress_army_off.png</disabledicon>
+    <rollovertextid>600314</rollovertextid>
+    <activerollovertextid>600315</activerollovertextid>
+    <command>unitSetTactic("HorseArmy")</command>
+  </protounitcommand>
+  <!-- The travel button of the Mountain Temple: the vanilla deCommanderyDeploy with its own picture and texts. -->
+  <protounitcommand>
+    <name>zpTempleDeploy</name>
+    <icon>resources\images\icons\command\ability_temple_eject.png</icon>
+    <command>ejectAll(%d)</command>
+    <commandpassesunitid>
+    </commandpassesunitid>
+    <associatedtech>DECommanderyDeploy</associatedtech>
+    <associatedpower>deCommanderyDeploy</associatedpower>
+    <rollovertextid>600490</rollovertextid>
+    <disabledrollovertextid>600491</disabledrollovertextid>
+    <usemultiple>
+    </usemultiple>
+    <usemediumbutton3>
+    </usemediumbutton3>
+    <deploy>
+    </deploy>
+    <notcancellable>
+    </notcancellable>
+  </protounitcommand>
+<!-- KOREANS END -->
 </protounitcommandmods>

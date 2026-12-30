@@ -1,0 +1,51 @@
+<tactics>
+  <action>
+    <name stringid="38119">CannonAttack</name>
+    <reloadanim>Bombard_reload</reloadanim>
+    <type>Attack</type>
+    <attackaction>1</attackaction>
+    <rangedlogic>1</rangedlogic>
+    <anim>Bombard_ranged_attack</anim>
+    <idleanim>Bombard_ranged_idle</idleanim>
+    <boredanim>Bombard_bored</boredanim>
+    <accuracy>0.4</accuracy>
+    <trackrating>12</trackrating>
+    <projectile>zpKoreanHwachaArrow</projectile>
+    <displayednumberprojectiles>10</displayednumberprojectiles>
+    <impacteffect>effects\impacts\torch</impacteffect>
+    <rate type="All">1.0 </rate>
+    <basedamagecap>1</basedamagecap>
+  </action>
+  <tactic>Limber<speedmodifier>1.0</speedmodifier>
+    <attacktype>LogicalTypeRangedUnitsAttack</attacktype>
+    <attackresponsetype>LogicalTypeRangedUnitsAttack</attackresponsetype>
+    <transition>
+      <tactic>Bombard</tactic>
+      <action>Limber</action>
+      <anim>Bombard_unlimber</anim>
+      <length>2</length>
+      <exit>1</exit>
+      <commandautomatic>1</commandautomatic>
+      <automatic>1</automatic>
+    </transition>
+    <deathanim>Death_by_melee</deathanim>
+  </tactic>
+  <tactic>Bombard<speedmodifier>0.6</speedmodifier>
+    <attacktype>LogicalTypeRangedUnitsAttack</attacktype>
+    <autoattacktype>LogicalTypeRangedUnitsAutoAttack</autoattacktype>
+    <attackresponsetype>LogicalTypeRangedUnitsAttack</attackresponsetype>
+    <exclusive>1</exclusive>
+    <action>CannonAttack</action>
+    <transition>
+      <tactic>Limber</tactic>
+      <action>Limber</action>
+      <anim>Bombard_limber</anim>
+      <length>2</length>
+      <exit>1</exit>
+    </transition>
+    <idleanim>Bombard_ranged_idle</idleanim>
+    <boredanim>Bombard_bored</boredanim>
+    <throw>1</throw>
+    <deathanim>Death_by_melee</deathanim>
+  </tactic>
+</tactics>

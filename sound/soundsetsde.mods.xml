@@ -11,4 +11,417 @@
     <sound filename="zp_misc\american_estate.wav" volume="1.0000">
     </sound>
   </soundset>
+<!-- KOREANS BEGIN -->
+  <!-- Koreans (civ zpKoreans): AoE2 DE Korean villager voices, sound/korean/Koreans_Villager_*_AoE2.wav.
+       Families mirror vanilla JapaneseVillagerM_/F_* and JapaneseFishingBoat* (soundsetsy.xml). Used by the
+       Asian villager, the wagons and the Asian fishing boat (generated _snds files, tools/korean_sounds.py). -->
+  <soundset name="zpKoreanVillagerM_Select" volume="0.7000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Villager_Male_Select_1_AoE2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Villager_Male_Select_2_AoE2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Villager_Male_Select_3_AoE2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Villager_Male_Select_4_AoE2.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <soundset name="zpKoreanVillagerM_Acknowledge" volume="0.7000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Villager_Male_Task_1_AoE2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Villager_Male_Task_2_AoE2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Villager_Male_Task_3_AoE2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Villager_Male_Task_4_AoE2.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <soundset name="zpKoreanVillagerM_Attack" volume="0.7000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Villager_Male_Attack_AoE2.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <soundset name="zpKoreanVillagerM_Build" volume="0.7000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Villager_Male_Build_AoE2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Villager_Male_Repair_AoE2.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <soundset name="zpKoreanVillagerM_Farm" volume="0.7000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Villager_Male_Farm_AoE2.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <soundset name="zpKoreanVillagerM_GatherCoin" volume="0.7000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Villager_Male_Mine_AoE2.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <soundset name="zpKoreanVillagerM_GatherFruit" volume="0.7000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Villager_Male_Forage_AoE2.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <soundset name="zpKoreanVillagerM_GatherMeat" volume="0.7000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Villager_Male_Hunt_AoE2.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <soundset name="zpKoreanVillagerM_GatherWood" volume="0.7000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Villager_Male_Chop_AoE2.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <soundset name="zpKoreanVillagerM_Fish" volume="0.7000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Villager_Male_Fish_AoE2.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <soundset name="zpKoreanVillagerF_Select" volume="0.7000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Villager_Female_Select_1_AoE2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Villager_Female_Select_2_AoE2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Villager_Female_Select_3_AoE2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Villager_Female_Select_4_AoE2.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <soundset name="zpKoreanVillagerF_Acknowledge" volume="0.7000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Villager_Female_Task_1_AoE2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Villager_Female_Task_2_AoE2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Villager_Female_Task_3_AoE2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Villager_Female_Task_4_AoE2.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <soundset name="zpKoreanVillagerF_Attack" volume="0.7000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Villager_Female_Attack_AoE2.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <soundset name="zpKoreanVillagerF_Build" volume="0.7000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Villager_Female_Build_AoE2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Villager_Female_Repair_AoE2.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <soundset name="zpKoreanVillagerF_Farm" volume="0.7000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Villager_Female_Farm_AoE2.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <soundset name="zpKoreanVillagerF_GatherCoin" volume="0.7000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Villager_Female_Mine_AoE2.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <soundset name="zpKoreanVillagerF_GatherFruit" volume="0.7000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Villager_Female_Forage_AoE2.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <soundset name="zpKoreanVillagerF_GatherMeat" volume="0.7000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Villager_Female_Hunt_AoE2.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <soundset name="zpKoreanVillagerF_GatherWood" volume="0.7000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Villager_Female_Chop_AoE2.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <soundset name="zpKoreanVillagerF_Fish" volume="0.7000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Villager_Female_Fish_AoE2.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <soundset name="zpKoreanFishingBoatSelect" volume="0.7000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Villager_Male_Select_1_AoE2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Villager_Male_Select_2_AoE2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Villager_Male_Select_3_AoE2.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <soundset name="zpKoreanFishingBoatAcknowledge" volume="0.7000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Villager_Male_Fish_AoE2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Villager_Male_Task_1_AoE2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Villager_Male_Task_2_AoE2.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <!-- Seungjang (zpMonkKorean, zpMonkKorean2). Select and move are the AoE2 monk.
+       Attack, claim, knockout and revival are new lines in that register (generated voice, 2026-10-13):
+       the API key cannot clone, so these four sets are not the monk's own voice.
+       Owner 2026-10-13: the whole voice was still too quiet. Every line is +4.5 dB in the file
+       and these sets play at 0.88, together about the villager selects. The revived line's peak
+       stops a higher gain. -->
+  <soundset name="zpKoreanMonk_Select" volume="0.8800" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Monk_Select_1_AoE2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Monk_Select_2_AoE2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Monk_Select_3_AoE2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Monk_Select_4_AoE2.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <soundset name="zpKoreanMonk_Acknowledge" volume="0.8800" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Monk_Move_1_AoE2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Monk_Move_2_AoE2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Monk_Move_3_AoE2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Monk_Move_4_AoE2.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <soundset name="zpKoreanMonk_Attack" volume="0.8800" maxnum="3" distance="1.0000">
+    <sound filename="korean\Koreans_Monk_Attack_1.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Monk_Attack_2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Monk_Attack_3.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <soundset name="zpKoreanMonk_Claim" volume="0.8800" maxnum="3" distance="1.0000">
+    <sound filename="korean\Koreans_Monk_Claim_1.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Monk_Claim_2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Monk_Claim_3.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <soundset name="zpKoreanMonk_KnockOut" volume="0.8800" maxnum="2" distance="1.0000">
+    <sound filename="korean\Koreans_Monk_KnockOut_1.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Monk_KnockOut_2.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <soundset name="zpKoreanMonk_Revived" volume="0.8800" maxnum="3" distance="1.0000">
+    <sound filename="korean\Koreans_Monk_Revived_1.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Monk_Revived_2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Monk_Revived_3.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <!-- Turtle Ship (zpKoreanTurtleShip): the soldier's order lines with the ship sound behind them, made by AoP's
+       aoe3de-soundsets/scripts/mix_ship_voice.py (owner approved the sample 2026-12-24). Select stays Korean_Soldier_Select. -->
+  <soundset name="zpKoreanShip_Acknowledge" volume="1.0000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Ship_Move_1.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Ship_Move_2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Ship_Move_3.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <soundset name="zpKoreanShip_Attack" volume="1.0000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Ship_Attack_1.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Ship_Attack_2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Ship_Attack_3.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <!-- Hunter: the Jochong (zpJochong) and the Chongtong (zpKoreanChongtong). Nine generated lines, levelled in the files to the
+       Korean soldier, so the sets play at the soldier's 1.0. Lines, speaker and settings: tools/provenance/voices_2026-12-29/hunter.json -->
+  <soundset name="zpKoreanHunter_Select" volume="1.0000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Hunter_Select_1.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Hunter_Select_2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Hunter_Select_3.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <soundset name="zpKoreanHunter_Acknowledge" volume="1.0000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Hunter_Move_1.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Hunter_Move_2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Hunter_Move_3.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <soundset name="zpKoreanHunter_Attack" volume="1.0000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Hunter_Attack_1.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Hunter_Attack_2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Hunter_Attack_3.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <!-- Farmer: the Jangchang Spearman; nine generated lines at the level of the Korean soldier. Record: tools/provenance/voices_2026-12-29/farmer.json -->
+  <soundset name="zpKoreanFarmer_Select" volume="1.0000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Farmer_Select_1.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Farmer_Select_2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Farmer_Select_3.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <soundset name="zpKoreanFarmer_Acknowledge" volume="1.0000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Farmer_Move_1.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Farmer_Move_2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Farmer_Move_3.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <soundset name="zpKoreanFarmer_Attack" volume="1.0000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Farmer_Attack_1.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Farmer_Attack_2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Farmer_Attack_3.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <!-- Archer: the Gakgung Archer; nine generated lines at the level of the Korean soldier. Record: tools/provenance/voices_2026-12-29/archer.json -->
+  <soundset name="zpKoreanArcher_Select" volume="1.0000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Archer_Select_1.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Archer_Select_2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Archer_Select_3.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <soundset name="zpKoreanArcher_Acknowledge" volume="1.0000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Archer_Move_1.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Archer_Move_2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Archer_Move_3.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <soundset name="zpKoreanArcher_Attack" volume="1.0000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Archer_Attack_1.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Archer_Attack_2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Archer_Attack_3.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <!-- Guard: the Geomsabok (zpKoreanLancer); nine generated lines at the level of the Korean soldier. Record: tools/provenance/voices_2026-12-29/guard.json -->
+  <soundset name="zpKoreanGuard_Select" volume="1.0000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Guard_Select_1.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Guard_Select_2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Guard_Select_3.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <soundset name="zpKoreanGuard_Acknowledge" volume="1.0000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Guard_Move_1.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Guard_Move_2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Guard_Move_3.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <soundset name="zpKoreanGuard_Attack" volume="1.0000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Guard_Attack_1.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Guard_Attack_2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Guard_Attack_3.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <!-- Rider: the Gungdo Cavalry (zpKoreanHorseArcher) and the Pyeongon Cavalry (zpKoreanIronFlail); nine generated lines at the level of the Korean soldier. Record: tools/provenance/voices_2026-12-29/rider.json -->
+  <soundset name="zpKoreanRider_Select" volume="1.0000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Rider_Select_1.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Rider_Select_2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Rider_Select_3.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <soundset name="zpKoreanRider_Acknowledge" volume="1.0000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Rider_Move_1.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Rider_Move_2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Rider_Move_3.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <soundset name="zpKoreanRider_Attack" volume="1.0000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Rider_Attack_1.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Rider_Attack_2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Rider_Attack_3.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <!-- Gunner: the Hongyipao and the Hwacha; nine generated lines at the level of the Korean soldier. Record: tools/provenance/voices_2026-12-29/gunner.json -->
+  <soundset name="zpKoreanGunner_Select" volume="1.0000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Gunner_Select_1.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Gunner_Select_2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Gunner_Select_3.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <soundset name="zpKoreanGunner_Acknowledge" volume="1.0000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Gunner_Move_1.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Gunner_Move_2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Gunner_Move_3.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <soundset name="zpKoreanGunner_Attack" volume="1.0000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Gunner_Attack_1.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Gunner_Attack_2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Gunner_Attack_3.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <!-- WarriorMonk: the Seungbyeong; the Seungjang keeps zpKoreanMonk; nine generated lines at the level of the Korean soldier. Record: tools/provenance/voices_2026-12-29/monk.json -->
+  <soundset name="zpKoreanWarriorMonk_Select" volume="1.0000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_WarriorMonk_Select_1.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_WarriorMonk_Select_2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_WarriorMonk_Select_3.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <soundset name="zpKoreanWarriorMonk_Acknowledge" volume="1.0000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_WarriorMonk_Move_1.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_WarriorMonk_Move_2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_WarriorMonk_Move_3.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <soundset name="zpKoreanWarriorMonk_Attack" volume="1.0000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_WarriorMonk_Attack_1.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_WarriorMonk_Attack_2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_WarriorMonk_Attack_3.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <!-- Captain: the Turtle Ship and the Panokseon; the order lines carry the ship sound (mix_ship_voice.py), the select lines are plain. Record: tools/provenance/voices_2026-12-29/captain.json -->
+  <soundset name="zpKoreanCaptain_Select" volume="1.0000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Captain_Select_1.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Captain_Select_2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Captain_Select_3.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <!-- the Panokseon has no dragon head: another long select line, the rest is the same -->
+  <soundset name="zpKoreanCaptainPanokseon_Select" volume="1.0000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Captain_Select_1.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Captain_Select_2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Captain_Select_4.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <soundset name="zpKoreanCaptain_Acknowledge" volume="1.0000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Captain_Move_1.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Captain_Move_2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Captain_Move_3.wav" volume="1.0000">
+    </sound>
+  </soundset>
+  <soundset name="zpKoreanCaptain_Attack" volume="1.0000" maxnum="4" distance="1.0000">
+    <sound filename="korean\Koreans_Captain_Attack_1.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Captain_Attack_2.wav" volume="1.0000">
+    </sound>
+    <sound filename="korean\Koreans_Captain_Attack_3.wav" volume="1.0000">
+    </sound>
+  </soundset>
+<!-- KOREANS END -->
 </soundsetdefmods>

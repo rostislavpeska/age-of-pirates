@@ -29,7 +29,7 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[3]
-ADDON_TECHTREE = REPO.parent / "age-of-pirates-koreans" / "data" / "techtreemods.xml"
+ADDON_TECHTREE = REPO / "data" / "techtreemods.xml"
 BARTOOL = REPO / ".claude" / "skills" / "aoe3de-bar-archives" / "scripts" / "bartool.py"
 MAPS = sorted(list((REPO / "randmaps").glob("*.xs")) + list((REPO / "game" / "randmaps").glob("*.xs")))
 
@@ -81,7 +81,7 @@ def _cards(*techtrees) -> set:
     return {n.lower() for d in techtrees for n, (flags, _) in d.items() if "YPConsulateTech" in flags}
 
 
-CARDS = _cards(VANILLA, AOP) | {c.lower() for c in ADDON_CARDS}
+CARDS = _cards(VANILLA, AOP)
 
 
 def _arms(techtrees, cards) -> dict:
@@ -98,8 +98,6 @@ def _arms(techtrees, cards) -> dict:
 
 
 ARMS = _arms((VANILLA, AOP), CARDS)
-for _n, _c in ADDON_ARMS.items():
-    ARMS.setdefault(_n, set()).update(c.lower() for c in _c)
 PIRATE_MAP_OFF = {t.lower() for st, t in AOP["zpIsPirateMap"][1] if st == "unobtainable"}
 
 
@@ -317,10 +315,10 @@ def test_the_shared_rule_of_the_unknown_knows_korea():
 
 
 def test_the_addon_pin_matches_the_addon():
-    """ADDON_CARDS and ADDON_ARMS are what ../age-of-pirates-koreans ships; skipped where that checkout is absent"""
-    if not ADDON_TECHTREE.is_file():
-        pytest.skip("no %s - the Koreans add-on checkout is on the owner's machine only" % ADDON_TECHTREE)
-    addon = _parse(ET.parse(ADDON_TECHTREE).getroot())
+    source = ADDON_TECHTREE.read_text(encoding="utf-8")
+    assert source.count("<!-- KOREANS BEGIN -->") == source.count("<!-- KOREANS END -->") == 1
+    block = source.split("<!-- KOREANS BEGIN -->")[1].split("<!-- KOREANS END -->")[0]
+    addon = _parse(ET.fromstring("<techtreemods>" + block + "</techtreemods>"))
     assert {n for n, (flags, _) in addon.items() if "YPConsulateTech" in flags} == ADDON_CARDS
     arms = _arms((addon,), CARDS | _cards(addon))
     assert arms == {n: {c.lower() for c in v} for n, v in ADDON_ARMS.items()}, arms

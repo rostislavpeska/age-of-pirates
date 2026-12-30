@@ -1,0 +1,12 @@
+<tactics>
+  <!-- Puyong Hall: the carp pond, one food action that is always on. It is AutoGatherFood of the Porcelain Tower (vanilla porcelaintower.tactics), without the
+       choice of what to gather. The rate a player gets is the one of the unit's protoaction in data/protomods.xml; both say the same. -->
+  <action>
+    <name stringid="43295">AutoGatherFood</name>
+    <type>AutoGather</type>
+    <rate type="Food">0.9</rate>
+    <persistent>1</persistent>
+  </action>
+  <tactic>Normal<action>AutoGatherFood</action>
+  </tactic>
+</tactics>

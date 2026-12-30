@@ -1,0 +1,21 @@
+<animfile>
+  <component>lantern_upgrade
+    <logic type="Variation">
+      <variationid0>
+        <assetreference type="GrannyModel">
+          <file>homecity\korean\lanterns\korean_lantern_upgrade</file>
+          <materialvariant index="0" />
+        </assetreference>
+      </variationid0>
+      <variationid1>
+        <assetreference type="GrannyModel">
+          <file>homecity\korean\lanterns\korean_lantern_upgrade</file>
+          <materialvariant index="1" />
+        </assetreference>
+      </variationid1>
+    </logic>
+  </component>
+  <anim>Idle
+    <component>lantern_upgrade</component>
+  </anim>
+</animfile>

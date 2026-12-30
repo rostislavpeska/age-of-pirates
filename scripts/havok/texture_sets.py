@@ -54,6 +54,11 @@ def registry_for(path):
     """the registry of the mod a file belongs to: walk up from it to the first folder holding tools/texture_sets.json
     or config/texture_sets.json (each mod keeps its own sets: AoP config/, the Koreans add-on tools/); else AoP's."""
     for d in Path(path).resolve().parents:
+        korean = d / 'scripts/koreans/texture_sets.json'
+        if korean.is_file():
+            rel = Path(path).resolve().relative_to(d).as_posix().lower()
+            if rel.startswith(('art/buildings/korean_', 'art/zbench_korean_', 'art/homecity/korean/')):
+                return korean
         for rel in ('tools/texture_sets.json', 'config/texture_sets.json'):
             if (d / rel).is_file():
                 return d / rel

@@ -488,4 +488,98 @@
   <denatroyalmusketeer>
     <ability mergemode="add">zpPassiveAbilityMortar<tech>zpRevolutionFranceNE</tech><bindtochargeaction>true</bindtochargeaction><forceshowrollover>true</forceshowrollover></ability>
   </denatroyalmusketeer>
+<!-- KOREANS BEGIN -->
+  <!-- zpMonkKorean, zpMonkKorean2: the vanilla Japanese monk's abilities (abilities.xml <ypmonkjapanese>,
+       <ypmonkjapanese2>, copied in order) without ypPowerSabotage: the Korean monks have no sabotage. Abilities bind by
+       the lower-case proto name, so a new proto has none until it is listed here (owner's test 2026-10-09: the
+       Abilities grid was empty). One line per ability: XMB keeps element text verbatim. -->
+  <zpmonkkorean>
+    <ability>ypPowerGuardianStun<rof>60</rof></ability>
+    <ability>ypPowerSmokeBomb<rof>60</rof><castonself>true</castonself></ability>
+    <ability>ypPowerDivineBlow<alwaysdisabledingrid>true</alwaysdisabledingrid><forceshowrollover>true</forceshowrollover></ability>
+    <ability>ypPowerDodge<tech>ypDodge</tech><rof>60</rof><alwaysdisabledingrid>true</alwaysdisabledingrid><forceshowrollover>true</forceshowrollover></ability>
+    <ability>ypUnitScareAura<tech>YPHCJapaneseMonkRangeAura</tech><alwaysdisabledingrid>true</alwaysdisabledingrid><forceshowrollover>true</forceshowrollover></ability>
+    <ability>deUnitHealthRegen<alwaysdisabledingrid>true</alwaysdisabledingrid><forceshowrollover>true</forceshowrollover></ability>
+  </zpmonkkorean>
+  <zpmonkkorean2>
+    <ability>ypPowerGuardianStun<rof>60</rof></ability>
+    <ability>ypPowerSmokeBomb<rof>60</rof><castonself>true</castonself></ability>
+    <ability>ypPowerDivineBlow<alwaysdisabledingrid>true</alwaysdisabledingrid><forceshowrollover>true</forceshowrollover></ability>
+    <ability>ypPowerDodge<tech>ypDodge</tech><rof>60</rof><alwaysdisabledingrid>true</alwaysdisabledingrid><forceshowrollover>true</forceshowrollover></ability>
+    <ability>ypUnitScareAura<tech>YPHCJapaneseMonkRangeAura</tech><alwaysdisabledingrid>true</alwaysdisabledingrid><forceshowrollover>true</forceshowrollover></ability>
+    <ability>deUnitHealthRegen<alwaysdisabledingrid>true</alwaysdisabledingrid><forceshowrollover>true</forceshowrollover></ability>
+  </zpmonkkorean2>
+  <!-- zpSeungbyeong: the button that shows its charged attack and the time until it is ready, as the vanilla Landsknecht -->
+  <zpseungbyeong>
+    <ability>zpChargeAbilityGlaiveSweep<bindtochargeaction>true</bindtochargeaction><forceshowrollover>true</forceshowrollover></ability>
+  </zpseungbyeong>
+  <!-- zpKoreanTurtleShip: the Monitor's long-range shot, from the Industrial Age on -->
+  <zpkoreanturtleship>
+    <ability>PowerLongRange<tech>Industrialize</tech>
+      <rof>90</rof>
+    </ability>
+  </zpkoreanturtleship>
+  <!-- BEGIN korean navy: the vanilla Fuchuan and War Junk abilities -->
+  <zpkoreanpanokseon>
+    <ability>PowerBroadside<rof>60</rof>
+    </ability>
+  </zpkoreanpanokseon>
+  <zpkoreansahuseon>
+    <ability>PowerBroadside<rof>60</rof>
+    </ability>
+  </zpkoreansahuseon>
+  <!-- END korean navy: the vanilla Fuchuan and War Junk abilities -->
+  <!-- BEGIN korean wonder: the Golden Maitreya shows its aura in the form of the Karni Mata's (abilities.xml <ypwikarnimata2>, own name in
+       powermods.xml), and Puyong Hall its carp pond the same way. An ability that cannot be clicked shows its description only with
+       forceshowrollover; the game leaves it out for its own old powers alone, which it knows by name. The temples have the travel power, with the 90 seconds of the vanilla <decommandery>. -->
+  <zpkoreanhaeinsa2>
+    <ability>deCommanderyDeploy<rof>90</rof><nevershowingrid>true</nevershowingrid><alwaysdisabledingrid>false</alwaysdisabledingrid></ability>
+  </zpkoreanhaeinsa2>
+  <zpkoreanhaeinsa3>
+    <ability>deCommanderyDeploy<rof>90</rof><nevershowingrid>true</nevershowingrid><alwaysdisabledingrid>false</alwaysdisabledingrid></ability>
+  </zpkoreanhaeinsa3>
+  <zpkoreanhaeinsa4>
+    <ability>deCommanderyDeploy<rof>90</rof><nevershowingrid>true</nevershowingrid><alwaysdisabledingrid>false</alwaysdisabledingrid></ability>
+  </zpkoreanhaeinsa4>
+  <zpkoreanhaeinsa5>
+    <ability>deCommanderyDeploy<rof>90</rof><nevershowingrid>true</nevershowingrid><alwaysdisabledingrid>false</alwaysdisabledingrid></ability>
+  </zpkoreanhaeinsa5>
+  <zpkoreanhaeinsaindependence>
+    <ability>deCommanderyDeploy<rof>90</rof><nevershowingrid>true</nevershowingrid><alwaysdisabledingrid>false</alwaysdisabledingrid></ability>
+  </zpkoreanhaeinsaindependence>
+  <zpkoreanmountaintemple>
+    <ability>deCommanderyDeploy<rof>90</rof><nevershowingrid>true</nevershowingrid><alwaysdisabledingrid>false</alwaysdisabledingrid></ability>
+  </zpkoreanmountaintemple>
+  <zpkoreanmaitreya2>
+    <ability>zpPowerMaitreyaSociety<alwaysdisabledingrid>true</alwaysdisabledingrid><forceshowrollover>true</forceshowrollover></ability>
+  </zpkoreanmaitreya2>
+  <zpkoreanmaitreya3>
+    <ability>zpPowerMaitreyaSociety<alwaysdisabledingrid>true</alwaysdisabledingrid><forceshowrollover>true</forceshowrollover></ability>
+  </zpkoreanmaitreya3>
+  <zpkoreanmaitreya4>
+    <ability>zpPowerMaitreyaSociety<alwaysdisabledingrid>true</alwaysdisabledingrid><forceshowrollover>true</forceshowrollover></ability>
+  </zpkoreanmaitreya4>
+  <zpkoreanmaitreya5>
+    <ability>zpPowerMaitreyaSociety<alwaysdisabledingrid>true</alwaysdisabledingrid><forceshowrollover>true</forceshowrollover></ability>
+  </zpkoreanmaitreya5>
+  <zpkoreanmaitreyaindependence>
+    <ability>zpPowerMaitreyaSociety<alwaysdisabledingrid>true</alwaysdisabledingrid><forceshowrollover>true</forceshowrollover></ability>
+  </zpkoreanmaitreyaindependence>
+  <zpkoreanpuyong2>
+    <ability>zpPowerCarpPond<alwaysdisabledingrid>true</alwaysdisabledingrid><forceshowrollover>true</forceshowrollover></ability>
+  </zpkoreanpuyong2>
+  <zpkoreanpuyong3>
+    <ability>zpPowerCarpPond<alwaysdisabledingrid>true</alwaysdisabledingrid><forceshowrollover>true</forceshowrollover></ability>
+  </zpkoreanpuyong3>
+  <zpkoreanpuyong4>
+    <ability>zpPowerCarpPond<alwaysdisabledingrid>true</alwaysdisabledingrid><forceshowrollover>true</forceshowrollover></ability>
+  </zpkoreanpuyong4>
+  <zpkoreanpuyong5>
+    <ability>zpPowerCarpPond<alwaysdisabledingrid>true</alwaysdisabledingrid><forceshowrollover>true</forceshowrollover></ability>
+  </zpkoreanpuyong5>
+  <zpkoreanpuyongindependence>
+    <ability>zpPowerCarpPond<alwaysdisabledingrid>true</alwaysdisabledingrid><forceshowrollover>true</forceshowrollover></ability>
+  </zpkoreanpuyongindependence>
+  <!-- END korean wonder -->
+<!-- KOREANS END -->
 </abilitymods>

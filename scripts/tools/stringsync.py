@@ -81,7 +81,10 @@ def split_source(raw):
     eol = b'\r\n' if raw.count(b'\r\n') else b'\n'
     lines = raw.split(eol)
     r = [i for i, l in enumerate(lines) if MARK_REWRITES in l]
-    n = [i for i, l in enumerate(lines) if MARK_NEW in l]
+    # The imported table retains its own documentation inside the new strings.
+    n = [i for i, l in enumerate(lines) if MARK_NEW in l and
+         not (l.lstrip().startswith(MARK_NEW + b': Koreans add-on ids 600000+')
+              and b'<!-- KOREANS BEGIN -->' in lines[i-1])]
     if not r and not n:
         return None, [], None, eol
     if len(r) != 1 or len(n) != 1 or r[0] > n[0]:
@@ -143,13 +146,12 @@ def plan_language(lang, raw, parts, base, tmp):
         return Plan('fragment mismatch', problem='fragment must hold exactly the English REWRITES ids: missing %s, extra %s'
                     % (miss or '-', extra or '-'))
     merged = eol.join(head + [b'      ' + l.strip() for l in frag] + tail)
-    path = os.path.join(tmp, lang + '.xml')
-    open(path, 'wb').write(merged)
-    data, _ = compile_to_alz4(path)
+    from io import BytesIO
+    data, _ = compile_to_alz4(BytesIO(merged))
     return Plan('%s rewrites + English new strings' % lang, data)
 
 
-def run(build, check_vanilla):
+def run(build, check_vanilla, *, lint=True):
     source_xml = os.path.join(STRINGS, SOURCE_LANG, NAME)
     if not os.path.isfile(source_xml):
         sys.exit('missing source of truth: %s' % source_xml)
@@ -162,7 +164,7 @@ def run(build, check_vanilla):
     if check_vanilla:
         report_vanilla(parts)
 
-    tmp = tempfile.mkdtemp(prefix='stringsync-')
+    tmp = None
     stale = incomplete = 0
     for lang in languages():
         twin = os.path.join(STRINGS, lang, NAME + '.xmb')
@@ -189,7 +191,8 @@ def run(build, check_vanilla):
     if build:
         print('\nall %d languages written or current. Commit every .xml.xmb.' % len(languages()))
         print('XMBs load once at process start: restart the game to see the change.')
-        text_lint()
+        if lint:
+            text_lint()
         return 0
     if stale:
         print('\n%d language(s) out of date. Run with --build, then commit the twins.' % stale)

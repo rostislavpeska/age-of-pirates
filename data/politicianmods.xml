@@ -210,4 +210,53 @@
   </zpbigconsulatejapaneseallieskorea>
   <zpbigconsulatejapaneseallies portraitfilename="ui\ingame\politicians\consulate_japanese" portraitfilenamewpf="resources/images/icons/politicians/consulate_japanese.png">
   </zpbigconsulatejapaneseallies>
+<!-- KOREANS BEGIN -->
+  <!-- Hwaseong Fortress in the choice window (one line for each age tech, element = the tech name in small letters), as vanilla's
+       ypwonderjapaneseshogunate2..5: techslot 2 is the Shogunate's place, nativeciv is the polcivname of zpKoreans (data/civmods.xml),
+       a name of their own: the window lists every line with it.
+       The picture is the building's portrait, one for all ages (portraitfilenamewpf). portraitfilename belongs to the old
+       interface and names a picture of the game, as in Age of Pirates. -->
+  <zpwonderkoreanhwaseong2 wondername="zpKoreanHwaseong2" techslot="2" nativeciv="zpKoreans" portraitfilename="buildings\asian_civs\castle\japan\japan_castle_icon_portrait" destructiontech="zpWonderKoreanHwaseongDisable" portraitfilenamewpf="resources/art/buildings/korean_hwaseong/korean_hwaseong_portrait.png">
+  </zpwonderkoreanhwaseong2>
+  <zpwonderkoreanhwaseong3 wondername="zpKoreanHwaseong3" techslot="2" nativeciv="zpKoreans" portraitfilename="buildings\asian_civs\castle\japan\japan_castle_icon_portrait" destructiontech="zpWonderKoreanHwaseongDisable" portraitfilenamewpf="resources/art/buildings/korean_hwaseong/korean_hwaseong_portrait.png">
+  </zpwonderkoreanhwaseong3>
+  <zpwonderkoreanhwaseong4 wondername="zpKoreanHwaseong4" techslot="2" nativeciv="zpKoreans" portraitfilename="buildings\asian_civs\castle\japan\japan_castle_icon_portrait" destructiontech="zpWonderKoreanHwaseongDisable" portraitfilenamewpf="resources/art/buildings/korean_hwaseong/korean_hwaseong_portrait.png">
+  </zpwonderkoreanhwaseong4>
+  <zpwonderkoreanhwaseong5 wondername="zpKoreanHwaseong5" techslot="2" nativeciv="zpKoreans" portraitfilename="buildings\asian_civs\castle\japan\japan_castle_icon_portrait" destructiontech="zpWonderKoreanHwaseongDisable" portraitfilenamewpf="resources/art/buildings/korean_hwaseong/korean_hwaseong_portrait.png">
+  </zpwonderkoreanhwaseong5>
+  <!-- The four other Korean wonders, each in the place (techslot) of the Japanese wonder it replaces; pictures: their own portraits, stored like
+       the Korean House's (data/wpfg/resources/art/buildings/korean_<name>/). -->
+  <zpwonderkoreanpalace2 wondername="zpKoreanPalace2" techslot="1" nativeciv="zpKoreans" portraitfilename="buildings\korean_palace\korean_palace_portrait" destructiontech="zpWonderKoreanPalaceDisable" portraitfilenamewpf="resources/art/buildings/korean_palace/korean_palace_portrait.png">
+  </zpwonderkoreanpalace2>
+  <zpwonderkoreanpalace3 wondername="zpKoreanPalace3" techslot="1" nativeciv="zpKoreans" portraitfilename="buildings\korean_palace\korean_palace_portrait" destructiontech="zpWonderKoreanPalaceDisable" portraitfilenamewpf="resources/art/buildings/korean_palace/korean_palace_portrait.png">
+  </zpwonderkoreanpalace3>
+  <zpwonderkoreanpalace4 wondername="zpKoreanPalace4" techslot="1" nativeciv="zpKoreans" portraitfilename="buildings\korean_palace\korean_palace_portrait" destructiontech="zpWonderKoreanPalaceDisable" portraitfilenamewpf="resources/art/buildings/korean_palace/korean_palace_portrait.png">
+  </zpwonderkoreanpalace4>
+  <zpwonderkoreanpalace5 wondername="zpKoreanPalace5" techslot="1" nativeciv="zpKoreans" portraitfilename="buildings\korean_palace\korean_palace_portrait" destructiontech="zpWonderKoreanPalaceDisable" portraitfilenamewpf="resources/art/buildings/korean_palace/korean_palace_portrait.png">
+  </zpwonderkoreanpalace5>
+  <zpwonderkoreanhaeinsa2 wondername="zpKoreanHaeinsa2" techslot="3" nativeciv="zpKoreans" portraitfilename="buildings\korean_haeinsa\korean_haeinsa_portrait" destructiontech="zpWonderKoreanHaeinsaDisable" portraitfilenamewpf="resources/art/buildings/korean_haeinsa/korean_haeinsa_portrait.png">
+  </zpwonderkoreanhaeinsa2>
+  <zpwonderkoreanhaeinsa3 wondername="zpKoreanHaeinsa3" techslot="3" nativeciv="zpKoreans" portraitfilename="buildings\korean_haeinsa\korean_haeinsa_portrait" destructiontech="zpWonderKoreanHaeinsaDisable" portraitfilenamewpf="resources/art/buildings/korean_haeinsa/korean_haeinsa_portrait.png">
+  </zpwonderkoreanhaeinsa3>
+  <zpwonderkoreanhaeinsa4 wondername="zpKoreanHaeinsa4" techslot="3" nativeciv="zpKoreans" portraitfilename="buildings\korean_haeinsa\korean_haeinsa_portrait" destructiontech="zpWonderKoreanHaeinsaDisable" portraitfilenamewpf="resources/art/buildings/korean_haeinsa/korean_haeinsa_portrait.png">
+  </zpwonderkoreanhaeinsa4>
+  <zpwonderkoreanhaeinsa5 wondername="zpKoreanHaeinsa5" techslot="3" nativeciv="zpKoreans" portraitfilename="buildings\korean_haeinsa\korean_haeinsa_portrait" destructiontech="zpWonderKoreanHaeinsaDisable" portraitfilenamewpf="resources/art/buildings/korean_haeinsa/korean_haeinsa_portrait.png">
+  </zpwonderkoreanhaeinsa5>
+  <zpwonderkoreanpuyong2 wondername="zpKoreanPuyong2" techslot="4" nativeciv="zpKoreans" portraitfilename="buildings\korean_puyong\korean_puyong_portrait" destructiontech="zpWonderKoreanPuyongDisable" portraitfilenamewpf="resources/art/buildings/korean_puyong/korean_puyong_portrait.png">
+  </zpwonderkoreanpuyong2>
+  <zpwonderkoreanpuyong3 wondername="zpKoreanPuyong3" techslot="4" nativeciv="zpKoreans" portraitfilename="buildings\korean_puyong\korean_puyong_portrait" destructiontech="zpWonderKoreanPuyongDisable" portraitfilenamewpf="resources/art/buildings/korean_puyong/korean_puyong_portrait.png">
+  </zpwonderkoreanpuyong3>
+  <zpwonderkoreanpuyong4 wondername="zpKoreanPuyong4" techslot="4" nativeciv="zpKoreans" portraitfilename="buildings\korean_puyong\korean_puyong_portrait" destructiontech="zpWonderKoreanPuyongDisable" portraitfilenamewpf="resources/art/buildings/korean_puyong/korean_puyong_portrait.png">
+  </zpwonderkoreanpuyong4>
+  <zpwonderkoreanpuyong5 wondername="zpKoreanPuyong5" techslot="4" nativeciv="zpKoreans" portraitfilename="buildings\korean_puyong\korean_puyong_portrait" destructiontech="zpWonderKoreanPuyongDisable" portraitfilenamewpf="resources/art/buildings/korean_puyong/korean_puyong_portrait.png">
+  </zpwonderkoreanpuyong5>
+  <zpwonderkoreanmaitreya2 wondername="zpKoreanMaitreya2" techslot="0" nativeciv="zpKoreans" portraitfilename="buildings\korean_maitreya\korean_maitreya_portrait" destructiontech="zpWonderKoreanMaitreyaDisable" portraitfilenamewpf="resources/art/buildings/korean_maitreya/korean_maitreya_portrait.png">
+  </zpwonderkoreanmaitreya2>
+  <zpwonderkoreanmaitreya3 wondername="zpKoreanMaitreya3" techslot="0" nativeciv="zpKoreans" portraitfilename="buildings\korean_maitreya\korean_maitreya_portrait" destructiontech="zpWonderKoreanMaitreyaDisable" portraitfilenamewpf="resources/art/buildings/korean_maitreya/korean_maitreya_portrait.png">
+  </zpwonderkoreanmaitreya3>
+  <zpwonderkoreanmaitreya4 wondername="zpKoreanMaitreya4" techslot="0" nativeciv="zpKoreans" portraitfilename="buildings\korean_maitreya\korean_maitreya_portrait" destructiontech="zpWonderKoreanMaitreyaDisable" portraitfilenamewpf="resources/art/buildings/korean_maitreya/korean_maitreya_portrait.png">
+  </zpwonderkoreanmaitreya4>
+  <zpwonderkoreanmaitreya5 wondername="zpKoreanMaitreya5" techslot="0" nativeciv="zpKoreans" portraitfilename="buildings\korean_maitreya\korean_maitreya_portrait" destructiontech="zpWonderKoreanMaitreyaDisable" portraitfilenamewpf="resources/art/buildings/korean_maitreya/korean_maitreya_portrait.png">
+  </zpwonderkoreanmaitreya5>
+<!-- KOREANS END -->
 </politicianmods>

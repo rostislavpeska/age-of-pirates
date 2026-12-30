@@ -1,0 +1,13 @@
+<tactics>
+  <!-- Mountain Temple, the wonder and every further temple: one action, off until the card Lantern Festival. RainbowXP of the Porcelain Tower
+       (vanilla porcelaintower.tactics) with its own name; 0.5 experience every second. -->
+  <action>
+    <name stringid="68988">TempleLanternFestival</name>
+    <type>AutoGather</type>
+    <rate type="XP">0.5</rate>
+    <active>0</active>
+    <persistent>1</persistent>
+  </action>
+  <tactic>Normal<action>TempleLanternFestival</action>
+  </tactic>
+</tactics>

@@ -1,0 +1,20 @@
+<material>
+  <submaterial name="mata">
+    <materialdef name="default" />
+    <parameters>
+      <texture name="BaseColor" override="buildings\korean_maitreya\textures\korean_maitreya_body_BaseColor" />
+      <texture name="Normals" override="buildings\korean_maitreya\textures\korean_maitreya_body_Normals" />
+      <texture name="Masks" override="buildings\korean_maitreya\textures\korean_maitreya_body_Masks" />
+      <texture name="Details" override="buildings\korean_maitreya\textures\korean_maitreya_body_Details" />
+    </parameters>
+  </submaterial>
+  <submaterial name="matb">
+    <materialdef name="default" />
+    <parameters>
+      <texture name="BaseColor" override="buildings\korean_maitreya\textures\korean_maitreya_statue_BaseColor" />
+      <texture name="Normals" override="buildings\korean_maitreya\textures\korean_maitreya_statue_Normals" />
+      <texture name="Masks" override="buildings\korean_maitreya\textures\korean_maitreya_statue_Masks" />
+      <texture name="Details" override="buildings\korean_maitreya\textures\korean_maitreya_statue_Details" />
+    </parameters>
+  </submaterial>
+</material>

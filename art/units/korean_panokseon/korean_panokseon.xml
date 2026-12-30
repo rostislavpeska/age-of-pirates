@@ -1,0 +1,122 @@
+<animfile>
+  <definebone>bone_muzzlel01</definebone>
+  <definebone>bone_muzzlel02</definebone>
+  <definebone>bone_muzzlel03</definebone>
+  <definebone>bone_muzzlel04</definebone>
+  <definebone>bone_muzzlel05</definebone>
+  <definebone>bone_muzzlel06</definebone>
+  <definebone>bone_muzzler01</definebone>
+  <definebone>bone_muzzler02</definebone>
+  <definebone>bone_muzzler03</definebone>
+  <definebone>bone_muzzler04</definebone>
+  <definebone>bone_muzzler05</definebone>
+  <definebone>bone_muzzler06</definebone>
+  <definebone>bone_front_wake</definebone>
+  <definebone>bone_front_foam</definebone>
+  <definebone>bone_hitpointbar</definebone>
+  <definebone>bone_garrisonflag</definebone>
+  <definebone>bone_flag_civ</definebone>
+  <definebone>bone_boat_wake</definebone>
+  <attachment>IdleWaterFoam<component>fx<assetreference type="popcornFx">
+        <file>water_effects\idle_waterFoam_ironclad.pkfx</file>
+      </assetreference>
+    </component>
+    <anim>None<component>fx</component>
+    </anim>
+  </attachment>
+  <attachment>MoveWaterFoam<component>fx<assetreference type="popcornFx">
+        <file>water_effects\move_waterFoam_ironclad.pkfx</file>
+      </assetreference>
+    </component>
+    <anim>None<component>fx</component>
+    </anim>
+  </attachment>
+  <attachment>DeathWaterFoam<component>fx<assetreference type="popcornFx">
+        <file>water_effects\death_waterFoam_Xlarge.pkfx</file>
+      </assetreference>
+    </component>
+    <anim>None<component>fx</component>
+    </anim>
+  </attachment>
+  <attachment>Death_EXP<component>fx<assetreference type="popcornFx">
+        <file>units\spc\fire_ship\Exp_ironclad_ship.pkfx</file>
+      </assetreference>
+    </component>
+    <anim>None<component>fx</component>
+    </anim>
+  </attachment>
+  <attachment>Death_EXP_Wood<component>fx<assetreference type="popcornFx">
+        <file>projectiles\ship_debris_wood.pkfx</file>
+      </assetreference>
+    </component>
+    <anim>None<component>fx</component>
+    </anim>
+  </attachment>
+  <component>LIVE<logic type="Destruction">
+      <p1>
+        <assetreference type="GrannyModel">
+          <file>units\korean_panokseon\korean_panokseon_damaged</file>
+        </assetreference>
+      </p1>
+      <p99>
+        <assetreference type="GrannyModel">
+          <file>units\korean_panokseon\korean_panokseon</file>
+        </assetreference>
+      </p99>
+    </logic>
+    <decal>
+      <effecttype>default</effecttype>
+      <selectedtexture>shadows_selections\selection_oval_64x128</selectedtexture>
+      <width>12.00</width>
+      <height>22.00</height>
+      <xoffset>0.00</xoffset>
+      <zoffset>0.00</zoffset>
+    </decal>
+    <watersplash>
+      <texture>units\naval\colony_ship\colony_ship_hullmask</texture>
+      <width>11.00</width>
+      <height>11.00</height>
+    </watersplash>
+  </component>
+  <component>DEAD
+    <assetreference type="GrannyModel">
+      <file>units\korean_panokseon\korean_panokseon_damaged</file>
+    </assetreference>
+    <decal>
+      <effecttype>default</effecttype>
+      <selectedtexture>shadows_selections\selection_oval_64x128</selectedtexture>
+      <width>12.00</width>
+      <height>22.00</height>
+      <xoffset>0.00</xoffset>
+      <zoffset>0.00</zoffset>
+    </decal>
+    <watersplash>
+      <texture>units\naval\colony_ship\colony_ship_hullmask</texture>
+      <width>11.00</width>
+      <height>11.00</height>
+    </watersplash>
+  </component>
+  <anim>Idle<assetreference type="GrannyAnim">
+      <file>units\korean_panokseon\korean_panokseon_idle</file>
+    </assetreference>
+    <simskeleton>
+      <model>units\korean_panokseon\korean_panokseon_damaged</model>
+    </simskeleton>
+    <component>LIVE</component>
+    <attach a="IdleWaterFoam" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0" />
+  </anim>
+  <anim>Walk<assetreference type="GrannyAnim">
+      <file>units\korean_panokseon\korean_panokseon_walk</file>
+    </assetreference>
+    <simskeleton>
+      <model>units\korean_panokseon\korean_panokseon_damaged</model>
+    </simskeleton>
+    <component>LIVE</component>
+    <attach a="MoveWaterFoam" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0" />
+  </anim>
+  <anim>Death<component>DEAD</component>
+    <attach a="DeathWaterFoam" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0" />
+    <attach a="Death_EXP" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0" />
+    <attach a="Death_EXP_Wood" frombone="ATTACHPOINT" tobone="ATTACHPOINT" syncanims="0" />
+  </anim>
+</animfile>

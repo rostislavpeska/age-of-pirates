@@ -1,0 +1,28 @@
+<material>
+  <submaterial name="mata">
+    <materialdef name="default" />
+    <parameters>
+      <texture name="BaseColor" override="units\korean_sahuseon\textures\korean_sahuseon_mata_BaseColor" />
+      <texture name="Normals" override="units\korean_sahuseon\textures\korean_sahuseon_mata_Normals" />
+      <texture name="Masks" override="units\korean_sahuseon\textures\korean_sahuseon_mata_Masks" />
+      <texture name="Details" override="units\korean_sahuseon\textures\korean_sahuseon_mata_Details" />
+    </parameters>
+  </submaterial>
+  <submaterial name="matb">
+    <materialdef name="default" />
+    <parameters>
+      <texture name="BaseColor" override="units\korean_sahuseon\textures\korean_sahuseon_matb_BaseColor" />
+      <texture name="Normals" override="units\korean_sahuseon\textures\korean_sahuseon_matb_Normals" />
+      <texture name="Masks" override="units\korean_sahuseon\textures\korean_sahuseon_matb_Masks" />
+      <texture name="Details" override="units\korean_sahuseon\textures\korean_sahuseon_matb_Details" />
+    </parameters>
+  </submaterial>
+  <submaterial name="matc">
+    <materialdef name="default" />
+    <parameters>
+      <texture name="BaseColor" override="buildings\korean_shared\textures\korean_shared_props_r6_2_BaseColor" />
+      <texture name="Normals" override="buildings\korean_shared\textures\korean_shared_props_r6_2_Normals" />
+      <texture name="Masks" override="buildings\korean_shared\textures\korean_shared_props_r6_2_Masks" />
+    </parameters>
+  </submaterial>
+</material>

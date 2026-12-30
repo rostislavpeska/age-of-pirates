@@ -1,0 +1,19 @@
+<material>
+  <submaterial name="mata">
+    <materialdef name="default" />
+    <parameters>
+      <texture name="BaseColor" override="buildings\korean_shared\textures\korean_shared_civic_industrial_BaseColor" />
+      <texture name="Normals" override="buildings\korean_shared\textures\korean_shared_civic_industrial_Normals" />
+      <texture name="Masks" override="buildings\korean_shared\textures\korean_shared_civic_industrial_Masks" />
+      <texture name="Details" override="buildings\korean_shared\textures\korean_shared_civic_industrial_Details" />
+    </parameters>
+  </submaterial>
+  <submaterial name="matg">
+    <materialdef name="default" />
+    <parameters>
+      <texture name="BaseColor" override="buildings\korean_shared\textures\korean_shared_matc_r65_BaseColor" />
+      <texture name="Normals" override="buildings\korean_shared\textures\korean_shared_matc_r65_Normals" />
+      <texture name="Masks" override="buildings\korean_shared\textures\korean_shared_matc_r65_Masks" />
+    </parameters>
+  </submaterial>
+</material>

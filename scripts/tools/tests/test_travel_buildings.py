@@ -14,7 +14,8 @@ import pytest
 REPO = Path(__file__).resolve().parents[3]
 TAG, POWER = 'zpAbstractTravelBuilding', 'deCommanderyDeploy'
 COMMANDERY, WAGON, PARKED = 'deCommandery', 'zpArmoredTrainBarracksBuilding', 'zpArmoredTrainBarracksStatic'
-OURS = ['zpOrientalFerry', 'zpParisCitadel', 'zpParisCitadelPassage', 'zpTrainStationA', 'zpTrainStationB']
+OURS = ['zpOrientalFerry', 'zpParisCitadel', 'zpParisCitadelPassage', 'zpTrainStationA', 'zpTrainStationB', 'zpKoreanMountainTemple',
+        *('zpKoreanHaeinsa' + age for age in ('2', '3', '4', '5', 'Independence'))]
 CARD, FAST, FERRIES = TECHS = ['DEHCAdvancedCommanderies', 'zpFastDeployBuildings', 'zpIstanbulFerrySystemShadow']
 CASES = {'none': [], CARD: [CARD], FAST: [FAST], FERRIES: [FERRIES], 'all three': TECHS}
 ROOM = {'none': 40, CARD: 95, FAST: 40, FERRIES: 40, 'all three': 95}

@@ -727,4 +727,29 @@
     <icon>resources\images\icons\abilities\passive_chinaco_charge.png</icon>
     <allowduringnorush>1</allowduringnorush>
   </power>
+<!-- KOREANS BEGIN -->
+  <!-- The shown aura of the Golden Maitreya: vanilla ypPowerEconAura (Karni Mata) with its own name and picture (no frame, as every passive ability); the aura itself is in
+       data/tactics/zpkoreanmaitreya.tactics. -->
+  <power name="zpPowerMaitreyaSociety" type="UnitAction">
+    <displaynameid>600500</displaynameid>
+    <rolloverid>600501</rolloverid>
+    <icon>resources\images\icons\techs\korean\zpmaitreyasociety.png</icon>
+    <allowduringnorush>1</allowduringnorush>
+  </power>
+  <!-- The shown carp pond of Puyong Hall, in the same form; the food itself is in data/tactics/zpkoreanpuyong.tactics and the hall's record. -->
+  <power name="zpPowerCarpPond" type="UnitAction">
+    <displaynameid>600502</displaynameid>
+    <rolloverid>600503</rolloverid>
+    <icon>resources\images\icons\techs\korean\zpcarppond.png</icon>
+    <allowduringnorush>1</allowduringnorush>
+  </power>
+  <!-- The glaive sweep of the Seungbyeong: the button of a charged attack, in the form of the vanilla deChargeAbilitySwashbuckler (Landsknecht). The
+       attack itself is in data/tactics/zpseungbyeong.tactics and the unit's record. The picture is our own. -->
+  <power name="zpChargeAbilityGlaiveSweep" type="GeneralEffect">
+    <displaynameid>600504</displaynameid>
+    <rolloverid>600505</rolloverid>
+    <icon>resources\images\icons\abilities\korean\zpglaivesweep.png</icon>
+    <allowduringnorush>1</allowduringnorush>
+  </power>
+<!-- KOREANS END -->
 </powermods>

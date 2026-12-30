@@ -1,0 +1,11 @@
+<material>
+  <submaterial name="mata">
+    <materialdef name="default" />
+    <parameters>
+      <texture name="BaseColor" override="units\korean_lancer\textures\korean_lancer_rider_1_matA_BaseColor" />
+      <texture name="Normals" override="units\korean_lancer\textures\korean_lancer_rider_1_matA_Normals" />
+      <texture name="Masks" override="units\korean_lancer\textures\korean_lancer_rider_1_matA_Masks" />
+      <texture name="Details" override="units\korean_lancer\textures\korean_lancer_rider_1_matA_Details" />
+    </parameters>
+  </submaterial>
+</material>

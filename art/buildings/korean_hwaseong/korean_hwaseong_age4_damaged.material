@@ -1,0 +1,53 @@
+<material>
+  <submaterial name="mata">
+    <materialdef name="default_doublesided" />
+    <parameters>
+      <texture name="BaseColor" override="buildings\korean_hwaseong\textures\korean_hwaseong_industrial_BaseColor" />
+      <texture name="Normals" override="buildings\korean_hwaseong\textures\korean_hwaseong_halls_Normals" />
+      <texture name="Masks" override="buildings\korean_hwaseong\textures\korean_hwaseong_industrial_Masks" />
+      <texture name="Details" override="buildings\korean_hwaseong\textures\korean_hwaseong_industrial_Details" />
+    </parameters>
+  </submaterial>
+  <submaterial name="matb">
+    <materialdef name="default_doublesided" />
+    <parameters>
+      <texture name="BaseColor" override="buildings\korean_hwaseong\textures\korean_hwaseong_stone_BaseColor" />
+      <texture name="Normals" override="buildings\korean_hwaseong\textures\korean_hwaseong_stone_Normals" />
+      <texture name="Masks" override="buildings\korean_hwaseong\textures\korean_hwaseong_stone_Masks" />
+    </parameters>
+  </submaterial>
+  <submaterial name="matc">
+    <materialdef name="default_doublesided" />
+    <parameters>
+      <texture name="BaseColor" override="buildings\korean_hwaseong\textures\korean_hwaseong_industrial_BaseColor" />
+      <texture name="Normals" override="buildings\korean_hwaseong\textures\korean_hwaseong_halls_Normals" />
+      <texture name="Masks" override="buildings\korean_hwaseong\textures\korean_hwaseong_industrial_Masks" />
+      <texture name="Details" override="buildings\korean_hwaseong\textures\korean_hwaseong_industrial_Details" />
+    </parameters>
+  </submaterial>
+  <submaterial name="matd">
+    <materialdef name="default_doublesided_cutout" />
+    <parameters>
+      <texture name="BaseColor" override="buildings\korean_hwaseong\textures\korean_hwaseong_industrial_BaseColor" />
+      <texture name="Normals" override="buildings\korean_hwaseong\textures\korean_hwaseong_halls_Normals" />
+      <texture name="Masks" override="buildings\korean_hwaseong\textures\korean_hwaseong_industrial_Masks" />
+      <texture name="Details" override="buildings\korean_hwaseong\textures\korean_hwaseong_industrial_Details" />
+    </parameters>
+  </submaterial>
+  <submaterial name="mate">
+    <materialdef name="default_doublesided_cutout" />
+    <parameters>
+      <texture name="BaseColor" override="buildings\korean_shared\textures\jade_guardians_r43_BaseColor" />
+      <texture name="Normals" override="buildings\korean_shared\textures\jade_guardians_r43_Normals" />
+      <texture name="Masks" override="buildings\korean_shared\textures\jade_guardians_r43_Masks" />
+    </parameters>
+  </submaterial>
+  <submaterial name="matz">
+    <materialdef name="destructible_doublesided_cutout" />
+    <parameters>
+      <texture name="BaseColor" override="generic_props\destruction\textures\destructionsheet_mata_BaseColor" />
+      <texture name="Normals" override="generic_props\destruction\textures\destructionsheet_mata_Normals" />
+      <texture name="Masks" override="generic_props\destruction\textures\destructionsheet_mata_Masks" />
+    </parameters>
+  </submaterial>
+</material>

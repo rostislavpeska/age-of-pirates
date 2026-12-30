@@ -1,12 +1,4 @@
-"""AoP stays free of the Koreans civ.
-
-The Koreans add-on is a separate mod and repository, ../age-of-pirates-koreans, and the single source of truth for
-every Korean civ record, tool and test (owner 2026-10-08: "One source of truth", "NEVER TWO"). AoP keeps no copy,
-no source folder and no export of it. TEMPORARY rule (owner 2026-10-09, AGENTS.md 15): ALL Korean content lives
-there, the Korean building models, the shared Korean atlas, the 3D test benches, their sounds and test maps
-included, until the owner orders the merge. Exceptions: zpKoreanBombard and the Korean soldier voices it uses, and the
-Hongyipao cannon's art, which both mods show from here.
-"""
+"""Merged Korean content belongs to a single marked block per table."""
 import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -20,17 +12,18 @@ def test_no_korean_civ_record_in_aop_data():
     for rel in ('data/civmods.xml', 'data/protomods.xml', 'data/techtreemods.xml',
                 'data/strings/english/stringmods.xml', 'sound/soundsetsde.mods.xml'):
         text = (REPO / rel).read_text(encoding='utf-8')
+        assert text.count('<!-- KOREANS BEGIN -->') == text.count('<!-- KOREANS END -->') == 1
+        other = text.split('<!-- KOREANS BEGIN -->')[0] + text.split('<!-- KOREANS END -->')[1]
         for word in CIV_NAMES:
-            assert word not in text, (rel, word)
+            assert word not in other, (rel, word)
 
 
 def test_no_second_copy_of_the_korean_add_on():
-    for rel in ('koreans', 'data/homecityzpkoreans.xml', 'scripts/tools/export_koreans.py',
-                'scripts/tools/korean_visuals.py',
-                # the add-on's merged animfiles would replace every civ's buildings for AoP players
-                'art/buildings/town_center/town_center.xml', 'art/buildings/asian_civs/bansho/bansho.xml',
-                'art/buildings/asian_civs/stable/stable.xml'):
+    for rel in ('koreans', 'scripts/tools/export_koreans.py', 'scripts/tools/korean_visuals.py'):
         assert not (REPO / rel).exists(), rel
+    for rel in ('data/homecityzpkoreans.xml', 'art/buildings/town_center/town_center.xml',
+                'art/buildings/asian_civs/bansho/bansho.xml', 'art/buildings/asian_civs/stable/stable.xml'):
+        assert (REPO / rel).is_file(), rel
 
 
 KOREAN_ART = ('art/buildings/korean_tc', 'art/buildings/korean_shared', 'art/buildings/korean_tc_experiment',
@@ -39,26 +32,19 @@ KOREAN_BENCHES = ('zpKoreanTownCenterTest', 'zpChineseTownCenterControl', 'zzKor
                   'zzJapaneseBarracksPhysics', 'zzKoreanStablePhysics', 'zzJapaneseStablePhysics', 'zzTESTKoreanBuilderWagon')
 
 
-def test_no_korean_building_content_in_aop():
-    """temporary rule (2026-10-09): the Korean models, atlas and benches live in ../age-of-pirates-koreans"""
+def test_korean_building_content_in_aop():
     for rel in KOREAN_ART:
-        assert not (REPO / rel).exists(), rel
+        assert (REPO / rel).is_dir(), rel
     proto = (REPO / 'data/protomods.xml').read_text(encoding='utf-8')
-    for name in KOREAN_BENCHES:
-        assert f'name="{name}"' not in proto, name
-    for rel in ('sound/zpkoreantowncentertest_snds.xml', 'sound/zpchinesetowncentercontrol_snds.xml',
-                'sound/zztestkoreanbuilderwagon_snds.xml', 'data/tactics/test_korean_builder.tactics'):
-        assert not (REPO / rel).exists(), rel
+    other = re.sub('<!-- KOREANS BEGIN -->.*?<!-- KOREANS END -->', '', proto, flags=re.S)
+    assert not any(n in other for n in KOREAN_BENCHES)
 
 
 def test_the_castle_exception_stays_in_aop():
-    """owner 2026-10-10: AoP's own castle override carries the Korean castle branch ("OR AoP can directly have Korean
-    civ in that file. If civ doesn't exist nothing happens", "So only castle.xml edit"): inert without the add-on, its
-    models live in the add-on, which ships no castle.xml of its own (its build guards that AoP's branch stays current)"""
     text = (REPO / 'art/buildings/asian_civs/castle/castle.xml').read_text(encoding='utf-8')
     assert text.count('<zpkoreanvisuals>') == 1 and '<submodel>korean_castle_built' in text
     assert 'buildings' + chr(92) + 'korean_castle' + chr(92) + 'korean_castle' in text
-    assert not (REPO / 'art/buildings/korean_castle').exists()
+    assert (REPO / 'art/buildings/korean_castle').is_dir()
 
 
 def test_the_bombard_exception_stays_in_aop():

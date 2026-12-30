@@ -1,0 +1,39 @@
+<material>
+  <submaterial name="mata">
+    <materialdef name="default" />
+    <parameters>
+      <texture name="BaseColor" override="buildings\korean_puyong\textures\korean_puyong_body_BaseColor" />
+      <texture name="Normals" override="buildings\korean_puyong\textures\korean_puyong_body_Normals" />
+      <texture name="Masks" override="buildings\korean_puyong\textures\korean_puyong_body_Masks" />
+      <texture name="Details" override="buildings\korean_puyong\textures\korean_puyong_body_Details" />
+    </parameters>
+  </submaterial>
+  <submaterial name="mate">
+    <materialdef name="granny_legacy\water_nocolor" />
+    <parameters>
+      <float name="FFT Displace" override="0.0430" />
+      <float name="Reflection Normal" override="0.7560" />
+      <float name="Refraction Normal" override="0.1530" />
+      <float name="Surface Roughness" override="0.0580" />
+      <float name="Reflection Intensity" override="0.7560" />
+      <float name="Blur Intensity" override="0.5490" />
+      <float name="Scatter Amount" override="0.3180" />
+      <float name="Fog Color Mult" override="0.5640" />
+      <float name="Fog Density" override="0.4740" />
+      <float name="Caustics Scale" override="0.4000" />
+      <float name="Caustics Intensity" override="1.2300" />
+      <float name="Caustics Scroll Speed" override="0.0500" />
+      <float name="Caustics Depth" override="1.0900" />
+      <vector4 name="Scatter Color" override="0.013, 0.398, 0.374, 1.000" />
+      <vector4 name="Water Color" override="0.000, 0.110, 0.191, 1.000" />
+    </parameters>
+  </submaterial>
+  <submaterial name="matg">
+    <materialdef name="default" />
+    <parameters>
+      <texture name="BaseColor" override="buildings\korean_shared\textures\korean_shared_matc_r65_BaseColor" />
+      <texture name="Normals" override="buildings\korean_shared\textures\korean_shared_matc_r65_Normals" />
+      <texture name="Masks" override="buildings\korean_shared\textures\korean_shared_matc_r65_Masks" />
+    </parameters>
+  </submaterial>
+</material>

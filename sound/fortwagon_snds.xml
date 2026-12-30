@@ -114,6 +114,18 @@
             </choice>
           </techlogic>
         </choice>
+        <choice name="zpKoreans">
+          <techlogic>
+            <choice name="none">
+              <soundset name="RussianSettlerMaleSelect">
+              </soundset>
+            </choice>
+            <choice name="ypJapaneseMeijiVisualsShadow">
+              <soundset name="zpKoreanVillagerM_Select">
+              </soundset>
+            </choice>
+          </techlogic>
+        </choice>
         <choice name="Chinese">
           <soundset name="RussianSettlerMaleSelect">
           </soundset>
@@ -304,6 +316,18 @@
             </choice>
             <choice name="ypJapaneseMeijiVisualsShadow">
               <soundset name="JapaneseVillagerM_Acknowledge">
+              </soundset>
+            </choice>
+          </techlogic>
+        </choice>
+        <choice name="zpKoreans">
+          <techlogic>
+            <choice name="none">
+              <soundset name="RussianSettlerMaleAcknowledge">
+              </soundset>
+            </choice>
+            <choice name="ypJapaneseMeijiVisualsShadow">
+              <soundset name="zpKoreanVillagerM_Acknowledge">
               </soundset>
             </choice>
           </techlogic>

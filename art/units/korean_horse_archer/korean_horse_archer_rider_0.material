@@ -1,0 +1,11 @@
+<material>
+  <submaterial name="mata">
+    <materialdef name="default" />
+    <parameters>
+      <texture name="BaseColor" override="units\korean_horse_archer\textures\korean_horse_archer_rider_0_matA_BaseColor" />
+      <texture name="Normals" override="units\korean_horse_archer\textures\korean_horse_archer_rider_0_matA_Normals" />
+      <texture name="Masks" override="units\korean_horse_archer\textures\korean_horse_archer_rider_0_matA_Masks" />
+      <texture name="Details" override="units\korean_horse_archer\textures\korean_horse_archer_rider_0_matA_Details" />
+    </parameters>
+  </submaterial>
+</material>

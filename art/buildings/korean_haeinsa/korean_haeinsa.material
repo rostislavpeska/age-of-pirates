@@ -1,0 +1,29 @@
+<material>
+  <submaterial name="mata">
+    <materialdef name="default" />
+    <parameters>
+      <texture name="BaseColor" override="buildings\korean_haeinsa\textures\korean_haeinsa_body_BaseColor" />
+      <texture name="Normals" override="buildings\korean_haeinsa\textures\korean_haeinsa_body_Normals" />
+      <texture name="Masks" override="buildings\korean_haeinsa\textures\korean_haeinsa_body_Masks" />
+      <texture name="Details" override="buildings\korean_haeinsa\textures\korean_haeinsa_body_Details" />
+    </parameters>
+  </submaterial>
+  <submaterial name="matb">
+    <materialdef name="default_cutout" />
+    <parameters>
+      <texture name="BaseColor" override="buildings\korean_haeinsa\textures\korean_haeinsa_roof_BaseColor" />
+      <texture name="Normals" override="buildings\korean_haeinsa\textures\korean_haeinsa_roof_Normals" />
+      <texture name="Masks" override="buildings\korean_haeinsa\textures\korean_haeinsa_roof_Masks" />
+      <texture name="Details" override="buildings\korean_haeinsa\textures\korean_haeinsa_roof_Details" />
+    </parameters>
+  </submaterial>
+  <submaterial name="matc">
+    <materialdef name="default" />
+    <parameters>
+      <texture name="BaseColor" override="buildings\korean_haeinsa\textures\korean_haeinsa_roof_BaseColor" />
+      <texture name="Normals" override="buildings\korean_haeinsa\textures\korean_haeinsa_roof_Normals" />
+      <texture name="Masks" override="buildings\korean_haeinsa\textures\korean_haeinsa_roof_Masks" />
+      <texture name="Details" override="buildings\korean_haeinsa\textures\korean_haeinsa_roof_Details" />
+    </parameters>
+  </submaterial>
+</material>

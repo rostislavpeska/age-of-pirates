@@ -1,0 +1,1861 @@
+<homecity>
+  <civ>zpKoreans</civ>
+  <name>$$600002$$</name>
+  <heroname>$$600003$$</heroname>
+  <gatherpointunit>HomeCityGatherFlag</gatherpointunit>
+  <visual>korean\korean_homecity.xml</visual>
+  <watervisual>china\china_homecity_water.xml</watervisual>
+  <backgroundvisual>korean\korean_background.xml</backgroundvisual>
+  <pathdata>china\pathable_area_object.gr2</pathdata>
+  <camera>aztec\aztec_homecity_cathedral_camera.cam</camera>
+  <widescreencamera>aztec\aztec_homecity_cathedral_camera.cam</widescreencamera>
+  <transportroundtriptime>1</transportroundtriptime>
+  <transportactivationtime>0</transportactivationtime>
+  <level>1</level>
+  <skillpoints>9</skillpoints>
+  <lightset>Tenochtitlan</lightset>
+  <watertype>China_HC</watertype>
+  <numpropunlocksearned>50</numpropunlocksearned>
+  <ambientsounds>homecity\chineseambientsounds.xml</ambientsounds>
+  <xsai>generic_city</xsai>
+  <heroprotounits>
+    <protounit>zpMonkKorean</protounit>
+  </heroprotounits>
+  <coffers>
+    <current>
+      <food>0</food>
+      <wood>0</wood>
+      <gold>0</gold>
+      <fame>0</fame>
+      <ships>0</ships>
+      <skillpoints>0</skillpoints>
+      <xp>0</xp>
+    </current>
+    <maximum>
+      <food>0</food>
+      <wood>0</wood>
+      <gold>0</gold>
+      <fame>0</fame>
+      <ships>0</ships>
+      <skillpoints>-1</skillpoints>
+      <xp>-1</xp>
+    </maximum>
+  </coffers>
+  <cards>
+    <card>
+      <name>HCShipFoodCrates1</name>
+      <maxcount>-1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>0</age>
+      <displayunitcount>300</displayunitcount>
+      <infiniteinlastage>1</infiniteinlastage>
+    </card>
+    <card>
+      <name>HCShipWoodCrates1</name>
+      <maxcount>-1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>0</age>
+      <displayunitcount>300</displayunitcount>
+      <infiniteinlastage>1</infiniteinlastage>
+    </card>
+    <card>
+      <name>HCShipCoinCrates1</name>
+      <maxcount>-1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>0</age>
+      <displayunitcount>300</displayunitcount>
+      <infiniteinlastage>1</infiniteinlastage>
+    </card>
+    <card>
+      <name>zpHCShipKoreanVillagers1</name>
+      <maxcount>2</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>0</age>
+      <displayunitcount>2</displayunitcount>
+      <infiniteinlastage>1</infiniteinlastage>
+    </card>
+    <card>
+      <name>zpHCShipKoreanHanokRickshaw1</name>
+      <maxcount>2</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>0</age>
+      <displayunitcount>2</displayunitcount>
+      <infiniteinlastage>1</infiniteinlastage>
+    </card>
+    <card>
+      <name>zpHCKoreanOndol</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>0</age>
+    </card>
+    <card>
+      <name>zpHCKoreanTigerHunters</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>0</age>
+      <displayunitcount>2</displayunitcount>
+    </card>
+    <card>
+      <name>ypHCShipFoodCrates2</name>
+      <maxcount>2</maxcount>
+      <level>0</level>
+      <prereqtech>HCShipFoodCrates1</prereqtech>
+      <age>1</age>
+      <displayunitcount>600</displayunitcount>
+      <infiniteinlastage>1</infiniteinlastage>
+    </card>
+    <card>
+      <name>ypHCShipWoodCrates2</name>
+      <maxcount>2</maxcount>
+      <level>0</level>
+      <prereqtech>HCShipWoodCrates1</prereqtech>
+      <age>1</age>
+      <displayunitcount>600</displayunitcount>
+      <infiniteinlastage>1</infiniteinlastage>
+    </card>
+    <card>
+      <name>ypHCShipCoinCrates2</name>
+      <maxcount>2</maxcount>
+      <level>0</level>
+      <prereqtech>HCShipCoinCrates1</prereqtech>
+      <age>1</age>
+      <displayunitcount>600</displayunitcount>
+      <infiniteinlastage>1</infiniteinlastage>
+    </card>
+    <card>
+      <name>zpHCShipKoreanVillagers2</name>
+      <maxcount>2</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>1</age>
+      <displayunitcount>4</displayunitcount>
+      <infiniteinlastage>1</infiniteinlastage>
+    </card>
+    <card>
+      <name>zpHCShipKoreanHanokRickshaw2</name>
+      <maxcount>2</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>1</age>
+      <displayunitcount>5</displayunitcount>
+      <infiniteinlastage>1</infiniteinlastage>
+    </card>
+    <card>
+      <name>zpHCKoreanJangJars</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>1</age>
+    </card>
+    <card>
+      <name>zpHCKoreanSamyeongdang</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>1</age>
+      <displayunitcount>3</displayunitcount>
+    </card>
+    <card>
+      <name>ypHCShipFoodCrates4</name>
+      <maxcount>2</maxcount>
+      <level>10</level>
+      <prereqtech>ypHCShipFoodCrates2</prereqtech>
+      <age>2</age>
+      <displayunitcount>1000</displayunitcount>
+      <infiniteinlastage>1</infiniteinlastage>
+    </card>
+    <card>
+      <name>ypHCShipWoodCrates4</name>
+      <maxcount>2</maxcount>
+      <level>10</level>
+      <prereqtech>ypHCShipWoodCrates2</prereqtech>
+      <age>2</age>
+      <displayunitcount>1000</displayunitcount>
+      <infiniteinlastage>1</infiniteinlastage>
+    </card>
+    <card>
+      <name>ypHCShipCoinCrates4</name>
+      <maxcount>2</maxcount>
+      <level>10</level>
+      <prereqtech>ypHCShipCoinCrates2</prereqtech>
+      <age>2</age>
+      <displayunitcount>1000</displayunitcount>
+      <infiniteinlastage>1</infiniteinlastage>
+    </card>
+    <card>
+      <name>YPHCShipCoveredWagonsJapan</name>
+      <maxcount>2</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>2</age>
+      <displayunitcount>1</displayunitcount>
+      <infiniteinlastage>1</infiniteinlastage>
+    </card>
+    <card>
+      <name>zpHCKoreanHomecoming</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>2</age>
+    </card>
+    <card>
+      <name>zpHCKoreanStateGranary</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>2</age>
+    </card>
+    <card>
+      <name>zpHCKoreanMountainWallsTeam</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>0</age>
+    </card>
+    <card>
+      <name>zpHCShipKoreanGakgung1</name>
+      <maxcount>2</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>1</age>
+      <displayunitcount>5</displayunitcount>
+      <infiniteinlastage>1</infiniteinlastage>
+    </card>
+    <card>
+      <name>zpHCShipKoreanJochong1</name>
+      <maxcount>2</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>1</age>
+      <displayunitcount>5</displayunitcount>
+      <infiniteinlastage>1</infiniteinlastage>
+    </card>
+    <card>
+      <name>zpHCShipKoreanJangchang1</name>
+      <maxcount>2</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>1</age>
+      <displayunitcount>9</displayunitcount>
+      <infiniteinlastage>1</infiniteinlastage>
+    </card>
+    <card>
+      <name>zpHCShipKoreanGeomsabok1</name>
+      <maxcount>2</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>1</age>
+      <displayunitcount>3</displayunitcount>
+      <infiniteinlastage>1</infiniteinlastage>
+    </card>
+    <card>
+      <name>zpHCKoreanHornBow</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>1</age>
+    </card>
+    <card>
+      <name>zpHCKoreanCastleWatch</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>1</age>
+    </card>
+    <card>
+      <name>zpHCKoreanRefuge</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>1</age>
+    </card>
+    <card>
+      <name>zpHCShipKoreanChongtong1</name>
+      <maxcount>2</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>2</age>
+      <displayunitcount>2</displayunitcount>
+      <infiniteinlastage>1</infiniteinlastage>
+    </card>
+    <card>
+      <name>zpHCKoreanChongtongHitpoints</name>
+      <maxcount>1</maxcount>
+      <level>10</level>
+      <prereqtech>zpHCShipKoreanChongtong2</prereqtech>
+      <age>2</age>
+    </card>
+    <card>
+      <name>zpHCShipKoreanHwacha1</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>2</age>
+      <displayunitcount>2</displayunitcount>
+      <infiniteinlastage>1</infiniteinlastage>
+    </card>
+    <card>
+      <name>zpHCKoreanGunnery</name>
+      <maxcount>1</maxcount>
+      <level>25</level>
+      <prereqtech>zpHCShipKoreanHwacha2</prereqtech>
+      <age>2</age>
+    </card>
+    <card>
+      <name>zpHCShipKoreanGakgung2</name>
+      <maxcount>2</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>2</age>
+      <displayunitcount>9</displayunitcount>
+      <infiniteinlastage>1</infiniteinlastage>
+    </card>
+    <card>
+      <name>zpHCShipKoreanJochong2</name>
+      <maxcount>2</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>2</age>
+      <displayunitcount>8</displayunitcount>
+      <infiniteinlastage>1</infiniteinlastage>
+    </card>
+    <card>
+      <name>zpHCShipKoreanJangchang2</name>
+      <maxcount>2</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>2</age>
+      <displayunitcount>16</displayunitcount>
+      <infiniteinlastage>1</infiniteinlastage>
+    </card>
+    <card>
+      <name>zpHCShipKoreanGeomsabok2</name>
+      <maxcount>2</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>2</age>
+      <displayunitcount>5</displayunitcount>
+      <infiniteinlastage>1</infiniteinlastage>
+    </card>
+    <card>
+      <name>zpHCShipKoreanGungdo1</name>
+      <maxcount>2</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>2</age>
+      <displayunitcount>5</displayunitcount>
+      <infiniteinlastage>1</infiniteinlastage>
+    </card>
+    <card>
+      <name>zpHCShipKoreanPyeongon1</name>
+      <maxcount>2</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>2</age>
+      <displayunitcount>4</displayunitcount>
+      <infiniteinlastage>1</infiniteinlastage>
+    </card>
+    <card>
+      <name>zpHCKoreanVolleyDrill</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>2</age>
+    </card>
+    <card>
+      <name>zpHCKoreanTwentyFourArts</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>2</age>
+    </card>
+    <card>
+      <name>zpHCKoreanGunpowderOfficeTeam</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>2</age>
+    </card>
+    <card>
+      <name>zpHCKoreanJejuHorses</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>2</age>
+    </card>
+    <card>
+      <name>zpHCKoreanHaengju</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>2</age>
+    </card>
+    <card>
+      <name>zpHCKoreanMonkBuilders</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>2</age>
+    </card>
+    <card>
+      <name>zpHCShipKoreanChongtong2</name>
+      <maxcount>2</maxcount>
+      <level>0</level>
+      <prereqtech>zpHCShipKoreanChongtong1</prereqtech>
+      <age>3</age>
+      <displayunitcount>3</displayunitcount>
+      <infiniteinlastage>1</infiniteinlastage>
+    </card>
+    <card>
+      <name>zpHCShipKoreanChongtong3</name>
+      <maxcount>2</maxcount>
+      <level>10</level>
+      <prereqtech>zpHCShipKoreanChongtong2</prereqtech>
+      <age>3</age>
+      <displayunitcount>4</displayunitcount>
+      <infiniteinlastage>1</infiniteinlastage>
+    </card>
+    <card>
+      <name>zpHCKoreanChongtongCost</name>
+      <maxcount>1</maxcount>
+      <level>25</level>
+      <prereqtech>zpHCKoreanChongtongHitpoints</prereqtech>
+      <age>3</age>
+    </card>
+    <card>
+      <name>zpHCShipKoreanHwacha2</name>
+      <maxcount>1</maxcount>
+      <level>10</level>
+      <prereqtech>zpHCShipKoreanHwacha1</prereqtech>
+      <age>3</age>
+      <displayunitcount>3</displayunitcount>
+      <infiniteinlastage>1</infiniteinlastage>
+    </card>
+    <card>
+      <name>zpHCShipKoreanHwachaRepeat</name>
+      <maxcount>-1</maxcount>
+      <level>25</level>
+      <prereqtech>zpHCShipKoreanHwacha2</prereqtech>
+      <age>3</age>
+      <displayunitcount>2</displayunitcount>
+      <infiniteinlastage>1</infiniteinlastage>
+    </card>
+    <card>
+      <name>zpHCKoreanHwachaBarrage</name>
+      <maxcount>1</maxcount>
+      <level>40</level>
+      <prereqtech>zpHCShipKoreanHwachaRepeat</prereqtech>
+      <age>3</age>
+    </card>
+    <card>
+      <name>zpHCShipKoreanGakgung3</name>
+      <maxcount>2</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>3</age>
+      <displayunitcount>15</displayunitcount>
+      <infiniteinlastage>1</infiniteinlastage>
+    </card>
+    <card>
+      <name>zpHCShipKoreanJochong3</name>
+      <maxcount>2</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>3</age>
+      <displayunitcount>14</displayunitcount>
+      <infiniteinlastage>1</infiniteinlastage>
+    </card>
+    <card>
+      <name>zpHCShipKoreanGeomsabok3</name>
+      <maxcount>2</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>3</age>
+      <displayunitcount>8</displayunitcount>
+      <infiniteinlastage>1</infiniteinlastage>
+    </card>
+    <card>
+      <name>zpHCShipKoreanHongyipao1</name>
+      <maxcount>2</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>3</age>
+      <displayunitcount>2</displayunitcount>
+      <infiniteinlastage>1</infiniteinlastage>
+    </card>
+    <card>
+      <name>zpHCShipKoreanHwachaTeam</name>
+      <maxcount>2</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>3</age>
+      <displayunitcount>1</displayunitcount>
+      <infiniteinlastage>1</infiniteinlastage>
+    </card>
+    <card>
+      <name>zpHCKoreanMountainCastles</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>3</age>
+    </card>
+    <card>
+      <name>YPHCExpandedTradingPost</name>
+      <maxcount>1</maxcount>
+      <level>25</level>
+      <prereqtech>YPHCNativeTradeTax</prereqtech>
+      <age>0</age>
+      <displayunitcount>1</displayunitcount>
+    </card>
+    <card>
+      <name>YPHCAdvancedMonastery</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>0</age>
+      <displayunitcount>1</displayunitcount>
+    </card>
+    <card>
+      <name>HCAdvancedDock</name>
+      <maxcount>1</maxcount>
+      <level>10</level>
+      <prereqtech>-1</prereqtech>
+      <age>0</age>
+    </card>
+    <card>
+      <name>YPHCAdvancedRicePaddy</name>
+      <maxcount>1</maxcount>
+      <level>10</level>
+      <prereqtech>-1</prereqtech>
+      <age>0</age>
+      <displayunitcount>1</displayunitcount>
+    </card>
+    <card>
+      <name>YPHCAdvancedConsulate</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>0</age>
+    </card>
+    <card>
+      <name>YPHCAdvancedWonders</name>
+      <maxcount>1</maxcount>
+      <level>25</level>
+      <prereqtech>-1</prereqtech>
+      <age>0</age>
+    </card>
+    <card>
+      <name>zpHCKoreanHangul</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>0</age>
+    </card>
+    <card>
+      <name>zpHCKoreanBeaconFires</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>0</age>
+    </card>
+    <card>
+      <name>YPHCNativeLearning</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>1</age>
+    </card>
+    <card>
+      <name>YPHCNativeIncorporation</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>YPHCNativeLearning</prereqtech>
+      <age>1</age>
+    </card>
+    <card>
+      <name>YPHCShipCastleWagons1</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>1</age>
+      <displayunitcount>1</displayunitcount>
+    </card>
+    <card>
+      <name>ypHCExtensiveFortificationsJapan</name>
+      <maxcount>1</maxcount>
+      <level>10</level>
+      <prereqtech>YPHCShipCastleWagons1</prereqtech>
+      <age>1</age>
+    </card>
+    <card>
+      <name>YPHCSmoothRelations</name>
+      <maxcount>1</maxcount>
+      <level>10</level>
+      <prereqtech>YPHCConsulateRelations</prereqtech>
+      <age>1</age>
+      <displayunitcount>300</displayunitcount>
+    </card>
+    <card>
+      <name>zpHCKoreanTripitaka</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>1</age>
+    </card>
+    <card>
+      <name>zpHCKoreanRoyalCarp</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>1</age>
+    </card>
+    <card>
+      <name>zpHCKoreanPilgrimsRoad</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>1</age>
+    </card>
+    <card>
+      <name>zpHCKoreanLanternFestival</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>1</age>
+    </card>
+    <card>
+      <name>YPHCNativeTradeTax</name>
+      <maxcount>1</maxcount>
+      <level>10</level>
+      <prereqtech>YPHCNativeIncorporation</prereqtech>
+      <age>2</age>
+    </card>
+    <card>
+      <name>YPHCNativeDamage</name>
+      <maxcount>1</maxcount>
+      <level>10</level>
+      <prereqtech>YPHCNativeIncorporation</prereqtech>
+      <age>2</age>
+    </card>
+    <card>
+      <name>YPHCShipCastleWagons2</name>
+      <maxcount>1</maxcount>
+      <level>10</level>
+      <prereqtech>YPHCShipCastleWagons1</prereqtech>
+      <age>2</age>
+      <displayunitcount>1</displayunitcount>
+    </card>
+    <card>
+      <name>YPHCConsulateRelations</name>
+      <maxcount>1</maxcount>
+      <level>10</level>
+      <prereqtech>YPHCAdvancedConsulate</prereqtech>
+      <age>2</age>
+    </card>
+    <card>
+      <name>zpHCKoreanPalaceGuard</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>2</age>
+    </card>
+    <card>
+      <name>zpHCKoreanHwaseongGarrison</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>2</age>
+    </card>
+    <card>
+      <name>zpHCKoreanRighteousArmy</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>2</age>
+    </card>
+    <card>
+      <name>zpHCKoreanTrainingCommandArmy</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>2</age>
+    </card>
+    <card>
+      <name>zpHCKoreanNorthernCavalryArmy</name>
+      <maxcount>2</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>2</age>
+      <displayunitcount>4</displayunitcount>
+      <infiniteinlastage>1</infiniteinlastage>
+    </card>
+    <card>
+      <name>zpHCKoreanTrainingAgency</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>2</age>
+    </card>
+    <card>
+      <name>HCImprovedBuildings</name>
+      <maxcount>1</maxcount>
+      <level>10</level>
+      <prereqtech>-1</prereqtech>
+      <age>3</age>
+    </card>
+    <card>
+      <name>zpHCKoreanRoyalGuardArmy</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>3</age>
+    </card>
+    <card>
+      <name>ypHCFishMarket</name>
+      <maxcount>2</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>0</age>
+    </card>
+    <card>
+      <name>YPHCSchoonersJapanese</name>
+      <maxcount>1</maxcount>
+      <level>10</level>
+      <prereqtech>HCRenderingPlant</prereqtech>
+      <age>0</age>
+    </card>
+    <card>
+      <name>HCXPWhaleOil</name>
+      <maxcount>1</maxcount>
+      <level>40</level>
+      <prereqtech>YPHCArmedFishermenJapanese</prereqtech>
+      <age>0</age>
+    </card>
+    <card>
+      <name>ypHCSawmills</name>
+      <maxcount>2</maxcount>
+      <level>10</level>
+      <prereqtech>-1</prereqtech>
+      <age>0</age>
+    </card>
+    <card>
+      <name>HCExoticHardwoods</name>
+      <maxcount>1</maxcount>
+      <level>25</level>
+      <prereqtech>ypHCSawmills</prereqtech>
+      <age>0</age>
+    </card>
+    <card>
+      <name>HCFoodSilos</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>0</age>
+    </card>
+    <card>
+      <name>HCRumDistillery</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>0</age>
+    </card>
+    <card>
+      <name>YPHCRainbowTrickle</name>
+      <maxcount>1</maxcount>
+      <level>25</level>
+      <prereqtech>-1</prereqtech>
+      <age>0</age>
+    </card>
+    <card>
+      <name>zpHCKoreanPedlarsTeam</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>0</age>
+    </card>
+    <card>
+      <name>YPHCVillagemasons</name>
+      <maxcount>1</maxcount>
+      <level>10</level>
+      <prereqtech>-1</prereqtech>
+      <age>1</age>
+    </card>
+    <card>
+      <name>HCRenderingPlant</name>
+      <maxcount>1</maxcount>
+      <level>10</level>
+      <prereqtech>ypHCFishMarket</prereqtech>
+      <age>1</age>
+    </card>
+    <card>
+      <name>YPHCArmedFishermenJapanese</name>
+      <maxcount>1</maxcount>
+      <level>25</level>
+      <prereqtech>YPHCSchoonersJapanese</prereqtech>
+      <age>1</age>
+    </card>
+    <card>
+      <name>ypHCSilversmith</name>
+      <maxcount>2</maxcount>
+      <level>25</level>
+      <prereqtech>HCRoyalMint</prereqtech>
+      <age>1</age>
+    </card>
+    <card>
+      <name>HCSustainableAgriculture</name>
+      <maxcount>1</maxcount>
+      <level>10</level>
+      <prereqtech>HCFoodSilos</prereqtech>
+      <age>1</age>
+    </card>
+    <card>
+      <name>HCCigarRoller</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>HCRumDistillery</prereqtech>
+      <age>1</age>
+    </card>
+    <card>
+      <name>zpHCKoreanRainGauge</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>1</age>
+    </card>
+    <card>
+      <name>zpHCKoreanGinsengExport</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>1</age>
+    </card>
+    <card>
+      <name>HCRoyalMint</name>
+      <maxcount>1</maxcount>
+      <level>10</level>
+      <prereqtech>-1</prereqtech>
+      <age>2</age>
+    </card>
+    <card>
+      <name>HCRefrigeration</name>
+      <maxcount>1</maxcount>
+      <level>25</level>
+      <prereqtech>HCSustainableAgriculture</prereqtech>
+      <age>2</age>
+    </card>
+    <card>
+      <name>HCTextileMills</name>
+      <maxcount>1</maxcount>
+      <level>10</level>
+      <prereqtech>HCCigarRoller</prereqtech>
+      <age>2</age>
+    </card>
+    <card>
+      <name>YPHCShipFishingVillage</name>
+      <maxcount>2</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>0</age>
+      <displayunitcount>3</displayunitcount>
+      <infiniteinlastage>1</infiniteinlastage>
+    </card>
+    <card>
+      <name>HCNavalCombat</name>
+      <maxcount>1</maxcount>
+      <level>10</level>
+      <prereqtech>-1</prereqtech>
+      <age>1</age>
+    </card>
+    <card>
+      <name>HCAdmirality</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>1</age>
+    </card>
+    <card>
+      <name>DEHCShipWhalingShipsJapanese</name>
+      <maxcount>2</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>1</age>
+      <displayunitcount>2</displayunitcount>
+    </card>
+    <card>
+      <name>DEHCHireWhalingCrewJapanese</name>
+      <maxcount>2</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>1</age>
+      <displayunitcount>5</displayunitcount>
+    </card>
+    <card>
+      <name>zpHCShipKoreanSeungbyeong1</name>
+      <maxcount>2</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>1</age>
+      <displayunitcount>7</displayunitcount>
+      <infiniteinlastage>1</infiniteinlastage>
+    </card>
+    <card>
+      <name>zpHCShipKoreanSahuseon1</name>
+      <maxcount>2</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>1</age>
+      <displayunitcount>1</displayunitcount>
+      <infiniteinlastage>1</infiniteinlastage>
+    </card>
+    <card>
+      <name>HCMercenaryLoyalty</name>
+      <maxcount>1</maxcount>
+      <level>25</level>
+      <prereqtech>-1</prereqtech>
+      <age>2</age>
+    </card>
+    <card>
+      <name>YPHCMercsIronTroop1</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>2</age>
+      <displayunitcount>9</displayunitcount>
+      <infiniteinlastage>1</infiniteinlastage>
+    </card>
+    <card>
+      <name>zpHCShipKoreanSahuseon2</name>
+      <maxcount>2</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>2</age>
+      <displayunitcount>2</displayunitcount>
+      <infiniteinlastage>1</infiniteinlastage>
+    </card>
+    <card>
+      <name>zpHCShipKoreanPanokseon1</name>
+      <maxcount>2</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>2</age>
+      <displayunitcount>1</displayunitcount>
+      <infiniteinlastage>1</infiniteinlastage>
+    </card>
+    <card>
+      <name>zpHCKoreanTsushimaExpedition</name>
+      <maxcount>2</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>2</age>
+      <displayunitcount>10</displayunitcount>
+      <infiniteinlastage>1</infiniteinlastage>
+    </card>
+    <card>
+      <name>zpHCShipKoreanSahuseonTeam</name>
+      <maxcount>2</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>2</age>
+      <displayunitcount>1</displayunitcount>
+      <infiniteinlastage>1</infiniteinlastage>
+    </card>
+    <card>
+      <name>zpHCKoreanHarborGuard</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>2</age>
+    </card>
+    <card>
+      <name>zpHCKoreanGreatArrow</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>2</age>
+    </card>
+    <card>
+      <name>zpHCKoreanMyeongnyang</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>2</age>
+    </card>
+    <card>
+      <name>zpHCKoreanTurtleShip</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>3</age>
+      <displayunitcount>1</displayunitcount>
+    </card>
+    <card>
+      <name>zpHCKoreanAdmiralsFleet</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>3</age>
+      <displayunitcount>3</displayunitcount>
+    </card>
+    <card>
+      <name>zpHCKoreanSeungbyeongLimit</name>
+      <maxcount>1</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>3</age>
+      <displayunitcount>10</displayunitcount>
+    </card>
+    <card>
+      <name>zpHCShipKoreanSeungbyeongTeam</name>
+      <maxcount>2</maxcount>
+      <level>0</level>
+      <prereqtech>-1</prereqtech>
+      <age>3</age>
+      <displayunitcount>5</displayunitcount>
+      <infiniteinlastage>1</infiniteinlastage>
+    </card>
+  </cards>
+  <decks>
+    <deck>
+      <name>$$71332$$Beginner</name>
+      <default />
+      <cards>
+        <card dbid="60162">zpHCShipKoreanVillagers1</card>
+        <card dbid="60164">zpHCShipKoreanHanokRickshaw1</card>
+        <card dbid="60165">zpHCKoreanOndol</card>
+        <card dbid="60198">zpHCKoreanHangul</card>
+        <card dbid="60163">zpHCShipKoreanVillagers2</card>
+        <card dbid="5227">ypHCShipWoodCrates2</card>
+        <card dbid="5223">ypHCShipCoinCrates2</card>
+        <card dbid="5225">ypHCShipFoodCrates2</card>
+        <card dbid="60168">zpHCKoreanJangJars</card>
+        <card dbid="60193">zpHCKoreanCastleWatch</card>
+        <card dbid="60194">zpHCKoreanRefuge</card>
+        <card dbid="60172">zpHCShipKoreanGakgung1</card>
+        <card dbid="60178">zpHCShipKoreanJangchang1</card>
+        <card dbid="4060">YPHCShipCastleWagons2</card>
+        <card dbid="60170">zpHCKoreanHomecoming</card>
+        <card dbid="60171">zpHCKoreanStateGranary</card>
+        <card dbid="60207">zpHCKoreanTrainingCommandArmy</card>
+        <card dbid="60176">zpHCShipKoreanJochong2</card>
+        <card dbid="60181">zpHCShipKoreanGeomsabok2</card>
+        <card dbid="60136">zpHCShipKoreanHwacha1</card>
+        <card dbid="60188">zpHCKoreanVolleyDrill</card>
+        <card dbid="60197">zpHCKoreanMountainCastles</card>
+        <card dbid="60209">zpHCKoreanRoyalGuardArmy</card>
+        <card dbid="60137">zpHCShipKoreanHwacha2</card>
+        <card dbid="60140">zpHCKoreanHwachaBarrage</card>
+      </cards>
+    </deck>
+    <deck>
+      <name>$$20310$$Land</name>
+      <cards>
+        <card dbid="60162">zpHCShipKoreanVillagers1</card>
+        <card dbid="60164">zpHCShipKoreanHanokRickshaw1</card>
+        <card dbid="60165">zpHCKoreanOndol</card>
+        <card dbid="60166">zpHCKoreanTigerHunters</card>
+        <card dbid="60198">zpHCKoreanHangul</card>
+        <card dbid="60163">zpHCShipKoreanVillagers2</card>
+        <card dbid="60168">zpHCKoreanJangJars</card>
+        <card dbid="60212">zpHCKoreanRainGauge</card>
+        <card dbid="5227">ypHCShipWoodCrates2</card>
+        <card dbid="60193">zpHCKoreanCastleWatch</card>
+        <card dbid="60169">zpHCKoreanSamyeongdang</card>
+        <card dbid="60178">zpHCShipKoreanJangchang1</card>
+        <card dbid="4060">YPHCShipCastleWagons2</card>
+        <card dbid="60170">zpHCKoreanHomecoming</card>
+        <card dbid="60206">zpHCKoreanRighteousArmy</card>
+        <card dbid="60207">zpHCKoreanTrainingCommandArmy</card>
+        <card dbid="60195">zpHCKoreanHaengju</card>
+        <card dbid="60196">zpHCKoreanMonkBuilders</card>
+        <card dbid="60204">zpHCKoreanPalaceGuard</card>
+        <card dbid="60176">zpHCShipKoreanJochong2</card>
+        <card dbid="60188">zpHCKoreanVolleyDrill</card>
+        <card dbid="60197">zpHCKoreanMountainCastles</card>
+        <card dbid="60209">zpHCKoreanRoyalGuardArmy</card>
+        <card dbid="60138">zpHCShipKoreanHwachaRepeat</card>
+        <card dbid="60140">zpHCKoreanHwachaBarrage</card>
+      </cards>
+    </deck>
+    <deck>
+      <name>$$71333$$Naval</name>
+      <cards>
+        <card dbid="60162">zpHCShipKoreanVillagers1</card>
+        <card dbid="60164">zpHCShipKoreanHanokRickshaw1</card>
+        <card dbid="60165">zpHCKoreanOndol</card>
+        <card dbid="4812">YPHCSchoonersJapanese</card>
+        <card dbid="5254">YPHCShipFishingVillage</card>
+        <card dbid="60198">zpHCKoreanHangul</card>
+        <card dbid="60163">zpHCShipKoreanVillagers2</card>
+        <card dbid="60215">zpHCShipKoreanSahuseon1</card>
+        <card dbid="2225">HCNavalCombat</card>
+        <card dbid="1081">HCAdmirality</card>
+        <card dbid="2099">HCRenderingPlant</card>
+        <card dbid="5227">ypHCShipWoodCrates2</card>
+        <card dbid="60212">zpHCKoreanRainGauge</card>
+        <card dbid="60193">zpHCKoreanCastleWatch</card>
+        <card dbid="60217">zpHCShipKoreanPanokseon1</card>
+        <card dbid="60216">zpHCShipKoreanSahuseon2</card>
+        <card dbid="60221">zpHCKoreanGreatArrow</card>
+        <card dbid="60222">zpHCKoreanMyeongnyang</card>
+        <card dbid="60220">zpHCKoreanHarborGuard</card>
+        <card dbid="4060">YPHCShipCastleWagons2</card>
+        <card dbid="60170">zpHCKoreanHomecoming</card>
+        <card dbid="60176">zpHCShipKoreanJochong2</card>
+        <card dbid="60224">zpHCKoreanAdmiralsFleet</card>
+        <card dbid="60223">zpHCKoreanTurtleShip</card>
+        <card dbid="60209">zpHCKoreanRoyalGuardArmy</card>
+      </cards>
+    </deck>
+    <deck version="8">
+      <name>$$55547$$Tycoon</name>
+      <cards>
+        <card dbid="60162">zpHCShipKoreanVillagers1</card>
+        <card dbid="60164">zpHCShipKoreanHanokRickshaw1</card>
+        <card dbid="60165">zpHCKoreanOndol</card>
+        <card dbid="60198">zpHCKoreanHangul</card>
+        <card dbid="5038">YPHCRainbowTrickle</card>
+        <card dbid="2094">HCFoodSilos</card>
+        <card dbid="5236">ypHCSawmills</card>
+        <card dbid="3965">YPHCAdvancedRicePaddy</card>
+        <card dbid="60163">zpHCShipKoreanVillagers2</card>
+        <card dbid="60167">zpHCShipKoreanHanokRickshaw2</card>
+        <card dbid="60168">zpHCKoreanJangJars</card>
+        <card dbid="60212">zpHCKoreanRainGauge</card>
+        <card dbid="60213">zpHCKoreanGinsengExport</card>
+        <card dbid="60201">zpHCKoreanRoyalCarp</card>
+        <card dbid="60203">zpHCKoreanLanternFestival</card>
+        <card dbid="60202">zpHCKoreanPilgrimsRoad</card>
+        <card dbid="2095">HCSustainableAgriculture</card>
+        <card dbid="60170">zpHCKoreanHomecoming</card>
+        <card dbid="60171">zpHCKoreanStateGranary</card>
+        <card dbid="2041">HCRefrigeration</card>
+        <card dbid="2102">HCTextileMills</card>
+        <card dbid="2093">HCRoyalMint</card>
+        <card dbid="4060">YPHCShipCastleWagons2</card>
+        <card dbid="60207">zpHCKoreanTrainingCommandArmy</card>
+        <card dbid="60209">zpHCKoreanRoyalGuardArmy</card>
+      </cards>
+    </deck>
+    <deck version="11">
+      <name>$$90974$$TreatyNoNat</name>
+      <cards>
+        <card dbid="60162">zpHCShipKoreanVillagers1</card>
+        <card dbid="60165">zpHCKoreanOndol</card>
+        <card dbid="60198">zpHCKoreanHangul</card>
+        <card dbid="2094">HCFoodSilos</card>
+        <card dbid="60163">zpHCShipKoreanVillagers2</card>
+        <card dbid="60168">zpHCKoreanJangJars</card>
+        <card dbid="60212">zpHCKoreanRainGauge</card>
+        <card dbid="60213">zpHCKoreanGinsengExport</card>
+        <card dbid="5230">ypHCExtensiveFortificationsJapan</card>
+        <card dbid="60194">zpHCKoreanRefuge</card>
+        <card dbid="60187">zpHCKoreanHornBow</card>
+        <card dbid="2095">HCSustainableAgriculture</card>
+        <card dbid="2041">HCRefrigeration</card>
+        <card dbid="2102">HCTextileMills</card>
+        <card dbid="2093">HCRoyalMint</card>
+        <card dbid="60196">zpHCKoreanMonkBuilders</card>
+        <card dbid="60188">zpHCKoreanVolleyDrill</card>
+        <card dbid="60189">zpHCKoreanTwentyFourArts</card>
+        <card dbid="60191">zpHCKoreanJejuHorses</card>
+        <card dbid="60139">zpHCKoreanGunnery</card>
+        <card dbid="60210">zpHCKoreanTrainingAgency</card>
+        <card dbid="60197">zpHCKoreanMountainCastles</card>
+        <card dbid="60209">zpHCKoreanRoyalGuardArmy</card>
+        <card dbid="60138">zpHCShipKoreanHwachaRepeat</card>
+        <card dbid="60140">zpHCKoreanHwachaBarrage</card>
+      </cards>
+    </deck>
+    <deck version="11">
+      <name>$$90975$$TreatyNative</name>
+      <cards>
+        <card dbid="60162">zpHCShipKoreanVillagers1</card>
+        <card dbid="60165">zpHCKoreanOndol</card>
+        <card dbid="60198">zpHCKoreanHangul</card>
+        <card dbid="2094">HCFoodSilos</card>
+        <card dbid="60163">zpHCShipKoreanVillagers2</card>
+        <card dbid="60212">zpHCKoreanRainGauge</card>
+        <card dbid="60213">zpHCKoreanGinsengExport</card>
+        <card dbid="60194">zpHCKoreanRefuge</card>
+        <card dbid="60187">zpHCKoreanHornBow</card>
+        <card dbid="2095">HCSustainableAgriculture</card>
+        <card dbid="5121">YPHCNativeLearning</card>
+        <card dbid="5075">YPHCNativeIncorporation</card>
+        <card dbid="2041">HCRefrigeration</card>
+        <card dbid="2102">HCTextileMills</card>
+        <card dbid="2093">HCRoyalMint</card>
+        <card dbid="60196">zpHCKoreanMonkBuilders</card>
+        <card dbid="60188">zpHCKoreanVolleyDrill</card>
+        <card dbid="60189">zpHCKoreanTwentyFourArts</card>
+        <card dbid="60191">zpHCKoreanJejuHorses</card>
+        <card dbid="60139">zpHCKoreanGunnery</card>
+        <card dbid="5071">YPHCNativeDamage</card>
+        <card dbid="60197">zpHCKoreanMountainCastles</card>
+        <card dbid="60209">zpHCKoreanRoyalGuardArmy</card>
+        <card dbid="60138">zpHCShipKoreanHwachaRepeat</card>
+        <card dbid="60140">zpHCKoreanHwachaBarrage</card>
+      </cards>
+    </deck>
+  </decks>
+  <building>
+    <name>Estate</name>
+    <uix>150</uix>
+    <uiy>200</uiy>
+    <camera>china\china_homecity_estate_camera.cam</camera>
+    <widescreencamera>china\china_homecity_estate_camera.cam</widescreencamera>
+    <unlocklevel>0</unlocklevel>
+    <portrait>homecity\buildings_west\estate_icon</portrait>
+    <displaynamestringid>24968</displaynamestringid>
+    <rolloverstringid>25537</rolloverstringid>
+    <obtainabletechs />
+    <activetechs />
+    <validunits />
+    <units />
+    <trainbuilding>1</trainbuilding>
+    <mercbuilding>1</mercbuilding>
+  </building>
+  <building>
+    <name>Emperor's Treasury</name>
+    <visual>
+      <file>korean\korean_court.xml</file>
+      <bone>bone_court</bone>
+    </visual>
+    <uix>250</uix>
+    <uiy>375</uiy>
+    <camera>china\china_homecity_market_camera.cam</camera>
+    <widescreencamera>china\china_homecity_market_widescreencamera.cam</widescreencamera>
+    <unlocklevel>0</unlocklevel>
+    <portrait>homecity\buildings_west\market_icon</portrait>
+    <displaynamestringid>63356</displaynamestringid>
+    <rolloverstringid>25536</rolloverstringid>
+    <obtainabletechs>
+      <tech x="0.0" y="1">HCShipFoodCrates1</tech>
+      <tech x="0.0" y="2">HCShipWoodCrates1</tech>
+      <tech x="0.0" y="3">HCShipCoinCrates1</tech>
+      <tech x="0.0" y="4">zpHCShipKoreanVillagers1</tech>
+      <tech x="0.0" y="5">zpHCShipKoreanHanokRickshaw1</tech>
+      <tech x="0.0" y="6">zpHCKoreanOndol</tech>
+      <tech x="0.0" y="7">zpHCKoreanTigerHunters</tech>
+      <tech x="1.2" y="1">ypHCShipFoodCrates2</tech>
+      <tech x="1.2" y="2">ypHCShipWoodCrates2</tech>
+      <tech x="1.2" y="3">ypHCShipCoinCrates2</tech>
+      <tech x="1.2" y="4">zpHCShipKoreanVillagers2</tech>
+      <tech x="1.2" y="5">zpHCShipKoreanHanokRickshaw2</tech>
+      <tech x="1.2" y="6">zpHCKoreanJangJars</tech>
+      <tech x="1.2" y="7">zpHCKoreanSamyeongdang</tech>
+      <tech x="2.4" y="1">ypHCShipFoodCrates4</tech>
+      <tech x="2.4" y="2">ypHCShipWoodCrates4</tech>
+      <tech x="2.4" y="3">ypHCShipCoinCrates4</tech>
+      <tech x="2.4" y="4">YPHCShipCoveredWagonsJapan</tech>
+      <tech x="2.4" y="5">zpHCKoreanHomecoming</tech>
+      <tech x="2.4" y="6">zpHCKoreanStateGranary</tech>
+    </obtainabletechs>
+    <activetechs>
+      <tech x="0.0" y="1">HCShipFoodCrates1</tech>
+      <tech x="0.0" y="2">HCShipWoodCrates1</tech>
+      <tech x="0.0" y="3">HCShipCoinCrates1</tech>
+      <tech x="0.0" y="4">zpHCShipKoreanVillagers1</tech>
+      <tech x="0.0" y="5">zpHCShipKoreanHanokRickshaw1</tech>
+      <tech x="0.0" y="6">zpHCKoreanOndol</tech>
+      <tech x="0.0" y="7">zpHCKoreanTigerHunters</tech>
+      <tech x="1.2" y="1">ypHCShipFoodCrates2</tech>
+      <tech x="1.2" y="2">ypHCShipWoodCrates2</tech>
+      <tech x="1.2" y="3">ypHCShipCoinCrates2</tech>
+      <tech x="1.2" y="4">zpHCShipKoreanVillagers2</tech>
+      <tech x="1.2" y="5">zpHCShipKoreanHanokRickshaw2</tech>
+      <tech x="1.2" y="6">zpHCKoreanJangJars</tech>
+      <tech x="1.2" y="7">zpHCKoreanSamyeongdang</tech>
+      <tech x="2.4" y="1">ypHCShipFoodCrates4</tech>
+      <tech x="2.4" y="2">ypHCShipWoodCrates4</tech>
+      <tech x="2.4" y="3">ypHCShipCoinCrates4</tech>
+      <tech x="2.4" y="4">YPHCShipCoveredWagonsJapan</tech>
+      <tech x="2.4" y="5">zpHCKoreanHomecoming</tech>
+      <tech x="2.4" y="6">zpHCKoreanStateGranary</tech>
+    </activetechs>
+    <validunits />
+    <units />
+    <trainbuilding>1</trainbuilding>
+  </building>
+  <building>
+    <name>Fortress</name>
+    <visual>
+      <file>japan\tallbuilding.xml</file>
+      <bone>bone_tallbuilding</bone>
+    </visual>
+    <uix>460</uix>
+    <uiy>125</uiy>
+    <camera>china\china_homecity_academy_camera.cam</camera>
+    <widescreencamera>china\china_homecity_academy_widescreencamera.cam</widescreencamera>
+    <unlocklevel>0</unlocklevel>
+    <portrait>homecity\buildings_west\academy_icon</portrait>
+    <displaynamestringid>63357</displaynamestringid>
+    <rolloverstringid>29002</rolloverstringid>
+    <obtainabletechs>
+      <tech x="0.0" y="1">zpHCKoreanMountainWallsTeam</tech>
+      <tech x="0.0" y="2">zpHCShipKoreanGakgung1</tech>
+      <tech x="0.0" y="3">zpHCShipKoreanJochong1</tech>
+      <tech x="0.0" y="4">zpHCShipKoreanJangchang1</tech>
+      <tech x="0.0" y="5">zpHCShipKoreanGeomsabok1</tech>
+      <tech x="0.0" y="6">zpHCKoreanHornBow</tech>
+      <tech x="0.0" y="7">zpHCKoreanCastleWatch</tech>
+      <tech x="1.2" y="1">zpHCKoreanRefuge</tech>
+      <tech x="1.2" y="2">zpHCShipKoreanChongtong1</tech>
+      <tech x="1.2" y="3">zpHCKoreanChongtongHitpoints</tech>
+      <tech x="1.2" y="4">zpHCShipKoreanHwacha1</tech>
+      <tech x="1.2" y="5">zpHCKoreanGunnery</tech>
+      <tech x="1.2" y="6">zpHCShipKoreanGakgung2</tech>
+      <tech x="1.2" y="7">zpHCShipKoreanJochong2</tech>
+      <tech x="2.4" y="1">zpHCShipKoreanJangchang2</tech>
+      <tech x="2.4" y="2">zpHCShipKoreanGeomsabok2</tech>
+      <tech x="2.4" y="3">zpHCShipKoreanGungdo1</tech>
+      <tech x="2.4" y="4">zpHCShipKoreanPyeongon1</tech>
+      <tech x="2.4" y="5">zpHCKoreanVolleyDrill</tech>
+      <tech x="2.4" y="6">zpHCKoreanTwentyFourArts</tech>
+      <tech x="2.4" y="7">zpHCKoreanGunpowderOfficeTeam</tech>
+      <tech x="3.6" y="1">zpHCKoreanJejuHorses</tech>
+      <tech x="3.6" y="2">zpHCKoreanHaengju</tech>
+      <tech x="3.6" y="3">zpHCKoreanMonkBuilders</tech>
+      <tech x="3.6" y="4">zpHCShipKoreanChongtong2</tech>
+      <tech x="3.6" y="5">zpHCShipKoreanChongtong3</tech>
+      <tech x="3.6" y="6">zpHCKoreanChongtongCost</tech>
+      <tech x="3.6" y="7">zpHCShipKoreanHwacha2</tech>
+      <tech x="4.8" y="1">zpHCShipKoreanHwachaRepeat</tech>
+      <tech x="4.8" y="2">zpHCKoreanHwachaBarrage</tech>
+      <tech x="4.8" y="3">zpHCShipKoreanGakgung3</tech>
+      <tech x="4.8" y="4">zpHCShipKoreanJochong3</tech>
+      <tech x="4.8" y="5">zpHCShipKoreanGeomsabok3</tech>
+      <tech x="4.8" y="6">zpHCShipKoreanHongyipao1</tech>
+      <tech x="4.8" y="7">zpHCShipKoreanHwachaTeam</tech>
+      <tech x="6.0" y="1">zpHCKoreanMountainCastles</tech>
+    </obtainabletechs>
+    <activetechs>
+      <tech x="0.0" y="1">zpHCKoreanMountainWallsTeam</tech>
+      <tech x="0.0" y="2">zpHCShipKoreanGakgung1</tech>
+      <tech x="0.0" y="3">zpHCShipKoreanJochong1</tech>
+      <tech x="0.0" y="4">zpHCShipKoreanJangchang1</tech>
+      <tech x="0.0" y="5">zpHCShipKoreanGeomsabok1</tech>
+      <tech x="0.0" y="6">zpHCKoreanHornBow</tech>
+      <tech x="0.0" y="7">zpHCKoreanCastleWatch</tech>
+      <tech x="1.2" y="1">zpHCKoreanRefuge</tech>
+      <tech x="1.2" y="2">zpHCShipKoreanChongtong1</tech>
+      <tech x="1.2" y="3">zpHCKoreanChongtongHitpoints</tech>
+      <tech x="1.2" y="4">zpHCShipKoreanHwacha1</tech>
+      <tech x="1.2" y="5">zpHCKoreanGunnery</tech>
+      <tech x="1.2" y="6">zpHCShipKoreanGakgung2</tech>
+      <tech x="1.2" y="7">zpHCShipKoreanJochong2</tech>
+      <tech x="2.4" y="1">zpHCShipKoreanJangchang2</tech>
+      <tech x="2.4" y="2">zpHCShipKoreanGeomsabok2</tech>
+      <tech x="2.4" y="3">zpHCShipKoreanGungdo1</tech>
+      <tech x="2.4" y="4">zpHCShipKoreanPyeongon1</tech>
+      <tech x="2.4" y="5">zpHCKoreanVolleyDrill</tech>
+      <tech x="2.4" y="6">zpHCKoreanTwentyFourArts</tech>
+      <tech x="2.4" y="7">zpHCKoreanGunpowderOfficeTeam</tech>
+      <tech x="3.6" y="1">zpHCKoreanJejuHorses</tech>
+      <tech x="3.6" y="2">zpHCKoreanHaengju</tech>
+      <tech x="3.6" y="3">zpHCKoreanMonkBuilders</tech>
+      <tech x="3.6" y="4">zpHCShipKoreanChongtong2</tech>
+      <tech x="3.6" y="5">zpHCShipKoreanChongtong3</tech>
+      <tech x="3.6" y="6">zpHCKoreanChongtongCost</tech>
+      <tech x="3.6" y="7">zpHCShipKoreanHwacha2</tech>
+      <tech x="4.8" y="1">zpHCShipKoreanHwachaRepeat</tech>
+      <tech x="4.8" y="2">zpHCKoreanHwachaBarrage</tech>
+      <tech x="4.8" y="3">zpHCShipKoreanGakgung3</tech>
+      <tech x="4.8" y="4">zpHCShipKoreanJochong3</tech>
+      <tech x="4.8" y="5">zpHCShipKoreanGeomsabok3</tech>
+      <tech x="4.8" y="6">zpHCShipKoreanHongyipao1</tech>
+      <tech x="4.8" y="7">zpHCShipKoreanHwachaTeam</tech>
+      <tech x="6.0" y="1">zpHCKoreanMountainCastles</tech>
+    </activetechs>
+    <validunits />
+    <units />
+    <trainbuilding>1</trainbuilding>
+  </building>
+  <building>
+    <name>Imperial Court</name>
+    <visual>
+      <file>korean\korean_circlebuilding.xml</file>
+      <bone>bone_circlebuilding</bone>
+    </visual>
+    <uix>80</uix>
+    <uiy>475</uiy>
+    <camera>china\china_homecity_cathedral_camera.cam</camera>
+    <widescreencamera>china\china_homecity_cathedral_widescreencamera.cam</widescreencamera>
+    <unlocklevel>0</unlocklevel>
+    <portrait>homecity\buildings_west\cathedral_icon</portrait>
+    <displaynamestringid>63358</displaynamestringid>
+    <rolloverstringid>25538</rolloverstringid>
+    <obtainabletechs>
+      <tech x="0.0" y="1">YPHCExpandedTradingPost</tech>
+      <tech x="0.0" y="2">YPHCAdvancedMonastery</tech>
+      <tech x="0.0" y="3">HCAdvancedDock</tech>
+      <tech x="0.0" y="4">YPHCAdvancedRicePaddy</tech>
+      <tech x="0.0" y="5">YPHCAdvancedConsulate</tech>
+      <tech x="0.0" y="6">YPHCAdvancedWonders</tech>
+      <tech x="0.0" y="7">zpHCKoreanHangul</tech>
+      <tech x="1.2" y="1">zpHCKoreanBeaconFires</tech>
+      <tech x="1.2" y="2">YPHCNativeLearning</tech>
+      <tech x="1.2" y="3">YPHCNativeIncorporation</tech>
+      <tech x="1.2" y="4">YPHCShipCastleWagons1</tech>
+      <tech x="1.2" y="5">ypHCExtensiveFortificationsJapan</tech>
+      <tech x="1.2" y="6">YPHCSmoothRelations</tech>
+      <tech x="1.2" y="7">zpHCKoreanTripitaka</tech>
+      <tech x="2.4" y="1">zpHCKoreanRoyalCarp</tech>
+      <tech x="2.4" y="2">zpHCKoreanPilgrimsRoad</tech>
+      <tech x="2.4" y="3">zpHCKoreanLanternFestival</tech>
+      <tech x="2.4" y="4">YPHCNativeTradeTax</tech>
+      <tech x="2.4" y="5">YPHCNativeDamage</tech>
+      <tech x="2.4" y="6">YPHCShipCastleWagons2</tech>
+      <tech x="2.4" y="7">YPHCConsulateRelations</tech>
+      <tech x="3.6" y="1">zpHCKoreanPalaceGuard</tech>
+      <tech x="3.6" y="2">zpHCKoreanHwaseongGarrison</tech>
+      <tech x="3.6" y="3">zpHCKoreanRighteousArmy</tech>
+      <tech x="3.6" y="4">zpHCKoreanTrainingCommandArmy</tech>
+      <tech x="3.6" y="5">zpHCKoreanNorthernCavalryArmy</tech>
+      <tech x="3.6" y="6">zpHCKoreanTrainingAgency</tech>
+      <tech x="3.6" y="7">HCImprovedBuildings</tech>
+      <tech x="4.8" y="1">zpHCKoreanRoyalGuardArmy</tech>
+    </obtainabletechs>
+    <activetechs>
+      <tech x="0.0" y="1">YPHCExpandedTradingPost</tech>
+      <tech x="0.0" y="2">YPHCAdvancedMonastery</tech>
+      <tech x="0.0" y="3">HCAdvancedDock</tech>
+      <tech x="0.0" y="4">YPHCAdvancedRicePaddy</tech>
+      <tech x="0.0" y="5">YPHCAdvancedConsulate</tech>
+      <tech x="0.0" y="6">YPHCAdvancedWonders</tech>
+      <tech x="0.0" y="7">zpHCKoreanHangul</tech>
+      <tech x="1.2" y="1">zpHCKoreanBeaconFires</tech>
+      <tech x="1.2" y="2">YPHCNativeLearning</tech>
+      <tech x="1.2" y="3">YPHCNativeIncorporation</tech>
+      <tech x="1.2" y="4">YPHCShipCastleWagons1</tech>
+      <tech x="1.2" y="5">ypHCExtensiveFortificationsJapan</tech>
+      <tech x="1.2" y="6">YPHCSmoothRelations</tech>
+      <tech x="1.2" y="7">zpHCKoreanTripitaka</tech>
+      <tech x="2.4" y="1">zpHCKoreanRoyalCarp</tech>
+      <tech x="2.4" y="2">zpHCKoreanPilgrimsRoad</tech>
+      <tech x="2.4" y="3">zpHCKoreanLanternFestival</tech>
+      <tech x="2.4" y="4">YPHCNativeTradeTax</tech>
+      <tech x="2.4" y="5">YPHCNativeDamage</tech>
+      <tech x="2.4" y="6">YPHCShipCastleWagons2</tech>
+      <tech x="2.4" y="7">YPHCConsulateRelations</tech>
+      <tech x="3.6" y="1">zpHCKoreanPalaceGuard</tech>
+      <tech x="3.6" y="2">zpHCKoreanHwaseongGarrison</tech>
+      <tech x="3.6" y="3">zpHCKoreanRighteousArmy</tech>
+      <tech x="3.6" y="4">zpHCKoreanTrainingCommandArmy</tech>
+      <tech x="3.6" y="5">zpHCKoreanNorthernCavalryArmy</tech>
+      <tech x="3.6" y="6">zpHCKoreanTrainingAgency</tech>
+      <tech x="3.6" y="7">HCImprovedBuildings</tech>
+      <tech x="4.8" y="1">zpHCKoreanRoyalGuardArmy</tech>
+    </activetechs>
+    <validunits />
+    <units />
+    <trainbuilding>1</trainbuilding>
+  </building>
+  <building>
+    <name>Merchants Guild</name>
+    <visual>
+      <file>japan\waterbuilding.xml</file>
+      <bone>bone_waterbuilding</bone>
+    </visual>
+    <uix>290</uix>
+    <uiy>300</uiy>
+    <camera>korean\korean_homecity_manufacturing_plant_camera.cam</camera>
+    <widescreencamera>korean\korean_homecity_plant_widescreencamera.cam</widescreencamera>
+    <unlocklevel>0</unlocklevel>
+    <portrait>homecity\buildings_west\manufacturing_plant_icon</portrait>
+    <displaynamestringid>63359</displaynamestringid>
+    <rolloverstringid>25535</rolloverstringid>
+    <obtainabletechs>
+      <tech x="0.0" y="1">ypHCFishMarket</tech>
+      <tech x="0.0" y="2">YPHCSchoonersJapanese</tech>
+      <tech x="0.0" y="3">HCXPWhaleOil</tech>
+      <tech x="0.0" y="4">ypHCSawmills</tech>
+      <tech x="0.0" y="5">HCExoticHardwoods</tech>
+      <tech x="0.0" y="6">HCFoodSilos</tech>
+      <tech x="0.0" y="7">HCRumDistillery</tech>
+      <tech x="1.2" y="1">YPHCRainbowTrickle</tech>
+      <tech x="1.2" y="2">zpHCKoreanPedlarsTeam</tech>
+      <tech x="1.2" y="3">YPHCVillagemasons</tech>
+      <tech x="1.2" y="4">HCRenderingPlant</tech>
+      <tech x="1.2" y="5">YPHCArmedFishermenJapanese</tech>
+      <tech x="1.2" y="6">ypHCSilversmith</tech>
+      <tech x="1.2" y="7">HCSustainableAgriculture</tech>
+      <tech x="2.4" y="1">HCCigarRoller</tech>
+      <tech x="2.4" y="2">zpHCKoreanRainGauge</tech>
+      <tech x="2.4" y="3">zpHCKoreanGinsengExport</tech>
+      <tech x="2.4" y="4">HCRoyalMint</tech>
+      <tech x="2.4" y="5">HCRefrigeration</tech>
+      <tech x="2.4" y="6">HCTextileMills</tech>
+    </obtainabletechs>
+    <activetechs>
+      <tech x="0.0" y="1">ypHCFishMarket</tech>
+      <tech x="0.0" y="2">YPHCSchoonersJapanese</tech>
+      <tech x="0.0" y="3">HCXPWhaleOil</tech>
+      <tech x="0.0" y="4">ypHCSawmills</tech>
+      <tech x="0.0" y="5">HCExoticHardwoods</tech>
+      <tech x="0.0" y="6">HCFoodSilos</tech>
+      <tech x="0.0" y="7">HCRumDistillery</tech>
+      <tech x="1.2" y="1">YPHCRainbowTrickle</tech>
+      <tech x="1.2" y="2">zpHCKoreanPedlarsTeam</tech>
+      <tech x="1.2" y="3">YPHCVillagemasons</tech>
+      <tech x="1.2" y="4">HCRenderingPlant</tech>
+      <tech x="1.2" y="5">YPHCArmedFishermenJapanese</tech>
+      <tech x="1.2" y="6">ypHCSilversmith</tech>
+      <tech x="1.2" y="7">HCSustainableAgriculture</tech>
+      <tech x="2.4" y="1">HCCigarRoller</tech>
+      <tech x="2.4" y="2">zpHCKoreanRainGauge</tech>
+      <tech x="2.4" y="3">zpHCKoreanGinsengExport</tech>
+      <tech x="2.4" y="4">HCRoyalMint</tech>
+      <tech x="2.4" y="5">HCRefrigeration</tech>
+      <tech x="2.4" y="6">HCTextileMills</tech>
+    </activetechs>
+    <validunits />
+    <trainbuilding>1</trainbuilding>
+  </building>
+  <building>
+    <name>Customs House</name>
+    <visual>
+      <file>japan\boatbuilding.xml</file>
+      <bone>bone_boatbuilding</bone>
+    </visual>
+    <uix>200</uix>
+    <uiy>250</uiy>
+    <camera>china\china_homecity_dock_camera.cam</camera>
+    <widescreencamera>china\china_homecity_dock_widescreencamera.cam</widescreencamera>
+    <unlocklevel>0</unlocklevel>
+    <portrait>homecity\buildings_west\dock_icon</portrait>
+    <displaynamestringid>63360</displaynamestringid>
+    <rolloverstringid>35746</rolloverstringid>
+    <obtainabletechs>
+      <tech x="0.0" y="1">YPHCShipFishingVillage</tech>
+      <tech x="0.0" y="2">HCNavalCombat</tech>
+      <tech x="0.0" y="3">HCAdmirality</tech>
+      <tech x="0.0" y="4">DEHCShipWhalingShipsJapanese</tech>
+      <tech x="0.0" y="5">DEHCHireWhalingCrewJapanese</tech>
+      <tech x="0.0" y="6">zpHCShipKoreanSeungbyeong1</tech>
+      <tech x="0.0" y="7">zpHCShipKoreanSahuseon1</tech>
+      <tech x="1.2" y="1">HCMercenaryLoyalty</tech>
+      <tech x="1.2" y="2">YPHCMercsIronTroop1</tech>
+      <tech x="1.2" y="3">zpHCShipKoreanSahuseon2</tech>
+      <tech x="1.2" y="4">zpHCShipKoreanPanokseon1</tech>
+      <tech x="1.2" y="5">zpHCKoreanTsushimaExpedition</tech>
+      <tech x="1.2" y="6">zpHCShipKoreanSahuseonTeam</tech>
+      <tech x="1.2" y="7">zpHCKoreanHarborGuard</tech>
+      <tech x="2.4" y="1">zpHCKoreanGreatArrow</tech>
+      <tech x="2.4" y="2">zpHCKoreanMyeongnyang</tech>
+      <tech x="2.4" y="3">zpHCKoreanTurtleShip</tech>
+      <tech x="2.4" y="4">zpHCKoreanAdmiralsFleet</tech>
+      <tech x="2.4" y="5">zpHCKoreanSeungbyeongLimit</tech>
+      <tech x="2.4" y="6">zpHCShipKoreanSeungbyeongTeam</tech>
+    </obtainabletechs>
+    <activetechs>
+      <tech x="0.0" y="1">YPHCShipFishingVillage</tech>
+      <tech x="0.0" y="2">HCNavalCombat</tech>
+      <tech x="0.0" y="3">HCAdmirality</tech>
+      <tech x="0.0" y="4">DEHCShipWhalingShipsJapanese</tech>
+      <tech x="0.0" y="5">DEHCHireWhalingCrewJapanese</tech>
+      <tech x="0.0" y="6">zpHCShipKoreanSeungbyeong1</tech>
+      <tech x="0.0" y="7">zpHCShipKoreanSahuseon1</tech>
+      <tech x="1.2" y="1">HCMercenaryLoyalty</tech>
+      <tech x="1.2" y="2">YPHCMercsIronTroop1</tech>
+      <tech x="1.2" y="3">zpHCShipKoreanSahuseon2</tech>
+      <tech x="1.2" y="4">zpHCShipKoreanPanokseon1</tech>
+      <tech x="1.2" y="5">zpHCKoreanTsushimaExpedition</tech>
+      <tech x="1.2" y="6">zpHCShipKoreanSahuseonTeam</tech>
+      <tech x="1.2" y="7">zpHCKoreanHarborGuard</tech>
+      <tech x="2.4" y="1">zpHCKoreanGreatArrow</tech>
+      <tech x="2.4" y="2">zpHCKoreanMyeongnyang</tech>
+      <tech x="2.4" y="3">zpHCKoreanTurtleShip</tech>
+      <tech x="2.4" y="4">zpHCKoreanAdmiralsFleet</tech>
+      <tech x="2.4" y="5">zpHCKoreanSeungbyeongLimit</tech>
+      <tech x="2.4" y="6">zpHCShipKoreanSeungbyeongTeam</tech>
+    </activetechs>
+    <validunits />
+    <units />
+    <trainbuilding>1</trainbuilding>
+    <mercbuilding>1</mercbuilding>
+  </building>
+  <building>
+    <name>Customization</name>
+    <camera>china\china_homecity_camera.cam</camera>
+    <widescreencamera>china\china_homecity_widescreencamera.cam</widescreencamera>
+    <unlocklevel>0</unlocklevel>
+    <portrait>homecity\buildings_west\dock_icon</portrait>
+    <displaynamestringid>24966</displaynamestringid>
+    <rolloverstringid>25540</rolloverstringid>
+    <customizationbuilding>1</customizationbuilding>
+  </building>
+  <waypoints>
+    <waypoint>
+      <bone>bone_pathnode_01</bone>
+      <performancearea>1</performancearea>
+    </waypoint>
+    <waypoint>
+      <bone>bone_pathnode_02</bone>
+      <performancearea>1</performancearea>
+      <exit />
+    </waypoint>
+    <waypoint>
+      <bone>bone_pathnode_03</bone>
+      <performancearea>1</performancearea>
+    </waypoint>
+    <waypoint>
+      <bone>bone_pathnode_04</bone>
+      <performancearea>1</performancearea>
+    </waypoint>
+    <waypoint>
+      <bone>bone_pathnode_05</bone>
+      <performancearea>1</performancearea>
+    </waypoint>
+    <waypoint>
+      <bone>bone_pathnode_06</bone>
+      <performancearea />
+    </waypoint>
+    <waypoint>
+      <bone>bone_pathnode_07</bone>
+    </waypoint>
+    <waypoint>
+      <bone>bone_pathnode_08</bone>
+      <performancearea />
+    </waypoint>
+    <waypoint>
+      <bone>bone_pathnode_09</bone>
+      <performancearea />
+    </waypoint>
+    <waypoint>
+      <bone>bone_pathnode_10</bone>
+      <exit>1</exit>
+      <vendorentry>1</vendorentry>
+    </waypoint>
+    <waypoint>
+      <bone>bone_pathnode_11</bone>
+    </waypoint>
+    <waypoint>
+      <bone>bone_pathnode_12</bone>
+    </waypoint>
+    <waypoint>
+      <bone>bone_pathnode_13</bone>
+      <exit>1</exit>
+      <vendorentry>1</vendorentry>
+      <shipmentend>1</shipmentend>
+    </waypoint>
+    <waypoint>
+      <bone>bone_pathnode_14</bone>
+      <exit />
+      <vendorentry />
+    </waypoint>
+    <waypoint>
+      <bone>bone_pathnode_15</bone>
+      <performancearea />
+    </waypoint>
+    <waypoint>
+      <bone>bone_pathnode_16</bone>
+      <exit />
+      <vendorentry />
+    </waypoint>
+    <waypoint>
+      <bone>bone_pathnode_17</bone>
+      <exit />
+      <vendorentry />
+    </waypoint>
+    <waypoint>
+      <bone>bone_pathnode_18</bone>
+    </waypoint>
+    <waypoint>
+      <bone>bone_pathnode_19</bone>
+      <exit />
+      <vendorentry />
+    </waypoint>
+    <waypoint>
+      <bone>bone_pathnode_20</bone>
+      <performancearea />
+    </waypoint>
+    <waypoint>
+      <bone>bone_pathnode_21</bone>
+    </waypoint>
+    <waypoint>
+      <bone>bone_pathnode_22</bone>
+    </waypoint>
+    <waypoint>
+      <bone>bone_pathnode_23</bone>
+      <exit>1</exit>
+      <vendorentry>1</vendorentry>
+      <shipmentstart>1</shipmentstart>
+    </waypoint>
+    <waypoint>
+      <bone>bone_pathnode_24</bone>
+      <performancearea />
+    </waypoint>
+    <waypoint>
+      <bone>bone_pathnode_25</bone>
+    </waypoint>
+    <waypoint>
+      <bone>bone_pathnode_26</bone>
+      <exit />
+      <vendorentry />
+    </waypoint>
+    <waypoint>
+      <bone>bone_pathnode_27</bone>
+      <performancearea />
+    </waypoint>
+    <waypoint>
+      <bone>bone_pathnode_28</bone>
+    </waypoint>
+    <waypoint>
+      <bone>bone_pathnode_29</bone>
+    </waypoint>
+    <waypoint>
+      <bone>bone_pathnode_30</bone>
+      <performancearea />
+    </waypoint>
+    <waypoint>
+      <bone>bone_pathnode_31</bone>
+      <performancearea />
+    </waypoint>
+    <waypoint>
+      <bone>bone_academy_doorway</bone>
+      <door>1</door>
+    </waypoint>
+    <waypoint>
+      <bone>bone_plant_doorway</bone>
+      <door>1</door>
+    </waypoint>
+    <waypoint>
+      <bone>bone_plant_side_doorway</bone>
+      <door>1</door>
+    </waypoint>
+    <waypoint>
+      <bone>bone_small_church_doorway</bone>
+      <door>1</door>
+    </waypoint>
+    <waypoint>
+      <bone>bone_cathedral_doorway</bone>
+      <door>1</door>
+    </waypoint>
+    <waypoint>
+      <bone>bone_cathedral_side_doorway</bone>
+      <door>1</door>
+    </waypoint>
+    <waypoint>
+      <bone>bone_fishing01</bone>
+      <fishingarea>1</fishingarea>
+    </waypoint>
+    <waypoint>
+      <bone>bone_fishing02</bone>
+      <fishingarea>1</fishingarea>
+    </waypoint>
+    <waypoint>
+      <bone>bone_fishing03</bone>
+      <fishingarea>1</fishingarea>
+    </waypoint>
+    <waypoint>
+      <bone>bone_shipment_start</bone>
+    </waypoint>
+    <waypoint>
+      <bone>bone_shipment_end</bone>
+    </waypoint>
+    <waypoint>
+      <bone>bone_dregs01</bone>
+      <illreputearea>1</illreputearea>
+    </waypoint>
+    <waypoint>
+      <bone>bone_dregs02</bone>
+      <illreputearea>1</illreputearea>
+    </waypoint>
+    <waypoint>
+      <bone>bone_dregs03</bone>
+      <illreputearea>1</illreputearea>
+    </waypoint>
+    <waypoint>
+      <bone>bone_dregs04</bone>
+      <illreputearea>1</illreputearea>
+    </waypoint>
+    <waypoint>
+      <bone>bone_dregs05</bone>
+      <illreputearea>1</illreputearea>
+    </waypoint>
+    <waypoint>
+      <bone>bone_dregs06</bone>
+      <illreputearea>1</illreputearea>
+    </waypoint>
+    <waypoint>
+      <bone>bone_vendor01</bone>
+      <vendorarea>1</vendorarea>
+    </waypoint>
+    <waypoint>
+      <bone>bone_vendor02</bone>
+      <vendorarea>1</vendorarea>
+    </waypoint>
+    <waypoint>
+      <bone>bone_vendor03</bone>
+      <vendorarea>1</vendorarea>
+    </waypoint>
+    <waypoint>
+      <bone>bone_vendor04</bone>
+      <vendorarea>1</vendorarea>
+    </waypoint>
+    <waypoint>
+      <bone>bone_vendor05</bone>
+      <vendorarea>1</vendorarea>
+    </waypoint>
+    <waypoint>
+      <bone>bone_vendor06</bone>
+      <vendorarea>1</vendorarea>
+    </waypoint>
+    <waypoint>
+      <bone>bone_vendor07</bone>
+      <vendorarea>1</vendorarea>
+    </waypoint>
+    <waypoint>
+      <bone>bone_vendor08</bone>
+      <vendorarea>1</vendorarea>
+    </waypoint>
+    <waypoint>
+      <bone>bone_firework01</bone>
+      <fireworks>1</fireworks>
+    </waypoint>
+    <waypoint>
+      <bone>bone_firework02</bone>
+      <fireworks>1</fireworks>
+    </waypoint>
+    <waypoint>
+      <bone>bone_firework03</bone>
+      <fireworks>1</fireworks>
+    </waypoint>
+    <waypoint>
+      <bone>bone_firework04</bone>
+      <fireworks>1</fireworks>
+    </waypoint>
+    <waypoint>
+      <bone>bone_firework05</bone>
+      <fireworks>1</fireworks>
+    </waypoint>
+    <waypoint>
+      <bone>bone_firework06</bone>
+      <fireworks>1</fireworks>
+    </waypoint>
+  </waypoints>
+  <obtainableprops>
+    <prop active="1">Japanese_Customs_Variation0</prop>
+    <prop>Japanese_Customs_Variation1</prop>
+    <prop active="1">Japanese_Merchant_Variation0</prop>
+    <prop>Japanese_Merchant_Variation1</prop>
+    <prop active="1">Korean_Court_Variation0</prop>
+    <prop>Korean_Court_Variation1</prop>
+    <prop active="1">Japanese_Fortress_Variation0</prop>
+    <prop>Japanese_Fortress_Variation1</prop>
+    <prop active="1">Korean_Treasury_Variation0</prop>
+    <prop>Korean_Treasury_Variation1</prop>
+    <prop>Korean_Lanterns</prop>
+    <prop active="1">Korean_Light_Daylight</prop>
+    <prop>Japanese_LightMistyMorning</prop>
+    <prop>Korean_Light_BlueMountains</prop>
+    <prop>Korean_Night_Lanterns</prop>
+  </obtainableprops>
+</homecity>

@@ -1,0 +1,34 @@
+<material>
+  <submaterial name="mata">
+    <materialdef name="default_emissive_advanced" />
+    <parameters>
+      <texture name="BaseColor" override="homecity\korean\lanterns\textures\korean_lanterns_mata_basecolor" />
+      <texture name="Normals" override="homecity\korean\lanterns\textures\korean_lanterns_mata_normals" />
+      <texture name="Masks" override="homecity\korean\lanterns\textures\korean_lanterns_mata_masks" />
+      <texture name="Emissive" override="homecity\korean\lanterns\textures\korean_lanterns_mata_emissive" />
+      <float name="EmissiveIntensity" override="2.0000" />
+      <vector4 name="EmissiveColor" override="1.000, 1.000, 1.000, 1.000" />
+    </parameters>
+    <parameters variant="1">
+      <texture name="BaseColor" override="homecity\korean\lanterns\textures\korean_lanterns_mata_basecolor" />
+      <texture name="Normals" override="homecity\korean\lanterns\textures\korean_lanterns_mata_normals" />
+      <texture name="Masks" override="homecity\korean\lanterns\textures\korean_lanterns_mata_masks" />
+      <texture name="Emissive" override="homecity\china\lantern_upgrade\textures\emissiveoff" />
+      <float name="EmissiveIntensity" override="2.0000" />
+      <vector4 name="EmissiveColor" override="1.000, 1.000, 1.000, 1.000" />
+    </parameters>
+  </submaterial>
+  <submaterial name="mate">
+    <materialdef name="default" />
+    <parameters>
+      <texture name="BaseColor" override="homecity\china\lantern_upgrade\textures\lantern_rope_supports_rope_supports_basecolor" />
+      <texture name="Normals" override="homecity\china\lantern_upgrade\textures\lantern_rope_supports_rope_supports_normals" />
+      <texture name="Masks" override="homecity\china\lantern_upgrade\textures\lantern_rope_supports_rope_supports_masks" />
+    </parameters>
+    <parameters variant="1">
+      <texture name="BaseColor" override="homecity\china\lantern_upgrade\textures\lantern_rope_supports_rope_supports_basecolor" />
+      <texture name="Normals" override="homecity\china\lantern_upgrade\textures\lantern_rope_supports_rope_supports_normals" />
+      <texture name="Masks" override="homecity\china\lantern_upgrade\textures\lantern_rope_supports_rope_supports_masks" />
+    </parameters>
+  </submaterial>
+</material>

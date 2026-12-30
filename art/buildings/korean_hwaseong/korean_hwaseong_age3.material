@@ -1,0 +1,37 @@
+<material>
+  <submaterial name="mata">
+    <materialdef name="default" />
+    <parameters>
+      <texture name="BaseColor" override="buildings\korean_hwaseong\textures\korean_hwaseong_fortress_BaseColor" />
+      <texture name="Normals" override="buildings\korean_hwaseong\textures\korean_hwaseong_halls_Normals" />
+      <texture name="Masks" override="buildings\korean_hwaseong\textures\korean_hwaseong_fortress_Masks" />
+      <texture name="Details" override="buildings\korean_hwaseong\textures\korean_hwaseong_fortress_Details" />
+    </parameters>
+  </submaterial>
+  <submaterial name="matb">
+    <materialdef name="default" />
+    <parameters>
+      <texture name="BaseColor" override="buildings\korean_hwaseong\textures\korean_hwaseong_stone_BaseColor" />
+      <texture name="Normals" override="buildings\korean_hwaseong\textures\korean_hwaseong_stone_Normals" />
+      <texture name="Masks" override="buildings\korean_hwaseong\textures\korean_hwaseong_stone_Masks" />
+    </parameters>
+  </submaterial>
+  <submaterial name="matc">
+    <materialdef name="default" />
+    <parameters>
+      <texture name="BaseColor" override="buildings\korean_hwaseong\textures\korean_hwaseong_fortress_BaseColor" />
+      <texture name="Normals" override="buildings\korean_hwaseong\textures\korean_hwaseong_halls_Normals" />
+      <texture name="Masks" override="buildings\korean_hwaseong\textures\korean_hwaseong_fortress_Masks" />
+      <texture name="Details" override="buildings\korean_hwaseong\textures\korean_hwaseong_fortress_Details" />
+    </parameters>
+  </submaterial>
+  <submaterial name="matd">
+    <materialdef name="default_cutout" />
+    <parameters>
+      <texture name="BaseColor" override="buildings\korean_hwaseong\textures\korean_hwaseong_fortress_BaseColor" />
+      <texture name="Normals" override="buildings\korean_hwaseong\textures\korean_hwaseong_halls_Normals" />
+      <texture name="Masks" override="buildings\korean_hwaseong\textures\korean_hwaseong_fortress_Masks" />
+      <texture name="Details" override="buildings\korean_hwaseong\textures\korean_hwaseong_fortress_Details" />
+    </parameters>
+  </submaterial>
+</material>

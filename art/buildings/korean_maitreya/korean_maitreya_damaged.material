@@ -1,0 +1,28 @@
+<material>
+  <submaterial name="mata">
+    <materialdef name="default_doublesided" />
+    <parameters>
+      <texture name="BaseColor" override="buildings\korean_maitreya\textures\korean_maitreya_body_BaseColor" />
+      <texture name="Normals" override="buildings\korean_maitreya\textures\korean_maitreya_body_Normals" />
+      <texture name="Masks" override="buildings\korean_maitreya\textures\korean_maitreya_body_Masks" />
+      <texture name="Details" override="buildings\korean_maitreya\textures\korean_maitreya_body_Details" />
+    </parameters>
+  </submaterial>
+  <submaterial name="matb">
+    <materialdef name="default_doublesided" />
+    <parameters>
+      <texture name="BaseColor" override="buildings\korean_maitreya\textures\korean_maitreya_statue_BaseColor" />
+      <texture name="Normals" override="buildings\korean_maitreya\textures\korean_maitreya_statue_Normals" />
+      <texture name="Masks" override="buildings\korean_maitreya\textures\korean_maitreya_statue_Masks" />
+      <texture name="Details" override="buildings\korean_maitreya\textures\korean_maitreya_statue_Details" />
+    </parameters>
+  </submaterial>
+  <submaterial name="matz">
+    <materialdef name="destructible_doublesided_cutout" />
+    <parameters>
+      <texture name="BaseColor" override="generic_props\destruction\textures\destructionsheet_mata_BaseColor" />
+      <texture name="Normals" override="generic_props\destruction\textures\destructionsheet_mata_Normals" />
+      <texture name="Masks" override="generic_props\destruction\textures\destructionsheet_mata_Masks" />
+    </parameters>
+  </submaterial>
+</material>

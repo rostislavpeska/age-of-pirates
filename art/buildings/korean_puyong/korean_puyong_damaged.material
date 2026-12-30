@@ -1,0 +1,74 @@
+<material>
+  <submaterial name="mata">
+    <materialdef name="default_doublesided" />
+    <parameters>
+      <texture name="BaseColor" override="buildings\korean_puyong\textures\korean_puyong_body_BaseColor" />
+      <texture name="Normals" override="buildings\korean_puyong\textures\korean_puyong_body_Normals" />
+      <texture name="Masks" override="buildings\korean_puyong\textures\korean_puyong_body_Masks" />
+      <texture name="Details" override="buildings\korean_puyong\textures\korean_puyong_body_Details" />
+    </parameters>
+  </submaterial>
+  <submaterial name="matb">
+    <materialdef name="default_doublesided_cutout" />
+    <parameters>
+      <texture name="BaseColor" override="buildings\korean_puyong\textures\korean_puyong_roof_BaseColor" />
+      <texture name="Normals" override="buildings\korean_puyong\textures\korean_puyong_roof_Normals" />
+      <texture name="Masks" override="buildings\korean_puyong\textures\korean_puyong_roof_Masks" />
+      <texture name="Details" override="buildings\korean_puyong\textures\korean_puyong_roof_Details" />
+    </parameters>
+  </submaterial>
+  <submaterial name="matc">
+    <materialdef name="default_doublesided" />
+    <parameters>
+      <texture name="BaseColor" override="buildings\korean_puyong\textures\korean_puyong_roof_BaseColor" />
+      <texture name="Normals" override="buildings\korean_puyong\textures\korean_puyong_roof_Normals" />
+      <texture name="Masks" override="buildings\korean_puyong\textures\korean_puyong_roof_Masks" />
+      <texture name="Details" override="buildings\korean_puyong\textures\korean_puyong_roof_Details" />
+    </parameters>
+  </submaterial>
+  <submaterial name="matd">
+    <materialdef name="default_doublesided_cutout" />
+    <parameters>
+      <texture name="BaseColor" override="buildings\korean_puyong\textures\korean_puyong_flora_BaseColor" />
+      <texture name="Normals" override="buildings\korean_puyong\textures\korean_puyong_flora_Normals" />
+      <texture name="Masks" override="buildings\korean_puyong\textures\korean_puyong_flora_Masks" />
+      <texture name="Details" override="buildings\korean_puyong\textures\korean_puyong_flora_Details" />
+    </parameters>
+  </submaterial>
+  <submaterial name="mate">
+    <materialdef name="granny_legacy\water_nocolor" />
+    <parameters>
+      <float name="FFT Displace" override="0.0430" />
+      <float name="Reflection Normal" override="0.7560" />
+      <float name="Refraction Normal" override="0.1530" />
+      <float name="Surface Roughness" override="0.0580" />
+      <float name="Reflection Intensity" override="0.4500" />
+      <float name="Blur Intensity" override="0.5490" />
+      <float name="Scatter Amount" override="0.1500" />
+      <float name="Fog Color Mult" override="0.5640" />
+      <float name="Fog Density" override="0.4740" />
+      <float name="Caustics Scale" override="0.4000" />
+      <float name="Caustics Intensity" override="1.2300" />
+      <float name="Caustics Scroll Speed" override="0.0500" />
+      <float name="Caustics Depth" override="1.0900" />
+      <vector4 name="Scatter Color" override="0.000, 0.275, 0.258, 1.000" />
+      <vector4 name="Water Color" override="0.000, 0.110, 0.191, 1.000" />
+    </parameters>
+  </submaterial>
+  <submaterial name="matg">
+    <materialdef name="default_doublesided" />
+    <parameters>
+      <texture name="BaseColor" override="buildings\korean_puyong\textures\korean_puyong_pond_BaseColor" />
+      <texture name="Normals" override="buildings\korean_puyong\textures\korean_puyong_pond_Normals" />
+      <texture name="Masks" override="buildings\korean_puyong\textures\korean_puyong_pond_Masks" />
+    </parameters>
+  </submaterial>
+  <submaterial name="matz">
+    <materialdef name="destructible_doublesided_cutout" />
+    <parameters>
+      <texture name="BaseColor" override="generic_props\destruction\textures\destructionsheet_mata_BaseColor" />
+      <texture name="Normals" override="generic_props\destruction\textures\destructionsheet_mata_Normals" />
+      <texture name="Masks" override="generic_props\destruction\textures\destructionsheet_mata_Masks" />
+    </parameters>
+  </submaterial>
+</material>

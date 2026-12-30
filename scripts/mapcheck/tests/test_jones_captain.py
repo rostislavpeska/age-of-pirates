@@ -309,8 +309,13 @@ class TestPlacement:
         cards = re.findall(r"<(zp\w+) portraitfilename", p[p.find("</zpconsulatepiratesjones>"):])
         # a78eddf6 appended three portrait-only keys alongside the later techs.
         portraits = ["zpbigconsulatespcchina", "zpbigconsulateamericans", "zpbigconsulatejapaneseallies"]
-        assert [c for c in cards if c not in dbid] == portraits
-        assert all(dbid[c] > dbid["zpconsulatepiratesjones"] for c in cards if c not in portraits), cards
+        assert [c for c in cards if c in portraits] == portraits
+        assert all(c in dbid for c in cards)
+        korean = _read("techtreemods.xml").lower().split("<!-- koreans begin -->")[1].split("<!-- koreans end -->")[0]
+        assert [c for c in cards if f'<tech name="{c}"' in korean and c in portraits] == portraits
+        assert all(dbid[c] > dbid["zpconsulatepiratesjones"] for c in cards), cards
+        old = _read("techtreemods.xml").lower().replace(korean, "")
+        assert all(f'<tech name="{c}"' not in old for c in portraits)
         a = _read("abilities/abilitymods.xml")     # 2026-09-24: blocks are appended when an ability is added, not in id order -
         assert "<zpspcserapis>" in a                # older protos' blocks follow Serapis's (Mutineer, Minster, Lord ...), so no "is last" pin
         r = _read("randomnamemods.xml")     # 2026-09-24: only later protos' name lists may follow (Lord, Armed Merchantman), not "Serapis is last"

@@ -1,0 +1,177 @@
+<techtree>
+  <group name="Town Center">
+    <proto name="TownCenter" icon="resources/art/buildings/town_center/towncenter_portrait.png" banner="building" row="0" col="1" />
+    <proto name="ypSettlerAsian" icon="resources/art/units/asians/shared/villager/peasant_icon_portrait.png" banner="unit" row="1" col="1" />
+    <proto name="zpMonkKorean" icon="resources/art/units/korean_monk/korean_monk_portrait.png" banner="unit" row="1" col="6" />
+    <tech name="ImpImmigrantsNative" icon="resources/images/icons/techs/imperial_immigrants/imp_immigrants.png" banner="improvement" row="6" col="11" />
+    <tech name="HCBlockadeNative" icon="resources/images/icons/techs/hc_blockade/hc_blockade.png" banner="improvement" row="8" col="11" />
+    <tech name="SpiesNative" icon="resources/images/icons/techs/spies/spies.png" banner="improvement" row="9" col="11" />
+    <tech name="ypImpLegendaryNatives2" icon="resources/images/icons/techs/asians/tech_legendary_natives.png" banner="improvement" row="8" col="16" />
+  </group>
+  <group name="Hanok">
+    <proto name="zpHouseKorean" icon="resources/art/buildings/korean_house/korean_house_portrait.png" banner="building" row="0" col="22" />
+    <proto name="ypGoat" icon="resources/art/units/animals/goat/goat_icon_portrait.png" banner="unit" row="1" col="22" />
+    <tech name="SelectiveBreeding" icon="resources/images/icons/techs/selective_breeding/selective_breeding.png" banner="improvement" row="1" col="27" />
+  </group>
+  <group name="Market">
+    <proto name="ypTradeMarketAsian" icon="resources/art/buildings/asian_civs/trade_market/japan/japanese_market_icon_portrait.png" banner="building" row="0" col="33" />
+    <tech name="ypMarketGangsaw" icon="resources/images/icons/techs/asians/waterwheel.png" banner="improvement" row="1" col="33" />
+    <tech name="ypMarketLogFlume" icon="resources/images/icons/techs/asians/regenerative_forestry.png" banner="improvement" row="2" col="33" />
+    <tech name="ypMarketCircularSaw" icon="resources/images/icons/techs/circular_saw/circular_saw.png" banner="improvement" row="4" col="33" />
+    <tech name="ypImpDeforestationAsian" icon="resources/images/icons/techs/asians/tech_tropical_timber_trade.png" banner="improvement" row="8" col="33" />
+    <tech name="ypMarketPlacerMines" icon="resources/images/icons/techs/asians/tech_blanket_filters.png" banner="improvement" row="1" col="38" />
+    <tech name="ypMarketAmalgamation" icon="resources/images/icons/techs/asians/flume_and_ditching.png" banner="improvement" row="2" col="38" />
+    <tech name="ypMarketHuntingDogs" icon="resources/images/icons/techs/asians/hunting_eagles.png" banner="improvement" row="1" col="43" />
+    <tech name="ypMarketSteelTraps" icon="resources/images/icons/techs/asians/professional_hunters.png" banner="improvement" row="2" col="43" />
+    <tech name="ypMarketWheelbarrow" icon="resources/images/icons/techs/asians/civil_servants.png" banner="improvement" row="1" col="48" />
+    <tech name="ypMarketWheelbarrow2" icon="resources/images/icons/techs/asians/imperial_beureaucracy.png" banner="improvement" row="2" col="48" />
+    <tech name="ypMarketSpiritMedicine" icon="resources/images/icons/techs/asians/tech_spirit_medicine_icon_64.png" banner="improvement" row="1" col="53" />
+  </group>
+  <group name="Rice Paddy">
+    <proto name="ypRicePaddy" icon="resources/art/buildings/asian_civs/rice_paddy/china/china_rice_paddy_icon_portrait.png" banner="building" row="0" col="59" />
+    <tech name="ypCultivateWasteland" icon="resources/images/icons/techs/asians/paddy_threshing.png" banner="improvement" row="2" col="59" />
+    <tech name="ypWaterConservancy" icon="resources/images/icons/techs/asians/irrigation_channels.png" banner="improvement" row="4" col="59" />
+    <tech name="ypIrrigationSystems" icon="resources/images/icons/techs/asians/tech_dike_controlled_canals.png" banner="improvement" row="5" col="59" />
+    <tech name="ypImpLargeScaleAgricultureAsian" icon="resources/images/icons/techs/asians/mechanized_rice_cultivation.png" banner="improvement" row="8" col="59" />
+    <tech name="ypCropMarket" icon="resources/images/icons/techs/asians/rice_surplus.png" banner="improvement" row="2" col="64" />
+    <tech name="ypSharecropping" icon="resources/images/icons/techs/asians/rice_trade.png" banner="improvement" row="4" col="64" />
+    <tech name="ypLandRedistribution" icon="resources/images/icons/techs/asians/rice_markets.png" banner="improvement" row="6" col="64" />
+    <tech name="ypCooperative" icon="resources/images/icons/techs/asians/rice_exports.png" banner="improvement" row="7" col="64" />
+    <tech name="ypImpExcessiveTributeAsian" icon="resources/images/icons/techs/asians/collective_economy.png" banner="improvement" row="8" col="64" />
+  </group>
+  <group name="Dock">
+    <proto name="YPDockAsian" icon="resources/art/buildings/asian_civs/dock/india_dock_icon_potrait.png" banner="building" row="0" col="70" />
+    <tech name="GillNets" icon="resources/images/icons/techs/gill_nets/gill_nets.png" banner="improvement" row="1" col="70" />
+    <tech name="LongLines" icon="resources/images/icons/techs/long_lines/long_lines.png" banner="improvement" row="2" col="70" />
+    <proto name="ypFishingBoatAsian" icon="resources/art/units/asians/naval/fishing_boat_asian/chinese_fishing_boat_icon_portrait.png" banner="unit" row="1" col="75" />
+    <tech name="Carronade" icon="resources/images/icons/techs/carronade/carronade.png" banner="improvement" row="2" col="80" />
+    <tech name="PercussionLocks" icon="resources/images/icons/techs/percussion_locks/percussion_locks.png" banner="improvement" row="4" col="80" />
+    <proto name="zpKoreanSahuseon" icon="resources/art/units/korean_sahuseon/korean_sahuseon_portrait.png" banner="unit" row="2" col="85" />
+    <tech name="ArmorPlating" icon="resources/images/icons/techs/armor_plating/armor_plating.png" banner="improvement" row="3" col="85" />
+    <proto name="zpKoreanPanokseon" icon="resources/art/units/korean_panokseon/korean_panokseon_portrait.png" banner="unit" row="4" col="90" />
+    <tech name="zpExaltedKoreanPanokseon" icon="resources/images/icons/techs/imperial_navy/imperial_navy.png" banner="improvement" row="8" col="90" />
+    <proto name="zpKoreanTurtleShip" icon="resources/art/units/korean_turtle_ship/korean_turtle_ship_portrait.png" banner="unit" row="6" col="95" />
+    <tech name="zpHeavyKoreanTurtleShip" icon="resources/images/icons/techs/ship_howitzers/ship_howitzers.png" banner="improvement" row="7" col="95" />
+    <tech name="zpImperialKoreanTurtleShip" icon="resources/images/icons/techs/imperial_navy/imperial_navy.png" banner="improvement" row="8" col="95" />
+  </group>
+  <group name="Castle">
+    <proto name="ypCastle" icon="resources/art/buildings/asian_civs/castle/China/chinese_castle_icon_portrait.png" banner="building" row="0" col="101" />
+    <tech name="ypFrontierCastle" icon="resources/images/icons/techs/asians/tech_fortified_castle.png" banner="improvement" row="4" col="101" />
+    <tech name="ypFortifiedCastle" icon="resources/images/icons/techs/asians/tech_frontier_castle.png" banner="improvement" row="6" col="101" />
+    <proto name="zpKoreanChongtong" icon="resources/art/units/korean_chongtong/korean_chongtong_portrait.png" banner="unit" row="4" col="106" />
+    <tech name="zpHonoredKoreanChongtong" icon="resources/images/icons/techs/asians/honored_siege.png" banner="improvement" row="6" col="106" />
+    <tech name="zpExaltedKoreanChongtong" icon="resources/images/icons/techs/asians/exalted_siege.png" banner="improvement" row="8" col="106" />
+    <proto name="zpKoreanHwacha" icon="resources/art/units/korean_hwacha/korean_hwacha_portrait.png" banner="unit" row="4" col="111" />
+    <tech name="zpHonoredKoreanHwacha" icon="resources/images/icons/techs/asians/honored_siege.png" banner="improvement" row="6" col="111" />
+    <tech name="zpExaltedKoreanHwacha" icon="resources/images/icons/techs/asians/exalted_siege.png" banner="improvement" row="8" col="111" />
+    <proto name="zpKoreanHongyipao" icon="resources/art/units/korean_hongyipao/korean_hongyipao_portrait.png" banner="unit" row="6" col="116" />
+    <tech name="zpExaltedKoreanHongyipao" icon="resources/images/icons/techs/asians/exalted_siege.png" banner="improvement" row="8" col="116" />
+  </group>
+  <group name="Trading Post">
+    <proto name="TradingPost" icon="resources/art/buildings/trading_post/trading_post_portrait.png" banner="building" row="0" col="122" />
+    <tech name="ypTradeRouteUpgrade1" icon="resources/art/units/trade/trade_cart_icon.png" banner="improvement" row="1" col="122" />
+    <tech name="ypTradeRouteUpgrade2" icon="resources/art/units/trains/train_icon_64x64.png" banner="improvement" row="6" col="122" />
+  </group>
+  <group name="Wall">
+    <proto name="WallStraight2" icon="resources/art/buildings/wall/wall_portrait.png" banner="building" row="0" col="128" />
+    <tech name="Bastion" icon="resources/images/icons/techs/bastion/bastion.png" banner="improvement" row="4" col="128" />
+  </group>
+  <group name="Monastery">
+    <proto name="ypMonastery" icon="resources/art/buildings/asian_civs/monastery/monastery_icon_portrait.png" banner="building" row="0" col="134" />
+    <tech name="zpMonasteryHyangyak" icon="resources/images/icons/techs/korean/zpmonasteryhyangyak.png" banner="improvement" row="1" col="134" />
+    <tech name="ypMonasteryCompunction" icon="resources/images/icons/techs/asians/compunction.png" banner="improvement" row="4" col="134" />
+    <tech name="zpMonasteryDure" icon="resources/images/icons/techs/korean/zpmonasterydure.png" banner="improvement" row="1" col="139" />
+    <tech name="zpMonasteryPyeonjeon" icon="resources/images/icons/techs/korean/zpmonasterypyeonjeon.png" banner="improvement" row="1" col="144" />
+    <tech name="zpMonasterySeungbyeong" icon="resources/images/icons/techs/korean/zpmonasteryseungbyeong.png" banner="improvement" row="1" col="149" />
+  </group>
+  <group name="Barracks">
+    <proto name="ypBarracksJapanese" icon="resources/art/buildings/asian_civs/barracks/japan_barracks_icon_portrait.png" banner="building" row="2" col="155" />
+    <proto name="zpJochong" icon="resources/art/units/korean_jochong/korean_jochong_portrait.png" banner="unit" row="3" col="155" />
+    <tech name="zpDisciplinedJochong" icon="resources/images/icons/techs/asians/disciplined_ranged_infantry.png" banner="improvement" row="4" col="155" />
+    <tech name="zpHonoredJochong" icon="resources/images/icons/techs/asians/honored_ranged_infantry.png" banner="improvement" row="6" col="155" />
+    <tech name="zpExaltedJochong" icon="resources/images/icons/techs/asians/exalted_ranged_infantry.png" banner="improvement" row="8" col="155" />
+    <proto name="zpGakgung" icon="resources/art/units/korean_gakgung/korean_gakgung_portrait.png" banner="unit" row="3" col="160" />
+    <tech name="zpDisciplinedGakgung" icon="resources/images/icons/techs/asians/disciplined_ranged_infantry.png" banner="improvement" row="4" col="160" />
+    <tech name="zpHonoredGakgung" icon="resources/images/icons/techs/asians/honored_ranged_infantry.png" banner="improvement" row="6" col="160" />
+    <tech name="zpExaltedGakgung" icon="resources/images/icons/techs/asians/exalted_ranged_infantry.png" banner="improvement" row="8" col="160" />
+    <proto name="zpJangchang" icon="resources/art/units/korean_jangchang/korean_jangchang_portrait.png" banner="unit" row="3" col="165" />
+    <tech name="zpDisciplinedJangchang" icon="resources/images/icons/techs/asians/disciplined_infantry.png" banner="improvement" row="4" col="165" />
+    <tech name="zpHonoredJangchang" icon="resources/images/icons/techs/asians/honored_infantry.png" banner="improvement" row="6" col="165" />
+    <tech name="zpExaltedJangchang" icon="resources/images/icons/techs/asians/exalted_infantry.png" banner="improvement" row="8" col="165" />
+  </group>
+  <group name="Stable">
+    <proto name="ypStableJapanese" icon="resources/art/buildings/stables/stables_portrait.png" banner="building" row="2" col="171" />
+    <proto name="zpKoreanLancer" icon="resources/art/units/korean_lancer/korean_lancer_portrait.png" banner="unit" row="3" col="171" />
+    <tech name="zpDisciplinedKoreanLancer" icon="resources/images/icons/techs/asians/disciplined_cavalry.png" banner="improvement" row="4" col="171" />
+    <tech name="zpHonoredKoreanLancer" icon="resources/images/icons/techs/asians/honored_cavalry.png" banner="improvement" row="6" col="171" />
+    <tech name="zpExaltedKoreanLancer" icon="resources/images/icons/techs/asians/exalted_cavalry.png" banner="improvement" row="8" col="171" />
+    <proto name="zpKoreanHorseArcher" icon="resources/art/units/korean_horse_archer/korean_horse_archer_portrait.png" banner="unit" row="4" col="176" />
+    <tech name="zpHonoredKoreanHorseArcher" icon="resources/images/icons/techs/asians/honored_cavalry.png" banner="improvement" row="6" col="176" />
+    <tech name="zpExaltedKoreanHorseArcher" icon="resources/images/icons/techs/asians/exalted_cavalry.png" banner="improvement" row="8" col="176" />
+    <proto name="zpKoreanIronFlail" icon="resources/art/units/korean_iron_flail/korean_iron_flail_portrait.png" banner="unit" row="4" col="181" />
+    <tech name="zpHonoredKoreanIronFlail" icon="resources/images/icons/techs/asians/honored_ironflail.png" banner="improvement" row="6" col="181" />
+    <tech name="zpExaltedKoreanIronFlail" icon="resources/images/icons/techs/asians/exalted_ironflail.png" banner="improvement" row="8" col="181" />
+  </group>
+  <group name="Consulate">
+    <proto name="ypConsulate" icon="resources/art/buildings/asian_civs/consulate/consulate_icon_portrait.png" banner="building" row="0" col="187" />
+    <tech name="zpBigConsulateSPCChina" icon="resources/images/icons/eso/chinese_SPC_flag_icon_64.png" banner="ally" row="1" col="187" />
+    <proto name="zpConsulateArmyChinese1" icon="resources/images/icons/techs/china_consulate_inf.png" banner="army" row="2" col="187" />
+    <proto name="zpConsulateArmyChinese2" icon="resources/images/icons/techs/china_consulate_cav_inf.png" banner="army" row="4" col="187" />
+    <proto name="zpConsulateArmyChinese3" icon="resources/images/icons/techs/china_consulate_flame_cav.png" banner="army" row="6" col="187" />
+    <tech name="zpConsulateChineseRicePaddy" icon="resources/art/units/asians/shared/rickshaw/unit_chinese_grove_rickshaw_icon_64.png" banner="shipment" row="2" col="192" />
+    <tech name="zpConsulateChineseCastle" icon="resources/art/units/asians/shared/wagon/chinese_castle_wagon_icon_64.png" banner="shipment" row="4" col="192" />
+    <tech name="zpConsulateChineseFlyingCrow" icon="resources/art/units/asians/chinese/flying_crow/flying_crow_icon_64.png" banner="shipment" row="6" col="192" />
+    <tech name="zpConsulateChineseTerracedPaddies" icon="resources/images/icons/techs/terraced_paddies.png" banner="shipment" row="8" col="192" />
+    <tech name="zpBigConsulateJapaneseAllies" icon="resources/images/icons/eso/flag_japanese_icon.png" banner="ally" row="1" col="198" />
+    <proto name="ypConsulateYamabushi" icon="resources/art/units/asians/natives/yamabushi/yamabushi_icon_portrait.png" banner="unit" row="2" col="198" />
+    <proto name="ypConsulateNinja" icon="resources/art/units/ninja_portrait.png" banner="unit" row="4" col="198" />
+    <tech name="zpConsulateOsakaRonin" icon="resources/images/icons/techs/osaka_ronin.png" banner="shipment" row="6" col="198" />
+    <proto name="ypConsulateShinobi" icon="resources/art/units/asians/japanese/shinobi/shinobi_icon_portrait.png" banner="unit" row="2" col="203" />
+    <proto name="ypConsulateRonin" icon="resources/art/units/mercenaries/samurai/ronin_portrait.png" banner="unit" row="4" col="203" />
+    <tech name="ypConsulateJapaneseMilitaryRickshaw" icon="resources/art/units/asians/shared/wagon/japanese_town_center_wagon_icon_64.png" banner="shipment" row="2" col="208" />
+    <tech name="ypConsulateJapaneseMasterTraining" icon="resources/images/icons/techs/asians/tech_master_training.png" banner="shipment" row="3" col="208" />
+    <tech name="ypConsulateJapaneseKoujou" icon="resources/images/icons/techs/asians/tech_free_samurai.png" banner="shipment" row="2" col="213" />
+    <tech name="ypBigConsulateRussians" icon="resources/images/icons/eso/flag_russian_icon.png" banner="ally" row="1" col="219" />
+    <proto name="ypConsulateArmyRussian1" icon="resources/art/units/asians/consulate/rus_armies/rus_company_icon_64.png" banner="army" row="2" col="219" />
+    <proto name="ypConsulateArmyRussian2" icon="resources/art/units/asians/consulate/rus_armies/rus_force_icon_64.png" banner="army" row="4" col="219" />
+    <proto name="ypConsulateArmyRussian3" icon="resources/art/units/asians/consulate/rus_armies/rus_army_icon_64.png" banner="army" row="6" col="219" />
+    <tech name="ypConsulateRussianBrigade" icon="resources/art/units/asians/consulate/rus_armies/rus_brigade_icon_64.png" banner="shipment" row="8" col="219" />
+    <tech name="ypConsulateRussianOutpostWagon" icon="resources/art/buildings/blockhouse/blockhouse_icon.png" banner="shipment" row="2" col="224" />
+    <tech name="ypConsulateRussianFortWagon" icon="resources/art/buildings/fort/fort_icon.png" banner="shipment" row="4" col="224" />
+    <tech name="ypConsulateRussianFactoryWagon" icon="resources/art/buildings/factory/shared_factory_icon.png" banner="shipment" row="6" col="224" />
+    <tech name="zpBigConsulateAmericans" icon="resources/images/icons/eso/flag_americans_icon.png" banner="ally" row="1" col="230" />
+    <proto name="zpNatConRegularProxy" icon="resources/art/units/spc/us_regular/us_regular_portrait.png" banner="unit" row="2" col="230" />
+    <proto name="zpNatConUSCavalryProxy" icon="resources/art/units/cavalry/us_cavalry/us_cavalry_portrait.png" banner="unit" row="4" col="230" />
+    <proto name="zpNatConGatlingGunProxy" icon="resources/art/units/gatling_gun_portrait.png" banner="unit" row="6" col="230" />
+    <tech name="zpConsulateAmericanCompany" icon="resources/images/icons/techs/us_consulate_company.png" banner="shipment" row="2" col="235" />
+    <tech name="zpConsulateAmericanForce" icon="resources/images/icons/techs/us_consulate_force.png" banner="shipment" row="4" col="235" />
+    <tech name="zpConsulateAmericanArmy" icon="resources/images/icons/techs/us_consulate_army.png" banner="army" row="6" col="235" />
+    <tech name="zpConsulateAmericanFleet" icon="resources/images/icons/techs/us_consulate_fleet.png" banner="shipment" row="7" col="235" />
+  </group>
+  <group name="Wonders">
+    <proto name="zpKoreanHaeinsa2" icon="resources/art/buildings/korean_haeinsa/korean_haeinsa_portrait.png" banner="building" row="0" col="244" />
+    <proto name="zpKoreanMountainTempleRickshaw" icon="resources/art/units/asians/shared/rickshaw/rickshaw1_icon_portrait.png" banner="unit" row="0" col="249" />
+    <proto name="zpSeungbyeong" icon="resources/art/units/korean_monk/korean_seungbyeong_portrait.png" banner="unit" row="1" col="249" />
+    <tech name="zpTempleMovableType" icon="resources/images/icons/techs/korean/zptemplemovabletype.png" banner="improvement" row="0" col="254" />
+    <tech name="zpTempleGeomancy" icon="resources/images/icons/techs/korean/zptemplegeomancy.png" banner="improvement" row="1" col="254" />
+    <tech name="zpTempleMonkRotation" icon="resources/images/icons/techs/korean/zptemplemonkrotation.png" banner="improvement" row="0" col="259" />
+    <proto name="zpKoreanHwaseong2" icon="resources/art/buildings/korean_hwaseong/korean_hwaseong_portrait.png" banner="building" row="2" col="244" />
+    <tech name="zpFrontierHwaseong" icon="resources/images/icons/techs/asians/tech_fortified_castle.png" banner="improvement" row="2" col="249" />
+    <tech name="zpFortifiedHwaseong" icon="resources/images/icons/techs/asians/tech_frontier_castle.png" banner="improvement" row="3" col="249" />
+    <proto name="zpKoreanMaitreya2" icon="resources/art/buildings/korean_maitreya/korean_maitreya_portrait.png" banner="building" row="4" col="244" />
+    <label string="600500" string2="600501" icon="resources/images/icons/techs/korean/zpmaitreyasociety.png" banner="improvement" row="4" col="249" />
+    <proto name="zpKoreanPalace2" icon="resources/art/buildings/korean_palace/korean_palace_portrait.png" banner="building" row="6" col="244" />
+    <proto name="zpKoreanSettlerArmySpawn" icon="resources/art/units/korean_banner_armies/settler_army_icon.png" banner="army" row="6" col="249" />
+    <proto name="zpKoreanSpearArmySpawn" icon="resources/art/units/korean_banner_armies/spear_army_icon.png" banner="army" row="7" col="249" />
+    <proto name="zpKoreanLancerArmySpawn" icon="resources/art/units/korean_banner_armies/lancer_army_icon.png" banner="army" row="6" col="254" />
+    <proto name="zpKoreanHorseArmySpawn" icon="resources/art/units/korean_banner_armies/horse_army_icon.png" banner="army" row="7" col="254" />
+    <proto name="zpKoreanPuyong2" icon="resources/art/buildings/korean_puyong/korean_puyong_portrait.png" banner="building" row="8" col="244" />
+    <label string="600502" string2="600503" icon="resources/images/icons/techs/korean/zpcarppond.png" banner="improvement" row="8" col="249" />
+    <tech name="zpPuyongHaenyeo" icon="resources/images/icons/techs/korean/zppuyonghaenyeo.png" banner="improvement" row="9" col="249" />
+    <tech name="zpPuyongFlatHull" icon="resources/images/icons/techs/korean/zppuyongflathull.png" banner="improvement" row="8" col="254" />
+    <tech name="zpPuyongTurtleArmour" icon="resources/images/icons/techs/korean/zppuyongturtlearmour.png" banner="improvement" row="9" col="254" />
+    <tech name="zpPuyongWarDiary" icon="resources/images/icons/techs/korean/zppuyongwardiary.png" banner="improvement" row="8" col="259" />
+    <tech name="zpPuyongCraneWing" icon="resources/images/icons/techs/korean/zppuyongcranewing.png" banner="improvement" row="9" col="259" />
+    <tech name="zpPuyongThreeProvinces" icon="resources/images/icons/techs/korean/zppuyongthreeprovinces.png" banner="improvement" row="8" col="264" />
+  </group>
+</techtree>

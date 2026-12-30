@@ -1,0 +1,27 @@
+<material>
+  <submaterial name="mata">
+    <materialdef name="destructible" />
+    <parameters>
+      <texture name="BaseColor" override="units\korean_panokseon\textures\korean_panokseon_mata_BaseColor" />
+      <texture name="Normals" override="units\korean_panokseon\textures\korean_panokseon_mata_Normals" />
+      <texture name="Masks" override="units\korean_panokseon\textures\korean_panokseon_mata_Masks" />
+    </parameters>
+  </submaterial>
+  <submaterial name="matb">
+    <materialdef name="default_doublesided_cutout" />
+    <parameters>
+      <texture name="BaseColor" override="units\korean_panokseon\textures\korean_panokseon_matb_BaseColor" />
+      <texture name="Normals" override="units\korean_panokseon\textures\korean_panokseon_matb_Normals" />
+      <texture name="Masks" override="units\korean_panokseon\textures\korean_panokseon_matb_Masks" />
+      <texture name="Details" override="units\korean_panokseon\textures\korean_panokseon_matb_Details" />
+    </parameters>
+  </submaterial>
+  <submaterial name="matz">
+    <materialdef name="destructible" />
+    <parameters>
+      <texture name="BaseColor" override="units\korean_panokseon\textures\korean_panokseon_mata_BaseColor" />
+      <texture name="Normals" override="units\korean_panokseon\textures\korean_panokseon_mata_Normals" />
+      <texture name="Masks" override="units\korean_panokseon\textures\korean_panokseon_mata_Masks" />
+    </parameters>
+  </submaterial>
+</material>

@@ -1,0 +1,36 @@
+<material>
+  <submaterial name="mata">
+    <materialdef name="default_doublesided" />
+    <parameters>
+      <texture name="BaseColor" override="buildings\korean_shared\textures\korean_shared_civic_industrial_BaseColor" />
+      <texture name="Normals" override="buildings\korean_shared\textures\korean_shared_civic_industrial_Normals" />
+      <texture name="Masks" override="buildings\korean_shared\textures\korean_shared_civic_industrial_Masks" />
+      <texture name="Details" override="buildings\korean_shared\textures\korean_shared_civic_industrial_Details" />
+    </parameters>
+  </submaterial>
+  <submaterial name="matc">
+    <materialdef name="default_doublesided" />
+    <parameters>
+      <texture name="BaseColor" override="buildings\asian_civs\town_center\japan\age_1\textures\japan_towncenter_age1_matA_BaseColor" />
+      <texture name="Normals" override="buildings\asian_civs\town_center\japan\age_1\textures\japan_towncenter_age1_matA_Normals" />
+      <texture name="Masks" override="buildings\asian_civs\town_center\japan\age_1\textures\japan_towncenter_age1_matA_Masks" />
+      <texture name="Details" override="buildings\asian_civs\town_center\japan\age_1\textures\japan_towncenter_age1_matA_Details" />
+    </parameters>
+  </submaterial>
+  <submaterial name="matf">
+    <materialdef name="default" />
+    <parameters>
+      <texture name="BaseColor" override="buildings\korean_shared\textures\korean_shared_props_r6_BaseColor" />
+      <texture name="Normals" override="buildings\korean_shared\textures\korean_shared_props_r6_Normals" />
+      <texture name="Masks" override="buildings\korean_shared\textures\korean_shared_props_r6_Masks" />
+    </parameters>
+  </submaterial>
+  <submaterial name="matz">
+    <materialdef name="destructible_doublesided_cutout" />
+    <parameters>
+      <texture name="BaseColor" override="generic_props\destruction\textures\destructionsheet_mata_BaseColor" />
+      <texture name="Normals" override="generic_props\destruction\textures\destructionsheet_mata_Normals" />
+      <texture name="Masks" override="generic_props\destruction\textures\destructionsheet_mata_Masks" />
+    </parameters>
+  </submaterial>
+</material>
