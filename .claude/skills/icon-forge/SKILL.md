@@ -297,6 +297,21 @@ The owner's `backdrops/water_ship_portrait.png` is that water: use it for every 
 First use: the Korean Turtle Ship (shift 0 px, edge match 0.92; record in age-of-pirates-koreans
 `tools/provenance/portraits_2026-12-24/`).
 
+## Building portraits: from the real model (2026-12-31)
+
+A building the mod has as a model gets its portrait from that model, not from a painter: the picture then shows exactly what
+stands in the game. The original's building portraits show the whole building on the stock backdrop with a pale glow.
+
+1. **Model**: `python .claude/skills/icon-forge/scripts/building_obj.py MODEL.gr2 MODEL.material <scratchpad>/obj`. Read its list: a
+   part "left out" is missing in the picture.
+2. **Render** (background Blender, under a minute): `building_render.py`, view from the front corner, 9 to 11 degrees above the
+   ground, sun from the left. `CUT=0` when walls look full of holes.
+3. **Finish**: `building_portrait.py RENDER.png OUT.png --width 396 --top 22`. It refuses a building that leaves the picture.
+4. **Icon**: `iconforge.py OUT.png ICON.png --kind building` (the brown-gold rim of buildings).
+
+First use: Notre Dame, the coronation cathedral and St Paul's. A building without its own model (or an emblem such as a command
+post) is painted on a flat key colour; flags and signs are then drawn in exactly, never by the painter.
+
 ## Checking a result
 
 Look at the 128px output, not the source. Art that reads well at 1254px often
