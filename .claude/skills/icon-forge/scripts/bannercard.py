@@ -5,6 +5,7 @@
     python bannercard.py <dir>/<name>.png --cloth "#881616" --army horse+arrow horse+flail
     python bannercard.py <dir>/<name>.png --cloth "#24508c" --army musket spear --kind unit
     python bannercard.py <dir>/<name>.png --cloth "#1b4c66" --fleet spear --kind unit
+    python bannercard.py <dir>/<name>.png --badge maltese --on <portrait>.png
     python bannercard.py --check <icon.png> [<icon.png> ...]
 
       --army TROOP [TROOP]
@@ -13,6 +14,8 @@
                         gives each one its place (LAW below). There is no way to place a symbol by hand.
                         One symbol alone (rice, basket, a tool) stands in the middle.
       --fleet WEAPON    ships with troops or several kinds of ships: the anchor with two crossed weapons (FLEET below)
+      --badge SIGN      the golden sign of a faith (jesuit, maltese, orthodox) of a hired soldier: always the upper left corner,
+                        one drawing, one place, one size. Where a weapon or a head is in the way, move the figure
       --cloth COLOUR    the middle tone of the cloth; the folds are made darker and lighter from it
       --kind KIND       switch (default): the off/on pair of a tactic card, <name>_off.png and <name>_on.png;
                         unit, tech, team, building: one icon <name>.png in that frame
@@ -195,6 +198,26 @@ def faults(im):
     return out
 
 
+BADGE = (.19, .195, .335)                                     # middle x, middle y, longer side: shares of the picture
+
+
+def badge(picture, sign):
+    """The golden sign in the upper left corner of a portrait or of the art of an icon: always the same place, size and shadow."""
+    pic = picture.convert('RGBA')
+    n = pic.width
+    p = Image.open(os.path.join(KIT, sign + '.png')).convert('RGBA')
+    k = BADGE[2] * n / max(p.size)
+    p = iconforge.resize_keep_rgb(p, (round(p.width * k), round(p.height * k)))
+    full = Image.new('RGBA', pic.size)
+    full.paste(p, (round(BADGE[0] * n - p.width / 2), round(BADGE[1] * n - p.height / 2)))
+    a, f = np.asarray(pic, dtype=float), np.asarray(full, dtype=float)
+    soft = np.asarray(full.getchannel('A').filter(ImageFilter.GaussianBlur(n / 110)), dtype=float)[..., None] / 255
+    al = f[..., 3:] / 255
+    a[..., :3] = a[..., :3] * (1 - .6 * soft) * (1 - al) + f[..., :3] * al
+    a[..., 3:] = np.maximum(a[..., 3:], f[..., 3:])
+    return Image.fromarray(a.clip(0, 255).round().astype(np.uint8))
+
+
 def symbols():
     return sorted(f[:-4] for f in os.listdir(KIT) if f.endswith('.png') and f != 'cloth.png')
 
@@ -205,6 +228,8 @@ def main(argv=None):
     ap.add_argument('--cloth', default='#881616')
     ap.add_argument('--army', nargs='+', metavar='TROOP')
     ap.add_argument('--fleet', metavar='WEAPON')
+    ap.add_argument('--badge', choices=('jesuit', 'maltese', 'orthodox'))
+    ap.add_argument('--on', metavar='PORTRAIT')
     ap.add_argument('--kind', default='switch', choices=('switch', 'unit', 'tech', 'team', 'building'))
     ap.add_argument('--art', action='store_true')
     ap.add_argument('--list', action='store_true')
@@ -219,8 +244,11 @@ def main(argv=None):
             print(f'{p}: {"; ".join(f)}')
         print(f'{len(a.out)} banner(s), {len(bad)} broken')
         return 1 if bad or not a.out else 0
-    if len(a.out) != 1 or bool(a.army) == bool(a.fleet):
-        ap.error('give the output file and either --army or --fleet')
+    if len(a.out) != 1 or sum(map(bool, (a.army, a.fleet, a.badge))) != 1:
+        ap.error('give the output file and one of --army, --fleet, --badge')
+    if a.badge:
+        badge(Image.open(a.on), a.badge).save(a.out[0])
+        return 0
     try:
         pic = art(a.cloth, fleet(a.fleet) if a.fleet else compose(a.army), pale=bool(a.fleet))
     except ValueError as e:

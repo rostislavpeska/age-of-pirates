@@ -26,7 +26,7 @@ python .claude/skills/icon-forge/scripts/iconforge.py <art.png> <out.png> [optio
 
 | option | effect |
 |---|---|
-| `--kind` | `tech` `unit` `ability` `building` `team` `card` `big` `portrait` `politician` (default `tech`) |
+| `--kind` | `tech` `unit` `ability` `building` `team` `card` `big` `nature` `mine` `portrait` `politician` (default `tech`); `nature` = the light green rim of wild animals and treasure, `mine` = the copper rim of mines |
 | `--full` | art fills the canvas, its outer 9 px lie hidden under the rim |
 | `--inset 0.06` | trim a fraction off each edge of the source first |
 | `--fit` | `cover` (crop to fill, default) or `contain` (letterbox) |
@@ -159,8 +159,23 @@ python .claude/skills/icon-forge/scripts/bannercard.py <dir>/<name>.png --cloth 
 - **Place, size and metal** are fixed in `bannercard.py` (FLEET, IVORY): anchor 84 x 94 px, the X on its shank, the paler
   ivory of the four fleet icons instead of the gold of the banner armies. Never by hand.
 - **Cloth:** one colour for each fleet of a nation. **Frame:** silver, as for every shipment of units.
-- `bannerdraw.py` draws the anchor and the cannon of the kit; a change of their shape is made there.
+- `bannerdraw.py` draws the anchor, the cannon and the three signs of faith; a change of their shape is made there.
 - Compare the result with `consulate_american_fleet.png` at 128 and 64 px before you hand it over.
+
+## Hired soldiers: the sign of their faith
+
+A soldier hired through an alliance shows the normal portrait of the unit plus one golden sign: `maltese`, `orthodox` or
+`jesuit`. One drawing, one place, one size on every picture, so a player learns it once.
+
+```bash
+python .claude/skills/icon-forge/scripts/bannercard.py <dir>/<unit>_merc_portrait.png --badge maltese --on <portrait>.png
+```
+
+- **Always the upper left corner.** Where a weapon or a head is in the way, move the figure to the right, never the sign.
+- **Icon:** cut the art first, put the sign on it (`--on <art>.png`), then the frame. Never shrink a portrait that already
+  has its sign: the sign would get another size and place.
+- **Never let an image generator draw a sign.** The three are drawn in `bannerdraw.py`; change a shape only there, make
+  all pictures again and compare them in one row. Signs on sails, shields and clothes are copied from the model.
 
 ## Where the output goes
 
