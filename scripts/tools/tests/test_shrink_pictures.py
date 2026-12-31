@@ -119,10 +119,11 @@ def test_no_ship_portrait_in_the_repository_has_dots():
         if not path.lower().endswith(".png"):
             continue
         with Image.open(ROOT / path) as image:
-            if shrink.kind(path, image.size) != "ships" or image.mode != "RGB":
+            if shrink.kind(path, image.size) != "ships" or image.mode not in ("RGB", "RGBA"):
                 continue
-            v = np.asarray(image)
+            v = np.asarray(image.convert("RGBA"))
         seen += 1
+        v = v[v[..., 3] == 255][:, :3]          # under the player colour the grey is not a picture
         v = v[v < 255]
         assert (v % 8).any() and (v % 5).any(), path
     assert seen >= 18

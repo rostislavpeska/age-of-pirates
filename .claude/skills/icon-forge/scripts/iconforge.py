@@ -51,7 +51,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 BORDERS = os.path.join(HERE, '..', 'borders')
 NAMES = {'tech': 'tech_border.png', 'unit': 'unit_border.png',
          'ability': 'ability_border.png', 'building': 'building_border.png',
-         'team': 'team_tech.png', 'big': 'big_border.png', 'card': 'ability_border.png'}
+         'team': 'team_tech.png', 'big': 'big_border.png', 'card': 'ability_border.png',
+         'nature': 'nature_border.png', 'mine': 'mine_border.png'}
 PORTRAIT_DEFAULT = 512
 POLITICIAN_SIZE = (512, 1024)
 
