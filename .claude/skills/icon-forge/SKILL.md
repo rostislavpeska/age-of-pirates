@@ -253,7 +253,11 @@ lets the player colour glow (owner: "background must be consistent" - vanilla sh
 ## Ship portraits: fixed position on the stock water (owner 2026-12-24)
 
 Every vanilla ship portrait shows the same water, the bow to the lower right, a high camera, a thin ink outline and a
-shadow to the left. The owner's `backdrops/water_ship_portrait.png` is that water: use it for every ship, never paint a new sea.
+shadow to the left. Only the hull throws it: a soft patch that starts at the water line and
+runs left and a little down, about a tenth of the picture wide. Masts, sails, ropes and oars throw none (a smeared outline
+of the whole ship looks like a second ship behind it). A low hull (submarine, canoe) gets a shadow half as wide, a darker
+wet edge, and everything below the water line shows through the water; else it seems to float in the air.
+The owner's `backdrops/water_ship_portrait.png` is that water: use it for every ship, never paint a new sea.
 
 1. **Position** (free, about 3 minutes): render the model's own .blend. `--bow` is the axis the bow points along.
 
