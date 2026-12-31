@@ -312,6 +312,38 @@ stands in the game. The original's building portraits show the whole building on
 First use: Notre Dame, the coronation cathedral and St Paul's. A building without its own model (or an emblem such as a command
 post) is painted on a flat key colour; flags and signs are then drawn in exactly, never by the painter.
 
+### Which buildings get their model, which an emblem
+
+A wonder or a cathedral is shown as it stands on the map: its own model, rendered. A workshop, a station, an office or
+a farm gets an **emblem**: the one thing that says what it is (a saw, a badge, grapes, a clock on crossed rails). Two
+buildings with different jobs do not share an emblem.
+
+### Emblems
+
+Order the painting on one flat colour (green `#00FF00`, or magenta `#FF00FF` when something green is in it), one closed
+shape, everything inside the picture, no ground, no shadow, no glow. Glass and fur: on a dark olive ground (`#22221D`).
+Letters and signs on it are read letter by letter against the old picture. Then:
+
+```bash
+python .claude/skills/icon-forge/scripts/emblem_portrait.py PAINTING.png OUT.png --key green|magenta|alpha|dark --scale .94
+```
+
+`--ground water` gives the slightly blue ground of things under water (sea mines, pearls). A chain or a rope that goes on
+leaves the picture: `--scale .97 --shift 0 10`.
+
+### The glow (2026-12-31)
+
+- One glow for every building picture: `soft_halo()` in `portrait_compose.py`, called by `compose()` in
+  `building_portrait.py`. Never measure a glow by the distance to the outline: it draws hard lines between two towers
+  and rings around every spike. Never sharpen the finished picture; only the building is sharpened.
+- The backdrop is used without its brush stains.
+- Look at every picture once at 2.6 times its brightness: `im.point(lambda v: min(255, int(v * 2.6)))`. Rings, seams,
+  dots and cut lines show there first.
+- Save with `scripts/tools/shrink_pictures.py`: it recognises a glow and leaves the ground exact (`ground-6`); 256
+  colours or ordered dots bring rings back (skill `picture-compression`).
+- Held by `test_emblem_portrait.py`, `test_building_portrait.py` and `scripts/tools/tests/test_shrink_glow.py`.
+- Unit portraits keep the glow measured on the originals (`compose()` in `portrait_compose.py`).
+
 ## Checking a result
 
 Look at the 128px output, not the source. Art that reads well at 1254px often

@@ -3,7 +3,7 @@
     python .claude/skills/icon-forge/scripts/building_portrait.py RENDER.png OUT.png --width 396 --top 22 [--sun 1 --sat 1.45 --con 1.12]
 
 Calm brush-like planes with the sharp detail back on top, light stone kept below white, warm light and cool shade, a thin dark
-contour, then the stock backdrop and the halo of portrait_compose.py. The whole building stays inside the picture.
+contour, then the stock backdrop and the soft halo of portrait_compose.py. The whole building stays inside the picture.
 """
 import argparse
 import os
@@ -69,12 +69,15 @@ def paint(render, width, top, centre=256, sun=1., sat=1.45, con=1.12, warm=(1.07
 
 
 def compose(q, ground=None):
-    al = q[..., 3]
-    d = nd.distance_transform_edt(al < .5)
-    halo = pc.HALO_PEAK * np.exp(-np.maximum(d - 1, 0) / pc.HALO_TAU)
-    ground = pc.backdrop() if ground is None else ground
-    out = (ground + halo[..., None] * pc.HALO_TINT) * (1 - al[..., None]) + q[..., :3] * 255
-    return Image.fromarray(out.clip(0, 255).round().astype('uint8')).filter(ImageFilter.UnsharpMask(.8, 55, 1))
+    """on the stock backdrop without its brush stains, with the soft halo; only the building is sharpened, never its outline"""
+    al = q[..., 3:]
+    ground = nd.gaussian_filter(pc.backdrop(), (36, 36, 0), mode='nearest') if ground is None else ground
+    body = q[..., :3] / np.maximum(al, .02)
+    near = nd.distance_transform_edt(al[..., 0] < .9, return_distances=False, return_indices=True)
+    body = np.where(al > .9, body, body[near[0], near[1]])
+    body = Image.fromarray((body.clip(0, 1) * 255).round().astype('uint8')).filter(ImageFilter.UnsharpMask(.8, 55, 1))
+    out = (ground + pc.soft_halo(al[..., 0])) * (1 - al) + np.asarray(body, float) * al
+    return Image.fromarray(out.clip(0, 255).round().astype('uint8'))
 
 
 def main():

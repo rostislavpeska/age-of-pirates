@@ -11,7 +11,7 @@ import subprocess
 
 import numpy as np
 from PIL import Image
-from scipy.ndimage import distance_transform_edt
+from scipy.ndimage import distance_transform_edt, gaussian_filter, uniform_filter
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -53,6 +53,21 @@ def kind(path, size):
     return "ships" if "naval" in parts and min(size) >= 200 else "icons"
 
 
+def quiet(rgb):
+    """Where the picture is a soft slope, steep or not, without any drawing: the ground and the glow. Rings and dots show there."""
+    v = rgb.astype(np.float32)
+    rough = np.abs(v - gaussian_filter(v, (1.2, 1.2, 0))).max(-1)
+    return uniform_filter((rough <= 1).astype(np.float32), 3) > .99
+
+
+def glowing(a, group):
+    """An opaque portrait with a soft ground: at least a tenth of it is slope that is not one flat colour."""
+    if group != "icons" or min(a.shape[:2]) < 200 or a[:, :, 3].min() != 255:
+        return False
+    still = quiet(a[:, :, :3])
+    return still.mean() > .1 and len(np.unique(a[:, :, :3][still], axis=0)) > 16
+
+
 def metrics(a, b, group="icons"):
     if a.shape != b.shape:
         return {"failure": "dimensions"}
@@ -86,9 +101,14 @@ def metrics(a, b, group="icons"):
     high = float(np.partition(worst.ravel(), -1-worst.size//1000)[-1-worst.size//1000])
     y, x = np.unravel_index(worst.argmax(), worst.shape)
     result.update(psnr=psnr, block=float(worst.max()), block999=high, xy=[int(x)*16,int(y)*16])
-    if psnr is not None and psnr < {"loading":38,"maps":36,"icons":34,"ships":44}[group]:
+    if group == "glow":
+        still = quiet(a[:, :, :3])
+        result["ground"] = int(np.abs(a[:, :, :3].astype(np.int16) - b[:, :, :3])[still].max(initial=0))
+        if result["ground"] > 1:
+            return dict(result, failure="rings in the ground")
+    if psnr is not None and psnr < {"loading":38,"maps":36,"icons":34,"ships":44,"glow":38}[group]:
         result["failure"] = "PSNR"
-    elif high > 3 or worst.max() > (3 if group in ("icons","ships") else 6):
+    elif high > 3 or worst.max() > (3 if group in ("icons","ships","glow") else 6):
         result["failure"] = "block"
     return result
 
@@ -100,7 +120,7 @@ def encode(image, level=6):
 
 
 def smooth(rgb, step=4):
-    """Nearest colour in steps of 4, without dots: at most 2 of 255 off, flat stays flat, black and white stay exact."""
+    """Nearest colour in steps, without dots: at most half a step off, flat stays flat, black and white stay exact."""
     out = np.minimum(255, (rgb.astype(np.int16) + step//2)//step*step)
     out[rgb==255] = 255
     return out.astype(np.uint8)
@@ -168,6 +188,13 @@ def candidates(a, group, encoder):
     if group == "ships":
         yield "smooth-4", encode(Image.fromarray(smooth(a[:,:,:3])), level=9)
         return
+    if group == "glow":
+        rgb = a[:,:,:3]
+        still = quiet(rgb)[:,:,None]
+        yield "lossless", encode(Image.fromarray(rgb), level=9)
+        for step in (4, 6):
+            yield f"ground-{step}", encode(Image.fromarray(np.where(still, rgb, smooth(rgb, step))), level=9)
+        return
     if group == "icons" and encoder is not None and alpha.min() == 255:
         yield "palette-256", indexed(a, encoder)
     if group != "icons":
@@ -203,6 +230,8 @@ def process(path, stock, pending, encoder, write):
         return dict(record, reason=reason)
     group = kind(path, image.size)
     a = np.asarray(image.convert("RGBA"))
+    if glowing(a, group):
+        group = "glow"
     best = source
     trials = {}
     record.update(group=group, trials=trials, method="original")
