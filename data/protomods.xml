@@ -37459,8 +37459,8 @@
     <impacttype>Stone</impacttype>
     <physicsinfo>house</physicsinfo>
     <placementfile>buildingsmall.xml</placementfile>
-    <icon>resources\art\buildings\spc\spc_warehouse.png</icon>
-    <portraiticon>resources\art\buildings\spc\spc_warehouse.png</portraiticon>
+    <icon>resources\art\buildings\spc\warehouse.png</icon>
+    <portraiticon>resources\art\buildings\spc\warehouse.png</portraiticon>
     <minimapicon>ui\minimap\city_resource</minimapicon>
     <rollovertextid>501882</rollovertextid>
     <shortrollovertextid>501879</shortrollovertextid>
@@ -46224,9 +46224,9 @@
     <impacttype>Stone</impacttype>
     <physicsinfo>house</physicsinfo>
     <placementfile>buildinglarge.xml</placementfile>
-    <icon>resources\art\buildings\church\church_icon.png</icon>
+    <icon>resources\art\buildings\spc\royal_chapel_icon.png</icon>
     <minimapicon>ui\minimap\religious_small</minimapicon>
-    <portraiticon>resources\art\buildings\church\church_portrait.png</portraiticon>
+    <portraiticon>resources\art\buildings\spc\royal_chapel.png</portraiticon>
     <rollovertextid>502308</rollovertextid>
     <shortrollovertextid>502307</shortrollovertextid>
     <initialhitpoints>3000.0000</initialhitpoints>
@@ -52339,8 +52339,8 @@
     <impacttype>Wood</impacttype>
     <physicsinfo>house</physicsinfo>
     <placementfile>villagebuildingsmall.xml</placementfile>
-    <icon>resources\art\buildings\market\market_icon.png</icon>
-    <portraiticon>resources\art\buildings\market\market_portrait.png</portraiticon>
+    <icon>resources\art\buildings\spc\aztec_market_icon.png</icon>
+    <portraiticon>resources\art\buildings\spc\aztec_market.png</portraiticon>
     <minimapicon>ui\minimap\city_resource</minimapicon>
     <civflagoverride>objects\flags\teamcolor_flag</civflagoverride>
     <rollovertextid>501886</rollovertextid>
@@ -55668,9 +55668,9 @@
     <impacttype>Stone</impacttype>
     <physicsinfo>house</physicsinfo>
     <placementfile>buildinglarge.xml</placementfile>
-    <icon>resources\art\buildings\church\church_icon.png</icon>
+    <icon>resources\art\buildings\spc\northern_church_icon.png</icon>
     <minimapicon>ui\minimap\religious_small</minimapicon>
-    <portraiticon>resources\art\buildings\church\church_portrait.png</portraiticon>
+    <portraiticon>resources\art\buildings\spc\northern_church.png</portraiticon>
     <rollovertextid>502308</rollovertextid>
     <shortrollovertextid>502307</shortrollovertextid>
     <initialhitpoints>3000.0000</initialhitpoints>
@@ -68333,8 +68333,8 @@
     <impacttype>Wood</impacttype>
     <physicsinfo>house</physicsinfo>
     <placementfile>villagebuildingsmall.xml</placementfile>
-    <icon>resources\art\buildings\market\market_icon.png</icon>
-    <portraiticon>resources\art\buildings\market\market_portrait.png</portraiticon>
+    <icon>resources\art\buildings\spc\grand_bazaar_icon.png</icon>
+    <portraiticon>resources\art\buildings\spc\grand_bazaar.png</portraiticon>
     <minimapicon>ui\minimap\city_resource</minimapicon>
     <civflagoverride>objects\flags\teamcolor_flag</civflagoverride>
     <rollovertextid>501886</rollovertextid>

@@ -308,6 +308,8 @@ stands in the game. The original's building portraits show the whole building on
    ground, sun from the left. `CUT=0` when walls look full of holes.
 3. **Finish**: `building_portrait.py RENDER.png OUT.png --width 446 --top 12 --foot 40`. A wonder fills the picture: about 88 % of
    the width, or 10 rows of air above the highest tower. Towers, domes and both sides are complete; only the foot may run out.
+   A long church with one tall tower is rendered from higher up (36 degrees) and zoomed: `--width 400 --centre 214 --side 10 --foot 170`;
+   the tower leads and the whole roof still shows.
 4. **Icon**: `iconforge.py OUT.png ICON.png --kind building` (the brown-gold rim of buildings).
 
 First use: Notre Dame, the coronation cathedral and St Paul's. A building without its own model (or an emblem such as a command
@@ -317,7 +319,9 @@ post) is painted on a flat key colour; flags and signs are then drawn in exactly
 
 A wonder or a cathedral is shown as it stands on the map: its own model, rendered. A workshop, a station, an office or
 a farm gets an **emblem**: the one thing that says what it is (a saw, a badge, grapes, a winged wheel). Two
-buildings with different jobs do not share an emblem.
+buildings with different jobs do not share an emblem. The same job in two cultures shows the real
+device of each: read a museum page first, then order the painting (the Ottoman market has hanging brass scales, the Aztec one
+a divided measuring box, because the Aztecs used no scales).
 
 ### Emblems
 
