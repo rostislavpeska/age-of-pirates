@@ -306,7 +306,8 @@ stands in the game. The original's building portraits show the whole building on
    part "left out" is missing in the picture.
 2. **Render** (background Blender, under a minute): `building_render.py`, view from the front corner, 9 to 11 degrees above the
    ground, sun from the left. `CUT=0` when walls look full of holes.
-3. **Finish**: `building_portrait.py RENDER.png OUT.png --width 396 --top 22`. It refuses a building that leaves the picture.
+3. **Finish**: `building_portrait.py RENDER.png OUT.png --width 446 --top 12 --foot 40`. A wonder fills the picture: about 88 % of
+   the width, or 10 rows of air above the highest tower. Towers, domes and both sides are complete; only the foot may run out.
 4. **Icon**: `iconforge.py OUT.png ICON.png --kind building` (the brown-gold rim of buildings).
 
 First use: Notre Dame, the coronation cathedral and St Paul's. A building without its own model (or an emblem such as a command

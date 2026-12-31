@@ -30,3 +30,12 @@ def test_house_keeps_its_stone_and_gets_the_halo():
 def test_a_building_that_leaves_the_picture_is_refused():
     with pytest.raises(ValueError):
         bp.paint(house(300, 900), 400, 20)
+    with pytest.raises(ValueError):
+        bp.paint(house(), 480, 80, foot=20)
+
+
+def test_the_foot_may_run_out_without_a_dark_line_at_the_edge():
+    q = bp.paint(house(), 480, 40, foot=20)
+    im = np.asarray(bp.compose(q), float)
+    assert q[-1, 256, 3] > .99
+    assert abs(im[-1, 256].mean() - im[-12, 256].mean()) < 8

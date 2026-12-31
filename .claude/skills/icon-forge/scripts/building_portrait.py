@@ -1,9 +1,10 @@
 """Finish a building render (transparent background) as a 512 portrait in the house style; free, nothing leaves this PC.
 
-    python .claude/skills/icon-forge/scripts/building_portrait.py RENDER.png OUT.png --width 396 --top 22 [--sun 1 --sat 1.45 --con 1.12]
+    python .claude/skills/icon-forge/scripts/building_portrait.py RENDER.png OUT.png --width 446 --top 12 --foot 40 [--sun 1 --sat 1.45 --con 1.12]
 
 Calm brush-like planes with the sharp detail back on top, light stone kept below white, warm light and cool shade, a thin dark
-contour, then the stock backdrop and the soft halo of portrait_compose.py. The whole building stays inside the picture.
+contour, then the stock backdrop and the soft halo of portrait_compose.py. Towers, domes and both
+sides stay inside the picture; the foot may run out at the bottom, by --foot rows at most.
 """
 import argparse
 import os
@@ -36,18 +37,18 @@ def shrink(a, w, h, how):
                      for c in range(a.shape[-1])], -1).clip(0, 1)
 
 
-def paint(render, width, top, centre=256, sun=1., sat=1.45, con=1.12, warm=(1.07, 1., .90), cool=(.90, .93, 1.06)):
+def paint(render, width, top, centre=256, sun=1., sat=1.45, con=1.12, warm=(1.07, 1., .90), cool=(.90, .93, 1.06), foot=0):
     """(512, 512, 4) float, colour already multiplied by the fourth channel"""
     im = render.convert('RGBA')
     im = im.crop(im.getbbox())
     w, h = width * 2, round(width * 2 * im.height / im.width)
     x0, y0, big = centre * 2 - width, top * 2, SIZE * 2
-    if x0 < 0 or x0 + w > big or y0 + h > big:
+    if x0 < 0 or x0 + w > big or y0 < 0 or y0 + h > big + 2 * foot:
         raise ValueError('the building leaves the picture: %d x %d at %d,%d of 512' % (width, h // 2, x0 // 2, top))
     a = np.asarray(im, float) / 255
     a[..., :3] *= a[..., 3:]
     c = np.zeros((big, big, 4))
-    c[y0:y0 + h, x0:x0 + w] = shrink(a, w, h, 3)
+    c[y0:y0 + h, x0:x0 + w] = shrink(a, w, h, 3)[:big - y0]
     al = c[..., 3]
     rgb = c[..., :3] / np.maximum(al, .02)[..., None]
     near = nd.distance_transform_edt(~nd.binary_erosion(al > .6), return_distances=False, return_indices=True)
@@ -63,7 +64,7 @@ def paint(render, width, top, centre=256, sun=1., sat=1.45, con=1.12, warm=(1.07
     col *= np.array(cool) * (1 - t) + np.array(warm) * t
     around = nd.gaussian_filter(v * al, 14) / np.maximum(nd.gaussian_filter(al, 14), .02)
     col *= (1 + .30 * (v - around))[..., None]
-    rim = (al > .5) & ~nd.binary_erosion(al > .5, iterations=3)
+    rim = (al > .5) & ~nd.binary_erosion(np.pad(al > .5, 3, mode='edge'), iterations=3)[3:-3, 3:-3]
     col *= (1 - .45 * nd.gaussian_filter(rim, .8, output=float).clip(0, 1))[..., None]
     return shrink(np.dstack([col.clip(0, 1) * al[..., None], al]), SIZE, SIZE, 1)
 
@@ -86,11 +87,12 @@ def main():
     ap.add_argument('out')
     ap.add_argument('--width', type=int, default=390, help='width of the building in the 512 picture')
     ap.add_argument('--top', type=int, default=16, help='first row of the building')
+    ap.add_argument('--foot', type=int, default=0, help='rows of the foot that may run out at the bottom')
     for n, v in (('sun', 1.), ('sat', 1.45), ('con', 1.12)):
         ap.add_argument('--' + n, type=float, default=v)
     o = ap.parse_args()
     try:
-        q = paint(Image.open(o.render), o.width, o.top, sun=o.sun, sat=o.sat, con=o.con)
+        q = paint(Image.open(o.render), o.width, o.top, sun=o.sun, sat=o.sat, con=o.con, foot=o.foot)
     except ValueError as e:
         sys.exit(str(e))
     compose(q).save(o.out)
