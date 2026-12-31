@@ -315,7 +315,7 @@ post) is painted on a flat key colour; flags and signs are then drawn in exactly
 ### Which buildings get their model, which an emblem
 
 A wonder or a cathedral is shown as it stands on the map: its own model, rendered. A workshop, a station, an office or
-a farm gets an **emblem**: the one thing that says what it is (a saw, a badge, grapes, a clock on crossed rails). Two
+a farm gets an **emblem**: the one thing that says what it is (a saw, a badge, grapes, a winged wheel). Two
 buildings with different jobs do not share an emblem.
 
 ### Emblems
