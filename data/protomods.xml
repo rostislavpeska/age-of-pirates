@@ -25364,7 +25364,7 @@
     <wanderdistance>3</wanderdistance>
     <animfile>units\animals\ethiopian_wolf\ethiopian_wolf.xml</animfile>
     <impacttype>Animal</impacttype>
-    <icon>resources\art\units\animals\dingo\dingo_portrait.png</icon>
+    <icon>resources\art\units\animals\dingo\dingo_icon.png</icon>
     <portraiticon>resources\art\units\animals\dingo\dingo_portrait.png</portraiticon>
     <rollovertextid>28232</rollovertextid>
     <shortrollovertextid>28231</shortrollovertextid>
@@ -27236,7 +27236,7 @@
     <wanderdistance>4</wanderdistance>
     <animfile>units\animals\pig\zppig.xml</animfile>
     <impacttype>Animal</impacttype>
-    <icon>resources\art\units\animals\pig\feral_pig_portrait.png</icon>
+    <icon>resources\art\units\animals\pig\feral_pig_icon.png</icon>
     <portraiticon>resources\art\units\animals\pig\feral_pig_portrait.png</portraiticon>
     <rollovertextid>501187</rollovertextid>
     <shortrollovertextid>501316</shortrollovertextid>
@@ -59627,7 +59627,7 @@
     <wanderdistance>3</wanderdistance>
     <animfile>units\animals\goose\zpgoose.xml</animfile>
     <impacttype>Animal</impacttype>
-    <icon>resources\art\units\animals\goose\goose_portrait.png</icon>
+    <icon>resources\art\units\animals\goose\goose_icon.png</icon>
     <portraiticon>resources\art\units\animals\goose\goose_portrait.png</portraiticon>
     <rollovertextid>27053</rollovertextid>
     <shortrollovertextid>27052</shortrollovertextid>
