@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Draw the symbols of the banner kit that are plain shapes: the anchor and the cannon of a fleet card.
+"""Draw the symbols of the banner kit that are plain shapes: the anchor and the cannon of a fleet card, and the three signs
+of faith (maltese, orthodox, jesuit). A sign is drawn here once; bannercard --badge puts it into a picture.
 
-    python bannerdraw.py [anchor] [cannon] [--out DIR]
+    python bannerdraw.py [anchor] [cannon] [maltese] [orthodox] [jesuit] [--out DIR]
 
 Each part is a height map lit from the upper left; bannercut.gild gives it the metal of the other symbols. The shape of the
 anchor is measured on the fleet icons of this mod (consulate_american_fleet, pirates_fleet_big), 84 x 94 of their pixels.
@@ -11,7 +12,7 @@ import argparse
 import os
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage
 
 import bannercard
@@ -19,6 +20,7 @@ import bannercut
 
 K = 14                                                        # drawn pixels for one pixel of the 128 px icon
 LIGHT = np.array([-.42, -.62, .66])
+SERIF = 'timesbd.ttf'                                         # only to draw the letters of the sign again, never at run time
 
 
 def light(height, mask):
@@ -106,13 +108,87 @@ def cannon(turn=36):
     return Image.fromarray(a)
 
 
+def plate(m, cap, slope=.9):
+    """A flat piece of metal with a bevelled edge, cap = width of the bevel in icon pixels."""
+    d = np.minimum(ndimage.distance_transform_edt(m) / (cap * K), 1)
+    return (1 - (1 - d) ** 2) * cap * K * slope, m
+
+
+def shape_of(polygons, size=100):
+    im = Image.new('1', (size * K, size * K))
+    for q in polygons:
+        ImageDraw.Draw(im).polygon([(x * K, y * K) for x, y in q], fill=1)
+    return np.asarray(im)
+
+
+def maltese():
+    """Four arrow heads that meet in the middle, eight points."""
+    arm = [(50, 50), (29.5, 2), (50, 14.7), (70.5, 2)]
+    turned = [[(50 + (x - 50) * c - (y - 50) * s, 50 + (x - 50) * s + (y - 50) * c) for x, y in arm] for c, s in ((1, 0), (0, 1), (-1, 0), (0, -1))]
+    m = shape_of(turned + [[(50, 45.5), (54.5, 50), (50, 54.5), (45.5, 50)]])
+    return stack([(ndimage.distance_transform_edt(m) * .75, m)])
+
+
+def orthodox():
+    """Three bars, the lowest one slanted down to the right; every end is a small lily, a groove runs along each bar."""
+    w, lines = 3.5, []
+    for (x0, y0), (x1, y1) in (((50, 6), (50, 94)), ((35.5, 16.5), (64.5, 16.5)), ((22, 33.5), (78, 33.5)), ((36, 53), (64, 68))):
+        n = np.hypot(x1 - x0, y1 - y0)
+        lines.append((np.array([x0, y0]), np.array([x1, y1]), np.array([x1 - x0, y1 - y0]) / n))
+    parts, groove = [], Image.new('1', (100 * K, 100 * K))
+    for a, b, u in lines:
+        v = np.array([-u[1], u[0]])
+        parts.append([a + v * w, b + v * w, b - v * w, a - v * w])
+        for end, o in ((a, -u), (b, u)):
+            parts.append([end + o * s + v * q for s, q in ((-3.4, w), (-1.6, 4.6), (-1.4, 7.4), (1.2, 6.6), (1.9, 3.2), (3, 3), (6, 0), (3, -3), (1.9, -3.2), (1.2, -6.6), (-1.4, -7.4), (-1.6, -4.6), (-3.4, -w))])
+        ImageDraw.Draw(groove).line([tuple((a + u) * K), tuple((b - u) * K)], fill=1, width=round(1.1 * K))
+    h, m = plate(shape_of(parts), 1.3)
+    cut = ndimage.gaussian_filter(np.asarray(groove).astype(float), K * .15)
+    im = np.asarray(stack([(h - cut * K * .8, m)])).copy()
+    im[..., :3] = im[..., :3] * (1 - .6 * cut[..., None])
+    return Image.fromarray(im)
+
+
+def jesuit():
+    """The sun of the Society of Jesus: 16 straight and 16 waved rays, in the ring IHS with a cross on the H, three nails."""
+    parts = []
+    for i in range(32):
+        a, long = np.radians(i * 11.25), 48.5 if i % 2 == 0 else 46.5
+        along = np.linspace(26.5, long, 40)
+        t = (along - along[0]) / (along[-1] - along[0])
+        side = np.sin(t * np.pi * 2.6) * 1.35 * t ** .3 if i % 2 else 0 * t
+        half = (2.05 if i % 2 == 0 else 1.75) * (1 - t) ** .8
+        edge = [(r, s + h) for r, s, h in zip(along, side, half)] + [(r, s - h) for r, s, h in zip(along[::-1], side[::-1], half[::-1])]
+        m = shape_of([[(50 + r * np.sin(a) + s * np.cos(a), 50 - r * np.cos(a) + s * np.sin(a)) for r, s in edge]])
+        parts.append((ndimage.distance_transform_edt(m) * .8, m))
+    y, x = np.mgrid[0:100 * K, 0:100 * K] / K
+    d = np.hypot(x - 50, y - 50)
+    ring = np.sqrt(np.clip(1.7 ** 2 - (d - 26.2) ** 2, 0, None)) * K
+    letters = Image.new('L', (100 * K, 100 * K))
+    font = ImageFont.truetype(SERIF, 19 * K)
+    for sign, cx in (('I', 34.5), ('H', 49.6), ('S', 65.2)):
+        box = font.getbbox(sign)
+        ImageDraw.Draw(letters).text((cx * K - (box[0] + box[2]) / 2, 57 * K - box[3]), sign, font=font, fill=255)
+    cross = [[(48.7, 27.5), (51.3, 27.5), (51.3, 50.5), (48.7, 50.5)], [(43.8, 32.2), (56.2, 32.2), (56.2, 34.8), (43.8, 34.8)]]
+    nails = [[(50 + q * np.cos(b) + s * np.sin(b) + o, 71.5 - s * np.cos(b) + q * np.sin(b)) for q, s in ((0, 0), (.95, 8), (2, 8.4), (1.3, 10), (-1.3, 10), (-2, 8.4), (-.95, 8))] for b, o in ((-.62, -1.6), (0, 0), (.62, 1.6))]
+    ihs = ndimage.binary_dilation(np.asarray(letters) > 127, iterations=round(.45 * K)) | shape_of(cross) | shape_of(nails)
+    im = np.asarray(stack(parts)).astype(float)
+    im[..., 3] *= 1 - np.clip((26.2 - d) * K, 0, 1)            # the middle stays open: the dark ground of the picture
+    for h, m in ((ring, ring > 0), plate(ihs, .8)):
+        im[m] = np.dstack([light(h, m) * 255] * 3 + [m * 255.])[m]
+    return Image.fromarray(im.clip(0, 255).astype(np.uint8))
+
+
+DRAW = {'anchor': anchor, 'cannon': cannon, 'maltese': maltese, 'orthodox': orthodox, 'jesuit': jesuit}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('names', nargs='*', default=['anchor', 'cannon'])
+    ap.add_argument('names', nargs='*', default=list(DRAW))
     ap.add_argument('--out', default=bannercard.KIT)
     a = ap.parse_args(argv)
     for name in a.names:
-        im = {'anchor': anchor, 'cannon': cannon}[name]()
+        im = DRAW[name]()
         im = im.crop(im.getchannel('A').getbbox())
         k = bannercut.SIDE / max(im.size)
         im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
