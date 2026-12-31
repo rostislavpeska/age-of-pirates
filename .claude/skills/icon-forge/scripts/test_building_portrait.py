@@ -39,3 +39,12 @@ def test_the_foot_may_run_out_without_a_dark_line_at_the_edge():
     im = np.asarray(bp.compose(q), float)
     assert q[-1, 256, 3] > .99
     assert abs(im[-1, 256].mean() - im[-12, 256].mean()) < 8
+
+
+def test_a_close_up_may_lose_its_side_but_only_as_much_as_named():
+    with pytest.raises(ValueError):
+        bp.paint(house(), 480, 40, centre=200, foot=20)
+    q = bp.paint(house(), 480, 40, centre=200, side=40, foot=20)
+    assert q[300, 0, 3] > .99 and q[300, 439, 3] > .9 and q[300, 445, 3] < .1
+    with pytest.raises(ValueError):
+        bp.paint(house(), 480, -4, centre=200, side=40, foot=60)
