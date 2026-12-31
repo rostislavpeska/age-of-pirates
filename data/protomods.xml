@@ -61665,7 +61665,7 @@
     <civflagoverride>objects\flags\hansakontor</civflagoverride>
     <impacttype>Wood</impacttype>
     <physicsinfo>house</physicsinfo>
-    <icon>resources\art\units\naval\spc\hansa_war_cog_icon.png</icon>
+    <icon>resources\art\units\naval\spc\hansa_trade_cog_icon.png</icon>
     <portraiticon>resources\art\units\naval\spc\hansa_trade_cog.png</portraiticon>
     <rollovertextid>502936</rollovertextid>
     <shortrollovertextid>502936</shortrollovertextid>
