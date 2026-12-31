@@ -37376,8 +37376,8 @@
     <impacttype>Stone</impacttype>
     <physicsinfo>house</physicsinfo>
     <placementfile>buildingsmall.xml</placementfile>
-    <icon>resources\art\buildings\spc\spc_warehouse.png</icon>
-    <portraiticon>resources\art\buildings\spc\spc_warehouse.png</portraiticon>
+    <icon>resources\art\buildings\spc\forester.png</icon>
+    <portraiticon>resources\art\buildings\spc\forester.png</portraiticon>
     <minimapicon>ui\minimap\city_resource</minimapicon>
     <rollovertextid>501882</rollovertextid>
     <shortrollovertextid>501879</shortrollovertextid>

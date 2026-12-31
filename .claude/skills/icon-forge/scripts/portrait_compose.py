@@ -85,6 +85,15 @@ def cut_out(im):
     return a
 
 
+def soft_halo(al, peak=30.0):
+    """The glow behind a whole building: two wide blurs of its shape. A glow measured by the distance to the outline has hard lines
+    where the distances to two walls meet, and a bright seam along them; a blur has neither. (512, 512, 3), to be added
+    to the backdrop."""
+    q = np.pad(al, 90, mode='edge')                                      # it goes on where the building leaves the picture
+    g = (0.45 * gaussian_filter(q, 12) + 0.55 * gaussian_filter(q, 34))[90:-90, 90:-90]
+    return (2 * peak * g / (1 + (g / 0.62) ** 4) ** 0.25)[..., None] * HALO_TINT      # levels off without a kink
+
+
 def magenta(rgb):
     """0..1 mask of the flat-magenta player-colour area (hue 285-350, saturated), specks dropped."""
     hsv = np.asarray(Image.fromarray((rgb * 255).astype(np.uint8)).convert('HSV'), np.float32) / 255
