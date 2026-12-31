@@ -351,7 +351,7 @@
     <movementtype>land</movementtype>
     <animfile>buildings\gold_mine\sulphur_mine.xml</animfile>
     <impacttype>Stone</impacttype>
-    <icon>resources\art\buildings\spc_mines\sulphur_mine_portrait.png</icon>
+    <icon>resources\art\buildings\spc_mines\sulphur_mine_icon.png</icon>
     <minimapicon>ui\minimap\minimap_gold</minimapicon>
     <portraiticon>resources\art\buildings\spc_mines\sulphur_mine_portrait.png</portraiticon>
     <rollovertextid>43843</rollovertextid>
@@ -27306,7 +27306,7 @@
     <movementtype>land</movementtype>
     <animfile>buildings\gold_mine\jade_mine.xml</animfile>
     <impacttype>Stone</impacttype>
-    <icon>resources\art\buildings\spc_mines\jade_mine_portrait.png</icon>
+    <icon>resources\art\buildings\spc_mines\jade_mine_icon.png</icon>
     <minimapicon>ui\minimap\minimap_gold</minimapicon>
     <portraiticon>resources\art\buildings\spc_mines\jade_mine_portrait.png</portraiticon>
     <rollovertextid>28576</rollovertextid>
@@ -37688,7 +37688,7 @@
     <movementtype>land</movementtype>
     <animfile>buildings\gold_mine\valuables\valuables.xml</animfile>
     <impacttype>Wood</impacttype>
-    <icon>resources\art\buildings\spc_mines\valuables.png</icon>
+    <icon>resources\art\buildings\spc_mines\valuables_icon.png</icon>
     <minimapicon>ui\minimap\minimap_gold</minimapicon>
     <portraiticon>resources\art\buildings\spc_mines\valuables.png</portraiticon>
     <rollovertextid>28576</rollovertextid>
@@ -58805,7 +58805,7 @@
     <movementtype>land</movementtype>
     <animfile>buildings\gold_mine\quartz_mine.xml</animfile>
     <impacttype>Stone</impacttype>
-    <icon>resources\art\buildings\spc_mines\quarz_mine_portrait.png</icon>
+    <icon>resources\art\buildings\spc_mines\quarz_mine_icon.png</icon>
     <minimapicon>ui\minimap\minimap_gold</minimapicon>
     <portraiticon>resources\art\buildings\spc_mines\quarz_mine_portrait.png</portraiticon>
     <rollovertextid>28576</rollovertextid>
@@ -61665,7 +61665,7 @@
     <civflagoverride>objects\flags\hansakontor</civflagoverride>
     <impacttype>Wood</impacttype>
     <physicsinfo>house</physicsinfo>
-    <icon>resources\art\units\naval\spc\hansa_war_cog_icon.png</icon>
+    <icon>resources\art\units\naval\spc\hansa_trade_cog_icon.png</icon>
     <portraiticon>resources\art\units\naval\spc\hansa_trade_cog.png</portraiticon>
     <rollovertextid>502936</rollovertextid>
     <shortrollovertextid>502936</shortrollovertextid>
@@ -63806,7 +63806,7 @@
     <movementtype>land</movementtype>
     <animfile>buildings\gold_mine\diamond_mine.xml</animfile>
     <impacttype>Stone</impacttype>
-    <icon>resources\art\buildings\spc_mines\diamond_mine_portrait.png</icon>
+    <icon>resources\art\buildings\spc_mines\diamond_mine_icon.png</icon>
     <minimapicon>ui\minimap\minimap_gold</minimapicon>
     <portraiticon>resources\art\buildings\spc_mines\diamond_mine_portrait.png</portraiticon>
     <rollovertextid>28576</rollovertextid>
@@ -63852,7 +63852,7 @@
   </unit>
   <unit name="deREVMineDiamondBuildable">
     <animfile>buildings\gold_mine\diamond_mine.xml</animfile>
-    <icon>resources\art\buildings\spc_mines\diamond_mine_portrait.png</icon>
+    <icon>resources\art\buildings\spc_mines\diamond_mine_icon.png</icon>
     <portraiticon>resources\art\buildings\spc_mines\diamond_mine_portrait.png</portraiticon>
   </unit>
   <unit id="20882" name="zpSPCPizarro">
