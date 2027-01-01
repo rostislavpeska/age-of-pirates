@@ -200,7 +200,7 @@
       <string _locid="500192">Turtle Ship</string>
       <string _locid="500194">Hands Off</string>
       <string _locid="500195">Grants resources for future control of Trading Routes.\n • Trade Routes: Future income improved by +25%</string>
-      <string _locid="500196">Turtle Armor</string>
+      <string _locid="500196">Captured Geobukseon</string>
       <string _locid="500197">The Dragon Clan</string>
       <string _locid="500198">Notorious Wokou Pirate</string>
       <string _locid="500199">Upgrade Wokou unit's attack and hitpoints.</string>
@@ -3666,6 +3666,7 @@
       <string _locid="503679">ZP CON Shenji Siphon</string>
       <string _locid="503680">Opens the extended House of Stuart. \n • Unlocks Sovereign of the Seas \n • Unlocks The Last Cavalier \n&lt;color=0.0, 1.0, 0.0&gt;Map Bonus:&lt;/color&gt; \n • Turns every Lowlander into a Whitecoat; the Trading Post trains Whitecoats instead \n&lt;color=0.0, 1.0, 0.0&gt;Civ Bonus (British):&lt;/color&gt; \n • +10 maximum population</string>
       <string _locid="503681">Pick your leader of Parliament \n&lt;color=0.0, 1.0, 0.0&gt;Civ Bonus (British):&lt;/color&gt; \n • Parliamentarian units +50% build limit</string>
+      <string _locid="503682">Ships a Turtle Ship captured from Korean shipyards.</string>
 
       <!-- ======================================== -->
       <!-- Korean military: unique model and donor-reference identities (INC-133). -->
@@ -3950,7 +3951,7 @@ Natives: Colonial Estate, Haudenosaunee, Pirates</string>
            export copies the compiled table to every language folder (stringsync rule for a table without
            REWRITES). Ascending ids. ===== -->
       <string _locid="600000">Koreans</string>
-      <string _locid="600001">&lt;color=1.0, 1.0, 0.0&gt;Civilization bonus:&lt;/color&gt;\nAll buildings have 10% more hitpoints. Every Hanok is also a small livestock pen for 2 animals.\n&lt;color=1.0, 1.0, 0.0&gt;Unique units:&lt;/color&gt;\nJochong Musketeer, Gakgung Archer, Jangchang Spearman, Seungbyeong, Seungjang, Geomsabok, Gungdo Cavalry, Pyeongon Cavalry, Hongyipao, Chongtong, Hwacha, Sahuseon, Panokseon and Turtle Ship.\n&lt;color=1.0, 1.0, 0.0&gt;Unique buildings:&lt;/color&gt;\nHanok (Korean House), Korean Town Center, Barracks and Stable. Hanoks shelter up to 3 villagers or infantry and, from the Commerce Age, shoot while units are inside.\n&lt;color=1.0, 1.0, 0.0&gt;Wonders:&lt;/color&gt;\nGyeongbok Palace, Mountain Temple, Hwaseong Fortress, Puyong Hall and Golden Maitreya\n\nThe Joseon dynasty ruled Korea from Hanseong for five centuries and proclaimed the Korean Empire in 1897.</string>
+      <string _locid="600001">&lt;color=1.0, 1.0, 0.0&gt;Civilization bonus:&lt;/color&gt;\nAll buildings slowly repair themselves. Every Hanok is also a small livestock pen for 2 animals.\n&lt;color=1.0, 1.0, 0.0&gt;Unique units:&lt;/color&gt;\nJochong Musketeer, Gakgung Archer, Jangchang Spearman, Seungbyeong, Seungjang, Geomsabok, Gungdo Cavalry, Pyeongon Cavalry, Hongyipao, Chongtong, Hwacha, Sahuseon, Panokseon and Turtle Ship.\n&lt;color=1.0, 1.0, 0.0&gt;Unique buildings:&lt;/color&gt;\nHanok (Korean House), Korean Town Center, Barracks and Stable. Hanoks shelter up to 3 villagers or infantry and, from the Commerce Age, shoot while units are inside.\n&lt;color=1.0, 1.0, 0.0&gt;Wonders:&lt;/color&gt;\nGyeongbok Palace, Mountain Temple, Hwaseong Fortress, Puyong Hall and Golden Maitreya\n\nThe Joseon dynasty ruled Korea from Hanseong for five centuries and proclaimed the Korean Empire in 1897.</string>
       <string _locid="600002">Hanseong</string>
       <string _locid="600003">Samyeong Daesa</string>
       <string _locid="600004">King Jeongjo</string>
@@ -4318,7 +4319,7 @@ Natives: Colonial Estate, Haudenosaunee, Pirates</string>
       <string _locid="600486">Movable Type</string>
       <string _locid="600487">All improvements cost 10% less and are researched 20% faster.</string>
       <string _locid="600488">Geomancy</string>
-      <string _locid="600489">All your buildings slowly repair themselves.</string>
+      <string _locid="600489">All your buildings repair themselves much faster.</string>
       <string _locid="600490">Deploy all garrisoned units at this Mountain Temple.</string>
       <string _locid="600491">Units cannot currently deploy from this Mountain Temple.</string>
       <string _locid="600500">Maitreya Society</string>

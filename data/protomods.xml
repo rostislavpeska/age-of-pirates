@@ -2417,8 +2417,8 @@
     <tech row="0" page="1" column="1">zpNatDisciplinedWokou</tech>
     <tech row="0" page="2" column="1">zpWokouDragonClan</tech>
     <tech row="0" page="2" column="2">zpWokouHandsOff</tech>
-    <tech row="0" page="2" column="3">zpWokouExplosives</tech>
-    <tech row="0" page="2" column="4">zpWokouFireship</tech>
+    <tech row="0" page="2" column="3">zpWokouFireship</tech>
+    <tech row="0" page="2" column="4">zpWokouExplosives</tech>
     <tech row="0" page="1" column="2">zpWokouCheapShipyard</tech>
     <tech row="0" page="1" column="1">zpBlackmailing</tech>
     <tech row="0" page="2" column="3">zpNatZenMeritocracyClone</tech>
@@ -80737,9 +80737,9 @@
     <unittype>zpAbstractTravelBuilding</unittype>
     <train row="0" page="0" column="0">zpKoreanMountainTempleRickshaw</train>
     <train row="0" page="0" column="1">zpSeungbyeong</train>
-    <tech row="0" page="1" column="0">zpTempleMonkRotation</tech>
-    <tech row="0" page="1" column="1">zpTempleMovableType</tech>
-    <tech row="0" page="1" column="2">zpTempleGeomancy</tech>
+    <tech row="0" page="1" column="0">zpTempleMovableType</tech>
+    <tech row="0" page="1" column="1">zpTempleGeomancy</tech>
+    <tech row="0" page="1" column="2">zpTempleMonkRotation</tech>
     <flag>CollidesWithProjectiles</flag>
     <flag>Immoveable</flag>
     <flag>NoBloodOnDeath</flag>
@@ -80836,9 +80836,9 @@
     <unittype>zpAbstractTravelBuilding</unittype>
     <train row="0" page="0" column="0">zpKoreanMountainTempleRickshaw</train>
     <train row="0" page="0" column="1">zpSeungbyeong</train>
-    <tech row="0" page="1" column="0">zpTempleMonkRotation</tech>
-    <tech row="0" page="1" column="1">zpTempleMovableType</tech>
-    <tech row="0" page="1" column="2">zpTempleGeomancy</tech>
+    <tech row="0" page="1" column="0">zpTempleMovableType</tech>
+    <tech row="0" page="1" column="1">zpTempleGeomancy</tech>
+    <tech row="0" page="1" column="2">zpTempleMonkRotation</tech>
     <flag>CollidesWithProjectiles</flag>
     <flag>Immoveable</flag>
     <flag>NoBloodOnDeath</flag>
@@ -80935,9 +80935,9 @@
     <unittype>zpAbstractTravelBuilding</unittype>
     <train row="0" page="0" column="0">zpKoreanMountainTempleRickshaw</train>
     <train row="0" page="0" column="1">zpSeungbyeong</train>
-    <tech row="0" page="1" column="0">zpTempleMonkRotation</tech>
-    <tech row="0" page="1" column="1">zpTempleMovableType</tech>
-    <tech row="0" page="1" column="2">zpTempleGeomancy</tech>
+    <tech row="0" page="1" column="0">zpTempleMovableType</tech>
+    <tech row="0" page="1" column="1">zpTempleGeomancy</tech>
+    <tech row="0" page="1" column="2">zpTempleMonkRotation</tech>
     <flag>CollidesWithProjectiles</flag>
     <flag>Immoveable</flag>
     <flag>NoBloodOnDeath</flag>
@@ -81034,9 +81034,9 @@
     <unittype>zpAbstractTravelBuilding</unittype>
     <train row="0" page="0" column="0">zpKoreanMountainTempleRickshaw</train>
     <train row="0" page="0" column="1">zpSeungbyeong</train>
-    <tech row="0" page="1" column="0">zpTempleMonkRotation</tech>
-    <tech row="0" page="1" column="1">zpTempleMovableType</tech>
-    <tech row="0" page="1" column="2">zpTempleGeomancy</tech>
+    <tech row="0" page="1" column="0">zpTempleMovableType</tech>
+    <tech row="0" page="1" column="1">zpTempleGeomancy</tech>
+    <tech row="0" page="1" column="2">zpTempleMonkRotation</tech>
     <flag>CollidesWithProjectiles</flag>
     <flag>Immoveable</flag>
     <flag>NoBloodOnDeath</flag>
@@ -81141,9 +81141,9 @@
     <unittype>zpAbstractTravelBuilding</unittype>
     <train row="0" page="0" column="0">zpKoreanMountainTempleRickshaw</train>
     <train row="0" page="0" column="1">zpSeungbyeong</train>
-    <tech row="0" page="1" column="0">zpTempleMonkRotation</tech>
-    <tech row="0" page="1" column="1">zpTempleMovableType</tech>
-    <tech row="0" page="1" column="2">zpTempleGeomancy</tech>
+    <tech row="0" page="1" column="0">zpTempleMovableType</tech>
+    <tech row="0" page="1" column="1">zpTempleGeomancy</tech>
+    <tech row="0" page="1" column="2">zpTempleMonkRotation</tech>
     <flag>CollidesWithProjectiles</flag>
     <flag>Immoveable</flag>
     <flag>NoBloodOnDeath</flag>
@@ -81254,9 +81254,9 @@
     <unittype>zpAbstractTravelBuilding</unittype>
     <train row="0" page="0" column="0">zpKoreanMountainTempleRickshaw</train>
     <train row="0" page="0" column="1">zpSeungbyeong</train>
-    <tech row="0" page="1" column="0">zpTempleMonkRotation</tech>
-    <tech row="0" page="1" column="1">zpTempleMovableType</tech>
-    <tech row="0" page="1" column="2">zpTempleGeomancy</tech>
+    <tech row="0" page="1" column="0">zpTempleMovableType</tech>
+    <tech row="0" page="1" column="1">zpTempleGeomancy</tech>
+    <tech row="0" page="1" column="2">zpTempleMonkRotation</tech>
     <flag>CollidesWithProjectiles</flag>
     <flag>Immoveable</flag>
     <flag>NoBloodOnDeath</flag>
@@ -81438,8 +81438,8 @@
     <unittype>AbstractFindEconomicWonder</unittype>
     <tech row="0" page="1" column="0">zpPuyongHaenyeo</tech>
     <tech row="0" page="1" column="1">zpPuyongFlatHull</tech>
-    <tech row="0" page="1" column="2">zpPuyongTurtleArmour</tech>
-    <tech row="0" page="1" column="3">zpPuyongWarDiary</tech>
+    <tech row="0" page="1" column="2">zpPuyongWarDiary</tech>
+    <tech row="0" page="1" column="3">zpPuyongTurtleArmour</tech>
     <tech row="0" page="1" column="4">zpPuyongCraneWing</tech>
     <tech row="0" page="1" column="5">zpPuyongThreeProvinces</tech>
     <flag>CollidesWithProjectiles</flag>
@@ -81519,8 +81519,8 @@
     <unittype>AbstractFindEconomicWonder</unittype>
     <tech row="0" page="1" column="0">zpPuyongHaenyeo</tech>
     <tech row="0" page="1" column="1">zpPuyongFlatHull</tech>
-    <tech row="0" page="1" column="2">zpPuyongTurtleArmour</tech>
-    <tech row="0" page="1" column="3">zpPuyongWarDiary</tech>
+    <tech row="0" page="1" column="2">zpPuyongWarDiary</tech>
+    <tech row="0" page="1" column="3">zpPuyongTurtleArmour</tech>
     <tech row="0" page="1" column="4">zpPuyongCraneWing</tech>
     <tech row="0" page="1" column="5">zpPuyongThreeProvinces</tech>
     <flag>CollidesWithProjectiles</flag>
@@ -81601,8 +81601,8 @@
     <unittype>AbstractFindEconomicWonder</unittype>
     <tech row="0" page="1" column="0">zpPuyongHaenyeo</tech>
     <tech row="0" page="1" column="1">zpPuyongFlatHull</tech>
-    <tech row="0" page="1" column="2">zpPuyongTurtleArmour</tech>
-    <tech row="0" page="1" column="3">zpPuyongWarDiary</tech>
+    <tech row="0" page="1" column="2">zpPuyongWarDiary</tech>
+    <tech row="0" page="1" column="3">zpPuyongTurtleArmour</tech>
     <tech row="0" page="1" column="4">zpPuyongCraneWing</tech>
     <tech row="0" page="1" column="5">zpPuyongThreeProvinces</tech>
     <flag>EnterHotkeyContext</flag>
@@ -81682,8 +81682,8 @@
     <unittype>AbstractFindEconomicWonder</unittype>
     <tech row="0" page="1" column="0">zpPuyongHaenyeo</tech>
     <tech row="0" page="1" column="1">zpPuyongFlatHull</tech>
-    <tech row="0" page="1" column="2">zpPuyongTurtleArmour</tech>
-    <tech row="0" page="1" column="3">zpPuyongWarDiary</tech>
+    <tech row="0" page="1" column="2">zpPuyongWarDiary</tech>
+    <tech row="0" page="1" column="3">zpPuyongTurtleArmour</tech>
     <tech row="0" page="1" column="4">zpPuyongCraneWing</tech>
     <tech row="0" page="1" column="5">zpPuyongThreeProvinces</tech>
     <flag>CollidesWithProjectiles</flag>
@@ -81771,8 +81771,8 @@
     <unittype>AbstractRebuildableWonder</unittype>
     <tech row="0" page="1" column="0">zpPuyongHaenyeo</tech>
     <tech row="0" page="1" column="1">zpPuyongFlatHull</tech>
-    <tech row="0" page="1" column="2">zpPuyongTurtleArmour</tech>
-    <tech row="0" page="1" column="3">zpPuyongWarDiary</tech>
+    <tech row="0" page="1" column="2">zpPuyongWarDiary</tech>
+    <tech row="0" page="1" column="3">zpPuyongTurtleArmour</tech>
     <tech row="0" page="1" column="4">zpPuyongCraneWing</tech>
     <tech row="0" page="1" column="5">zpPuyongThreeProvinces</tech>
     <flag>CollidesWithProjectiles</flag>

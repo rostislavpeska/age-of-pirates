@@ -4000,19 +4000,21 @@
   <tech name="zpWokouExplosives" type="Normal">
     <dbid>40108</dbid>
     <displaynameid>500196</displaynameid>
-    <cost resourcetype="Gold">100.0000</cost>
-    <cost resourcetype="Wood">300.0000</cost>
-    <researchpoints>10.0000</researchpoints>
+    <cost resourcetype="Wood">400.0000</cost>
+    <cost resourcetype="Gold">600.0000</cost>
+    <researchpoints>30.0000</researchpoints>
     <status>UNOBTAINABLE</status>
-    <icon>resources\images\icons\techs\turtle_armor.png</icon>
+    <icon>resources\images\icons\techs\korean\zphckoreanturtleship.png</icon>
+    <rollovertextid>503682</rollovertextid>
     <flag>YPNativeImprovement</flag>
     <flag>CountsTowardMilitaryScore</flag>
+    <flag>CheckWaterHCGatherPoint</flag>
     <prereqs>
-			<techstatus status ="active">Colonialize</techstatus>
-		</prereqs>
+      <techstatus status="Active">Industrialize</techstatus>
+    </prereqs>
     <effects>
-      <effect type="Data" amount="1.25" subtype="Hitpoints" relativity="BasePercent">
-        <target type="ProtoUnit">LogicalTypeNavalMilitary</target>
+      <effect type="Data" amount="1.00" subtype="FreeHomeCityUnit" unittype="zpKoreanTurtleShip" relativity="Absolute">
+        <target type="Player" />
       </effect>
     </effects>
   </tech>
@@ -39843,9 +39845,8 @@
       <effect type="Data" amount="0.00" subtype="Enable" relativity="Absolute">
         <target type="ProtoUnit">ypShrineJapanese</target>
       </effect>
-      <!-- a bonus of the nation (30 December 2026): every building has 10 % more hitpoints, walls and wonders too. The type and the form
-           are those of the original building improvements -->
-      <effect type="Data" amount="1.10" subtype="Hitpoints" relativity="BasePercent">
+      <!-- a bonus of the nation (1 January 2027): every building slowly repairs itself (0.15; Geomancy adds 0.25 for 0.40 total), walls and wonders too -->
+      <effect type="Data" amount="0.15" subtype="UnitRegenRate" relativity="Absolute">
         <target type="ProtoUnit">Building</target>
       </effect>
       <effect type="TechStatus" status="obtainable">zpKoreanHouseArrows</effect>
@@ -41083,7 +41084,7 @@
        zpTempleMovableType: price as vanilla NatTradeLanguage, time as DEHCFedIndianaMobilization. Shipments and hidden technologies (among
        them the 90 seconds of an age-up and the few seconds of the travel buttons) get their time back (0.8 x 1.25 = 1), the way
        YPHCConfusciousGift does it.
-       zpTempleGeomancy: UnitRegenRate as vanilla DEHCShrineHitpoints gives it to a building; 0.25 is the vanilla rate of gates. -->
+       zpTempleGeomancy: UnitRegenRate as vanilla DEHCShrineHitpoints gives it to a building; adds 0.25 on top of the 0.15 civ bonus (0.40 total). -->
   <tech name="zpTempleMonkRotation" type="Normal">
     <dbid>60149</dbid>
     <displaynameid>600484</displaynameid>
@@ -41229,7 +41230,7 @@
     <flag>UniqueTech</flag>
     <flag>CountsTowardMilitaryScore</flag>
     <prereqs>
-      <techstatus status="Active">Fortressize</techstatus>
+      <techstatus status="Active">Industrialize</techstatus>
     </prereqs>
     <effects>
       <effect type="Data" amount="1.00" subtype="EnableDodge" relativity="Assign">

@@ -169,8 +169,8 @@
     <label string="600502" string2="600503" icon="resources/images/icons/techs/korean/zpcarppond.png" banner="improvement" row="8" col="249" />
     <tech name="zpPuyongHaenyeo" icon="resources/images/icons/techs/korean/zppuyonghaenyeo.png" banner="improvement" row="9" col="249" />
     <tech name="zpPuyongFlatHull" icon="resources/images/icons/techs/korean/zppuyongflathull.png" banner="improvement" row="8" col="254" />
-    <tech name="zpPuyongTurtleArmour" icon="resources/images/icons/techs/korean/zppuyongturtlearmour.png" banner="improvement" row="9" col="254" />
-    <tech name="zpPuyongWarDiary" icon="resources/images/icons/techs/korean/zppuyongwardiary.png" banner="improvement" row="8" col="259" />
+    <tech name="zpPuyongWarDiary" icon="resources/images/icons/techs/korean/zppuyongwardiary.png" banner="improvement" row="9" col="254" />
+    <tech name="zpPuyongTurtleArmour" icon="resources/images/icons/techs/korean/zppuyongturtlearmour.png" banner="improvement" row="8" col="259" />
     <tech name="zpPuyongCraneWing" icon="resources/images/icons/techs/korean/zppuyongcranewing.png" banner="improvement" row="9" col="259" />
     <tech name="zpPuyongThreeProvinces" icon="resources/images/icons/techs/korean/zppuyongthreeprovinces.png" banner="improvement" row="8" col="264" />
   </group>
