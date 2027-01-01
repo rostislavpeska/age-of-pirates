@@ -27,7 +27,7 @@
       </texture>
       <texture name="Normals" override="buildings\gold_mine\coral_mine\textures\coral_normals">
       </texture>
-      <texture name="Masks" override="buildings\gold_mine\coral_mine\textures\red_coral_basecolor">
+      <texture name="Masks" override="buildings\gold_mine\coral_mine\textures\coral_mine_mata_Masks">
       </texture>
     </parameters>
   </submaterial>
@@ -39,7 +39,7 @@
       </texture>
       <texture name="Normals" override="buildings\gold_mine\coral_mine\textures\coral_normals">
       </texture>
-      <texture name="Masks" override="buildings\gold_mine\coral_mine\textures\red_coral_basecolor">
+      <texture name="Masks" override="buildings\gold_mine\coral_mine\textures\coral_mine_mata_Masks">
       </texture>
     </parameters>
   </submaterial>
@@ -51,7 +51,7 @@
       </texture>
       <texture name="Normals" override="buildings\gold_mine\coral_mine\textures\coral_normals">
       </texture>
-      <texture name="Masks" override="buildings\gold_mine\coral_mine\textures\red_coral_basecolor">
+      <texture name="Masks" override="buildings\gold_mine\coral_mine\textures\coral_mine_mata_Masks">
       </texture>
     </parameters>
   </submaterial>
