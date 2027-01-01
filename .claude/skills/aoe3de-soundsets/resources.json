@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    "SKILL.md",
+    "scripts/inspect_wav.py",
+    "scripts/mix_ship_voice.py",
+    "scripts/test_inspect_wav.py",
+    "scripts/test_mix_ship_voice.py",
+    "scripts/test_voice_tool.py",
+    "scripts/voice_tool.py"
+  ],
+  "skills": [
+    "aoe-xml",
+    "artifact-page",
+    "bar-extract",
+    "vanilla-merge"
+  ],
+  "external": [
+    {
+      "id": "ffmpeg",
+      "kind": "executable",
+      "commands": ["ffmpeg", "ffprobe"],
+      "requiredFor": ["import-audio", "mix-ship-voice", "make-voice"],
+      "optional": true,
+      "note": "Converts downloaded .ogg voice lines and generated takes to PCM 16-bit mono WAV. Not needed to check finished WAV files; the MP3 lines of a leader need it, and ffprobe, for their check."
+    },
+    {
+      "id": "numpy",
+      "kind": "python-package",
+      "requiredFor": ["mix-ship-voice", "make-voice"],
+      "optional": true,
+      "note": "Used by scripts/mix_ship_voice.py, scripts/voice_tool.py and their tests."
+    },
+    {
+      "id": "aop-project-tools",
+      "kind": "capability",
+      "requiredFor": ["check"],
+      "optional": false,
+      "note": "The AoP repository supplies .claude/skills/aoe-xml/scripts/xmlcheck.py and scripts/tools/check_art_eol.py; run the checks from that repository."
+    },
+    {
+      "id": "elevenlabs",
+      "kind": "mcp-server",
+      "requiredFor": ["make-voice"],
+      "optional": true,
+      "note": "text_to_speech, speech_to_text and check_subscription. Every generation is a paid call: the owner's yes for each character comes first."
+    }
+  ]
+}

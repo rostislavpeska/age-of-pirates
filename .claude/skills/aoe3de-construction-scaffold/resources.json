@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    "SKILL.md",
+    "references/measured.md",
+    "scripts/scaffold_check.py",
+    "tests/test_scaffold_check.py"
+  ],
+  "skills": [
+    "aoe3de-building-states",
+    "aoe3de-model-attachments",
+    "aoe3de-bar-archives",
+    "aoe-xml",
+    "aoe3de-model-test-unit"
+  ],
+  "external": [
+    {
+      "id": "aop-project-tools",
+      "kind": "capability",
+      "requiredFor": [
+        "wall-measurement"
+      ],
+      "optional": true,
+      "note": "The AoP repository supplies scripts/havok (gr2_read GR2 reader, gr2_lint). Run from that repository; these are not bundled helpers.",
+      "modules": [
+        "gr2_read",
+        "gr2_lint"
+      ]
+    },
+    {
+      "id": "numpy",
+      "kind": "python-package",
+      "requiredFor": [
+        "wall-measurement",
+        "tests"
+      ],
+      "optional": false,
+      "note": "Standalone helper interpreter.",
+      "distribution": "numpy",
+      "modules": [
+        "numpy"
+      ]
+    },
+    {
+      "id": "pytest",
+      "kind": "python-package",
+      "requiredFor": [
+        "tests"
+      ],
+      "optional": true,
+      "note": "Runs the bundled tests.",
+      "distribution": "pytest",
+      "modules": [
+        "pytest"
+      ]
+    }
+  ]
+}

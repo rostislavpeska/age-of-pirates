@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    "SKILL.md",
+    "scripts/common.py",
+    "scripts/held.py",
+    "scripts/played.py",
+    "scripts/posts.py",
+    "scripts/videos.py",
+    "scripts/website.py",
+    "tests/test_website_update.py"
+  ],
+  "skills": [
+    "aoe3de-bar-archives",
+    "aoe3de-wiki-content",
+    "mod-deploy-check",
+    "mod-portal-changelog"
+  ],
+  "external": [
+    {
+      "id": "python",
+      "kind": "executable",
+      "requiredFor": [
+        "update",
+        "tests"
+      ],
+      "optional": false,
+      "note": "Python 3.10 or newer, standard library only.",
+      "commands": [
+        "python",
+        "python3"
+      ],
+      "modules": []
+    },
+    {
+      "id": "aop-project-tools",
+      "kind": "capability",
+      "requiredFor": [
+        "update"
+      ],
+      "optional": true,
+      "note": "The AoP repository supplies scripts/tools/local_env.py, which reads the content folder from the device's ignored config; elsewhere give --content or AOP_WEBSITE_CONTENT."
+    },
+    {
+      "id": "youtube-public-feeds",
+      "kind": "service",
+      "requiredFor": [
+        "videos"
+      ],
+      "optional": true,
+      "note": "YouTube's public channel feeds, oEmbed and video pages: no key, no sign-in, a few slow requests."
+    }
+  ]
+}

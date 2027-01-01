@@ -110,6 +110,12 @@
     <modifytype>AutoGatherAbsolute</modifytype>
     <modifyamount>2.5</modifyamount>
   </action>
+  <action>
+    <name stringid="43295">AutoGatherHaenyeoFood</name>
+    <type>AutoGather</type>
+    <active>0</active>
+    <persistent>1</persistent>
+  </action>
 
   <tactic>Normal
     <action>SpawnSettler</action>
@@ -120,6 +126,7 @@
     <action>SpawnAsian</action>
     <action>SpawnIndian</action>
     <action>GalleonAutogatherBonus</action>
+    <action>AutoGatherHaenyeoFood</action>
     
     <action>Heal</action><action>SpawnBoat</action><attacktype>LogicalTypeRangedUnitsAttack</attacktype><autoattacktype>LogicalTypeRangedUnitsAutoAttack</autoattacktype><attackresponsetype>LogicalTypeRangedUnitsAttack</attackresponsetype><action priority="100">AntiShipAttack</action></tactic>
 </tactics>

@@ -1,0 +1,44 @@
+<material>
+  <submaterial name="mata">
+    <materialdef name="default_doublesided_cutout" />
+    <parameters>
+      <texture name="BaseColor" override="units/korean_hongyipao/textures/korean_hongyipao_mata_BaseColor" />
+      <texture name="Normals" override="units/korean_hongyipao/textures/korean_hongyipao_mata_Normals" />
+      <texture name="Masks" override="units/korean_hongyipao/textures/korean_hongyipao_mata_Masks" />
+    </parameters>
+  </submaterial>
+  <submaterial name="matb">
+    <materialdef name="default" />
+    <parameters>
+      <texture name="BaseColor" override="units/korean_hongyipao/textures/korean_hongyipao_matb_BaseColor" />
+      <texture name="Normals" override="units/korean_hongyipao/textures/korean_hongyipao_matb_Normals" />
+      <texture name="Masks" override="units/korean_hongyipao/textures/korean_hongyipao_matb_Masks" />
+    </parameters>
+  </submaterial>
+  <submaterial name="matc">
+    <materialdef name="default" />
+    <parameters>
+      <texture name="BaseColor" override="units/korean_hongyipao/textures/korean_hongyipao_matc_BaseColor" />
+      <texture name="Normals" override="units/asians/shared/peasant/textures/asian_irregular_matA_Normals" />
+      <texture name="Masks" override="units/asians/shared/peasant/textures/asian_irregular_matA_Masks" />
+      <texture name="Details" override="units/asians/shared/peasant/textures/asian_irregular_matA_Details" />
+    </parameters>
+  </submaterial>
+  <submaterial name="matd">
+    <materialdef name="default" />
+    <parameters>
+      <texture name="BaseColor" override="units/spc/russian_cannon/textures/cannon_loader_matA_BaseColor" />
+      <texture name="Normals" override="units/spc/russian_cannon/textures/cannon_loader_matA_Normals" />
+      <texture name="Masks" override="units/spc/russian_cannon/textures/cannon_loader_matA_Masks" />
+      <texture name="Details" override="units/spc/russian_cannon/textures/cannon_loader_matA_Details" />
+    </parameters>
+  </submaterial>
+  <submaterial name="mate">
+    <materialdef name="default_doublesided_cutout" />
+    <parameters>
+      <texture name="BaseColor" override="units/spc/russian_cannon/textures/cannon_brush_matD_BaseColor" />
+      <texture name="Normals" override="units/spc/russian_cannon/textures/cannon_brush_matD_Normals" />
+      <texture name="Masks" override="units/spc/russian_cannon/textures/cannon_brush_matD_Masks" />
+    </parameters>
+  </submaterial>
+</material>
