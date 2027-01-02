@@ -1,6 +1,7 @@
 """The script against two invented islands (small_islands.py), and against known facts of the real mod where the game is installed."""
 import collections
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -121,6 +122,23 @@ def test_an_order_is_told_as_the_ship_it_brings(islands):
     assert next(x['count'] for x in islands.doc['links'] if x['to'] == 'unit:sloop') == 2
     assert islands.to('tech:captainred', 'trains') == {'frigate'}
     assert (islands.things['unit:frigate']['facts']['cost'], islands.things['unit:frigate']['facts']['limit']) == ({'coin': 700}, 1)
+
+
+def test_a_stand_in_is_trained_where_its_button_stands(islands):
+    needs = {x['to']: x['needs'] for x in islands.doc['links'] if x['from'] == 'unit:tradingpost' and x['how'] == 'trains' and not x.get('nation')}
+    assert needs['unit:sloop'] == ['civ:corsairs'] and needs['unit:frigate'] == ['tech:captainred']
+    assert not {'unit:slooporder', 'unit:frigateorder'} & set(needs)
+    assert islands.things['unit:tradingpost']['show'] == 'name' and 'facts' not in islands.things['unit:tradingpost']
+
+
+def test_a_building_that_nobody_meets_trains_nothing(tmp_path, folders):
+    mod = dict(small_islands.MOD)
+    s = small_islands
+    mod['data/protomods.xml'] = mod['data/protomods.xml'].replace('</protomods>', s.unit('LostDock', 9999, 'Building') + '</protomods>')
+    mod['data/techtreemods.xml'] = mod['data/techtreemods.xml'].replace(s.button('proto', 'FrigateOrder'), '<effect type="CommandAdd" proto="FrigateOrder"><target type="ProtoUnit">LostDock</target></effect>')
+    seen = look((s.write(tmp_path / 'mod', mod), folders[1]))
+    assert 'unit:lostdock' not in seen.things and 'frigate' not in seen.to('unit:tradingpost', 'trains')
+    assert seen.to('tech:captainred', 'trains') == {'frigate'}
 
 
 def test_a_gift_that_comes_in_a_later_age(islands):
@@ -356,3 +374,15 @@ def test_known_facts_of_the_real_mod(real):
     inventors = {m: v['units'] for v in real.things['civ:zpscientists']['variations'] for m in v['maps']}
     assert all('unit:zpsiegerifle' in inventors[m] and 'unit:zpwokousteamer' not in inventors[m] for m in ('map:zpbluemountains', 'map:zpwildwest', 'map:zpiceland'))
     json.loads(wiki_data.dump(real.doc))
+
+
+@pytest.mark.local('steam')
+def test_ships_of_natives_are_trained_at_the_trading_post(real):
+    """the button sells `<name>Proxy`; the ship that comes has the same name without the ending"""
+    ships = {u for u in real.to('unit:tradingpost', 'trains') if 'abstractwarship' in real.things['unit:' + u].get('types', ())}
+    assert ships >= {'zpsubmarine', 'zpnautilus', 'zpwokousteamer', 'zpvenicegalley', 'zpgalleass', 'zphanseaticfluyt', 'zphanseaticwarship', 'zpspcqueenanne', 'zpwokoufuchuan', 'privateer', 'ypwokoujunk'}
+    assert not [u for u in ships if u.endswith('proxy')]
+    text = (REPO / 'data' / 'protomods.xml').read_text(encoding='utf-8', errors='replace').lower()
+    core = lambda name: re.sub(r'^(zp|yp|de)', '', name)
+    sold = {core(n) for n in re.findall(r'<unit\b[^>]*\bname="(\w+)proxy"', text)}
+    assert not [u for u in ships if core(u) not in sold]

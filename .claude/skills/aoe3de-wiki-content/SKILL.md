@@ -99,7 +99,7 @@ A link is `{from, how, to}` and, where they matter, `map`, `nation`, `age`, `cou
 | `has` | map -> natives; nation -> unit, building | Which natives live here? What does this nation have? |
 | `offers` | natives -> politician, expansion | Which allies can I pick, and on which `map`? |
 | `researches` | natives, building -> technology | What can I research here? |
-| `trains`, `builds` | natives, politician, building, unit -> unit, building | Where do I get it? |
+| `trains`, `builds` | natives, politician, building, unit -> unit, building | Where do I get it? A building with `needs` has the button only for those |
 | `sends` | politician, expansion, technology, card -> unit | Who brings it, and how many? |
 | `allows`, `opens` | politician, expansion, technology -> unit, building, technology | What does it make possible? |
 | `improves` | technology, card, politician -> unit, building | What makes it better? |
@@ -146,6 +146,13 @@ These hold for every template:
   same flag and the same page. The one expansion of natives has the flags `NativeDance` and `YPNativeImprovement` and adds a button.
 - A stand-in (`...Proxy`) that turns into the real unit is no unit. Its button has the price and the limit; when button and unit
   disagree, the smaller limit is told and the script reports it.
+- **Natives and politicians give a unit, a building trains it.** Ships of natives are sold as a stand-in at the Trading Post, not at the Dock. The
+  link `unit:tradingpost` `trains` the real ship says so, and its `needs` names the natives, politician or technology that puts the button there.
+  A page that lists only the Dock is wrong: show the Trading Post, the natives of that settlement and who unlocks the ship. The same holds for
+  any building on which a technology puts a button.
+- Pair a stand-in with its unit by what the data does (the civ's `multipleblocktrain`, or the map trigger that waits for it). The name without
+  `Proxy` is a good check, with another prefix for units of the original game (`zpWokouJunkProxy`, `ypWokouJunk`). `sharedbuildlimitunit` is no
+  key: many flagships share the limit of one.
 - What stands in an `if` of a map script does not happen in every match. The trigger then carries `sometimes`. When such triggers change the
   buttons of natives, each result is a variation of its own; the case without any result counts only when it offers as much.
 - What a map script only removes, or leaves over from another map, is not told. What nobody can reach is not in the file.
