@@ -22,6 +22,7 @@ Owner 2026-10-07: "maybe we need a skill for using cheats", "add all cheats".
 
 | Phrase | Effect seen | Evidence |
 |---|---|---|
+| `speed always wins` | Accelerates shipments already queued in a single-player skirmish. Treat timing, economy and automatic production as affected. | Retail 100.19.18806.0, 2027-01-02. One of nine 40-second shipments had arrived. After a single entry the remaining eight arrived within seconds. The match confirmed the final unit counts. |
 | `X marks the spot` | reveals the whole map; the fog of war stays (land outside your units' sight is drawn darker, your own sight brighter, on the map and the minimap) | Danube skirmish 2026-10-07, minimap captures |
 | `mercator` | reveals the whole map with full visibility: no fog of war, every area lit as if in sight, minimap bright (the cheat for a clean lobby minimap) | Danube skirmish 2026-10-07: minimap captures after it; the owner's spelling `mircator` is not recognised (it appeared in the chat as a plain message), `mercator` worked at once |
 
@@ -35,7 +36,7 @@ Game build of the sources unknown.
 | Phrase | Effect |
 |---|---|
 | `X marks the spot` | reveals the entire map (verified above) |
-| `speed always wins` | faster gathering, building, training, research and shipments |
+| `speed always wins` | Faster gathering, building, training and research are also reported. See the verified shipment effect above. |
 | `sooo good` | shows unit kill-feed hover text |
 | `this is too hard` | skips and instantly wins a single-player mission |
 | `Give me liberty or give me coin` | +10,000 Coin |

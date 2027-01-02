@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "files": [
+    "SKILL.md"
+  ],
+  "skills": [
+    "aoe3-cheats"
+  ],
+  "external": [
+    {
+      "id": "python",
+      "kind": "executable",
+      "commands": [
+        "python"
+      ],
+      "requiredFor": [
+        "automation"
+      ],
+      "optional": false,
+      "note": "The Windows keyboard helper uses Python from the AoP repository."
+    },
+    {
+      "id": "aop-game-input",
+      "kind": "capability",
+      "requiredFor": [
+        "automation"
+      ],
+      "optional": false,
+      "note": "The AoP checkout supplies scripts/aitest/probe.py and sandbox/census/gamewin.py. Verify the foreground game and authorization before any input."
+    }
+  ]
+}
