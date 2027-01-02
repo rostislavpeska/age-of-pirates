@@ -26,6 +26,27 @@ one generation. Without a requested playtest, stop and report compilation/target
 only. When the owner requests a runtime test, continue through Scenario -> Playtest
 Scenario and observe the actual effect; see `game-startup`.
 
+## Runtime controls
+
+For a changed build, complete the [verified data reload](../game-startup/SKILL.md#verified-compiled-data-reload-inc-679)
+before launching a new authorized match. Record the installed files, map variant
+and build marker. Discard a run missing the OFF or ON evidence, a new
+`trigtemp.xs` for that map, or the expected in-game marker. A map banner
+proves only the map. A useful control is a test-only technology in that same
+compiled file, activated only by the test map with a visible independent result.
+
+* Verify the exact starting units, both normal and rebuilt classes where
+  relevant, shipment destinations, starting resources and zero counts.
+* Record before and after counts for each effect. Use disjoint conditions,
+  close probes before another effect can satisfy them, and check both units
+  of a mixed shipment. A timer alone is a lower bound. Attribute no unit
+  from an earlier age-up or later shipment to the card under test.
+* Capture chat in successive frames through completion, including the
+  checks, in a session scratchpad outside all repositories. Check actual
+  Home City deliveries separately from forced techs. Record the badge,
+  tooltip and delivered amount separately. Test age resets in a fresh
+  Age I match with no forced age or card techs.
+
 ## 2. The artifacts (what each one proves)
 
 | Artifact | Where | Proves | Never proves |
@@ -33,7 +54,7 @@ Scenario and observe the actual effect; see `game-startup`.
 | `trigtemp.xs` | `<profile>\Trigger\trigtemp.xs`, rewritten on every generation, editor and skirmish | the commands and unit parameters serialized by the engine | runtime execution, attack/pathfinding success, render, spawn |
 | RM dump | `<profile>\RandMaps\Age3DERM<mapfile>.dmp.txt` | the map script compiled (XS symbol table; values are 0, written before the run) | anything about triggers or placement |
 | Saved scenario | `<profile>\Scenario\<name>.age3Yscn`, read by `sandbox/census/census.py <save> --full` | every placed unit with proto and position in INDEX order: ground truth for indices and spawns | render; mod proto NAMES are unreliable (match by position and count) |
-| Screenshot | `sandbox/census/samples/...` | RENDER only (a unit can be placed and never render: LF-only animfile) | spawn, triggers |
+| Screenshot | session scratchpad outside git | visible UI, chat and rendering | execution of an unobserved effect |
 
 `<profile>` = the folder three levels above this repo, on every device: the repo sits at
 `<profile>\mods\local\age-of-pirates`.

@@ -45,9 +45,36 @@ is the first thing to read.
 4. **Wrong screen after boot** (Tools submenu after a mod reload, etc.):
    screenshot first (`probe.py shot`), identify, then one targeted click
    (e.g. the Back button) - never blind clicking.
-5. The mod loads automatically with the profile. A mod reload in the Mods
-   panel re-reads compiled data (fresh .xmb needed - Resource Manager);
-   art/xml changes need this full process restart, AI .xs never does.
+5. The mod loads automatically with the profile. For compiled data changes
+   follow the verified reload below. Art XML changes need a full process
+   restart. AI .xs changes do not.
+
+## Verified compiled data reload (INC-679)
+
+Use the **installed target** for every check. A mod toggle cannot compile XML.
+For an authorized live run announce screen control first. Use `gamewin.py`.
+
+1. Rebuild changed twins and run `python sandbox/census/reload_mod.py --check --mod "<local folder name>"`.
+   This decodes the installed twins for the supported data and Home City files.
+   Check any additional changed files separately. Do not rely on timestamps.
+2. From the main menu open Manage Mods, Installed Mods. Scroll to the top
+   in priority order. Confirm the intended enabled local mod is the first
+   row and Priority 1. Move the pointer off the row, capture the whole game
+   client as PNG in scratch and visually verify the name before proceeding.
+3. Run `python sandbox/census/reload_mod.py --mod "<local folder name>" --panel "<reviewed PNG>" --evidence "<new scratch folder>"`.
+   The tool verifies the row against that image and the retail profile. It
+   clicks once, confirms **OFF** in the image and saved profile, then clicks
+   once, confirms **ON** in both, and exits Mods via Back. Check the saved
+   return image and the fresh Data CRC / enabled mod entry in the retail log.
+   The script records hashes and state evidence outside version control.
+4. On any failure stop inputs and inspect the actual state. If left disabled,
+   restore only the identified target with one verified click and Back.
+   Resolve the cause and start a fresh verified cycle. Never infer OFF from
+   an ON screenshot, perform a blind double toggle, or score a previous match.
+5. Run a fresh match with a build-specific positive control independent of the
+   tested behaviour. Confirm its observed result before accepting any scores.
+   The checkbox, a log entry, or a compiled trigger alone cannot prove this.
+   See [runtime controls](../rm-trigger-testing/SKILL.md#runtime-controls).
 
 ## Requested Scenario Editor playtest (verified 2026-10-05)
 

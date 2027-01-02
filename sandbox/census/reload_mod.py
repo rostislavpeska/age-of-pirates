@@ -1,104 +1,225 @@
-"""Fast mod reload: Tools -> Mods -> toggle age-of-pirates off, on -> Back.
+"""Verify a Priority 1 local data mod through Installed Mods, using gamewin.
 
-    python sandbox/census/reload_mod.py            # reload, with a staleness check
-    python sandbox/census/reload_mod.py --no-check  # reload even if XMBs are stale
-    python sandbox/census/reload_mod.py --check     # only report staleness, don't touch the game
-
-IMPORTANT, measured 2026-08-18: toggling the mod does NOT recompile any
-.xml.xmb. Resource Manager still has to compile every data file you edited
-BEFORE this script runs, or the game reloads the old compiled data and the
-test is meaningless. That is what --check guards against.
-
-Menu coordinates are for a 1920x1080 client area and are scaled from that.
+Run --check --mod NAME offline first. For an authorized live run open Installed
+Mods at the top, verify its first row and save the unobscured panel with gamewin.
+Pass --mod NAME --panel SCREENSHOT --evidence NEW_SCRATCH_DIR. The panel must
+be from this game layout. Do not start a match until this command succeeds.
+A separate in-game control must still prove the intended build is loaded.
 """
 from __future__ import annotations
 
+import argparse
+import ctypes
+import hashlib
+import json
+from pathlib import Path
+import re
 import sys
 import time
-from pathlib import Path
+import xml.etree.ElementTree as ET
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-
-import game_driver as gd  # noqa: E402
-from capture import capture  # noqa: E402
+from PIL import Image, ImageChops
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
+MODS = REPO.parents[1]
+LOG = MODS.parent.parent / "Logs" / "Age3Log.txt"
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(REPO / ".claude/skills/aoe3de-bar-archives/scripts"))
+import gamewin as gw  # noqa: E402
 
-# reference layout the coordinates were measured against
-REF_W, REF_H = 1920, 1080
-P_TOOLS = (124, 765)     # main menu -> Tools
-P_MODS = (124, 464)      # Tools -> Mods
-P_TOGGLE = (103, 260)    # first row's enable radio (age-of-pirates, priority 1)
-P_BACK = (70, 25)        # Mods -> Back
-
-# every data file the game compiles; add to this list as the mod grows
-DATA = [
-    "data/protomods.xml",
-    "data/protounitcommandmods.xml",
-    "data/techtreemods.xml",
-    "data/civmods.xml",
-    "data/abilities/abilitymods.xml",
-    "data/abilities/powermods.xml",
-    "data/strings/english/stringmods.xml",
-    "data/unittypes.xml",
-    "data/unittransform.xml",
-]
+DATA = ("protomods", "protounitcommandmods", "techtreemods", "civmods",
+        "abilities/abilitymods", "abilities/powermods", "strings/english/stringmods",
+        "unittypes", "unittransform")
 
 
-def stale():
-    out = []
-    for rel in DATA:
-        xml = REPO / rel
-        xmb = REPO / (rel + ".xmb")
-        if not xml.is_file() or not xmb.is_file():
+def builds(root):
+    """Compare actual installed trees. Timestamps alone miss stale/copy errors."""
+    import bartool
+    import xmbc
+
+    hashes = {}
+    files = {root / "data" / (name + ".xml") for name in DATA}
+    files.update((root / "data").glob("homecity*.xml"))
+    for source in sorted(files):
+        if not source.is_file():
             continue
-        if xml.stat().st_mtime > xmb.stat().st_mtime:
-            out.append((rel, xml.stat().st_mtime, xmb.stat().st_mtime))
-    return out
+        twin = source.with_suffix(".xml.xmb")
+        xml, xmb = source.read_bytes(), twin.read_bytes()
+        decoded = bartool.xmb_to_element(bartool.unwrap_alz4(xmb))
+        if xmbc.canon(ET.fromstring(xml)) != xmbc.canon(decoded):
+            raise ValueError(f"Stale {twin}. Recompile before reloading.")
+        for path, data in ((source, xml), (twin, xmb)):
+            hashes[str(path.relative_to(root))] = hashlib.sha256(data).hexdigest()
+    if not hashes:
+        raise ValueError(f"No supported data files under {root}")
+    return hashes
 
 
-def report_stale(items):
-    if not items:
-        print("XMB check: all compiled files are newer than their XML - good to reload")
+def profile(name):
+    mods = json.loads((MODS / "age3-mod-status.json").read_text(encoding="utf-8-sig"))["Mods"]
+    top = [m for m in mods if m["Priority"] == 1]
+    if len(top) != 1 or Path(top[0]["Path"].replace("\\", "/")) != Path("local") / name:
+        raise ValueError(f"Priority 1 is not local/{name}. Check the active profile.")
+    return {m["Path"]: (m["Priority"], m["Enabled"]) for m in mods}
+
+
+def radio(frame):
+    # The 1080p UI is centred on wide clients. Never stretch a 16:9 x coordinate.
+    w, h = frame.size
+    if w < 16 * h / 9 or h < 720:
+        raise ValueError("Unsupported game layout")
+    scale = h / 1080
+    return round(w / 2 - 858 * scale), round(260 * scale)
+
+
+def checked(frame, reference):
+    """Reject other screens, scrolled rows, hover highlights and ambiguous pixels."""
+    if frame.size != reference.size:
+        raise ValueError("Panel size changed")
+    x, y = radio(frame)
+    scale = frame.height / 1080
+
+    def box(a, b, c, d):
+        return (x + round(a * scale), y + round(b * scale),
+                x + round(c * scale), y + round(d * scale))
+
+    area = box(55, -13, 738, 13)
+    label = frame.crop(area).convert("L")
+    before = reference.crop(area).convert("L")
+    if label.getextrema()[1] < 155 or ImageChops.difference(label, before).getextrema()[1] > 45:
+        raise ValueError("First row does not match the reviewed mod label")
+    for dy in (0, 40):
+        for dx in (-12, 12):
+            ring = frame.crop(box(dx - 3, dy - 6, dx + 3, dy + 6))
+            if sum(r > 140 and g > 105 and r > 1.3*b for r, g, b in ring.getdata()) < 6*scale**2:
+                raise ValueError("Installed Mods circles not visible")
+    centre = frame.crop(box(-3, -3, 3, 3))
+    if all(g > 180 and b > 180 and r < 140 for r, g, b in centre.getdata()):
         return True
-    print("XMB check: %d file(s) NOT COMPILED since last edit:" % len(items))
-    for rel, x, m in items:
-        print("   STALE  %-42s  xml %s > xmb %s"
-              % (rel, time.strftime("%H:%M:%S", time.localtime(x)),
-                 time.strftime("%H:%M:%S", time.localtime(m))))
-    print("   -> run Resource Manager on these first; a mod reload will NOT compile them")
-    return False
+    if all(max(pixel) < 100 for pixel in centre.getdata()):
+        return False
+    raise ValueError("Unrecognised checkbox state")
 
 
-def scaled(hwnd, pt):
-    _x, _y, w, h = gd.client_rect(hwnd)
-    return int(pt[0] * w / REF_W), int(pt[1] * h / REF_H)
+def verify_state(frame, reference, initial, current, expected):
+    top = next(k for k, v in initial.items() if v[0] == 1)
+    if current != {**initial, top: (1, expected)}:
+        raise ValueError("Saved mod list disagrees or another mod changed")
+    if checked(frame, reference) != expected:
+        raise ValueError("Checkbox did not reach the requested state")
 
 
-def reload_mod(shot=True):
-    hwnd = gd.find_game()
-    if not hwnd:
-        raise SystemExit("game window not found - is AoE3DE running?")
-    gd.focus(hwnd)
-    for label, pt, wait in (("Tools", P_TOOLS, 1.2), ("Mods", P_MODS, 2.0),
-                            ("mod OFF", P_TOGGLE, 3.0), ("mod ON", P_TOGGLE, 6.0),
-                            ("Back", P_BACK, 2.0)):
-        x, y = scaled(hwnd, pt)
-        print("  click %-8s at (%d, %d)" % (label, x, y))
-        gd.click(hwnd, x, y)
-        time.sleep(wait)
-    if shot:
-        capture(str(HERE / "reload_done.png"))
-    print("mod reloaded")
+def log_delta(text, name):
+    """Only parse bytes written after Back, never the previous reload."""
+    last = text.rsplit("Data CRC version set to ", 1)
+    if len(last) != 2 or "Enabled Mods:" not in last[1]:
+        return None
+    if not re.search(r'\b1\s+"' + re.escape(name) + r'"\s+Crc:', last[1].split("Enabled Mods:")[-1], re.I):
+        return None
+    return last[1].splitlines()[0]
+
+def cycle(snapshot, click):
+    # No retries. A missed OFF must never cause another click, even when ON is visible.
+    snapshot("01-before", True)
+    click(False)
+    snapshot("02-off", False)
+    click(True)
+    snapshot("03-on", True)
+
+
+def reload_mod(name, root, hashes, panel, out):
+    if any((p / ".git").exists() for p in (out, *out.parents)) or out.is_relative_to(MODS):
+        raise ValueError("Use a new scratch folder outside mods and git repositories")
+    out.mkdir(parents=True, exist_ok=False)
+    initial = profile(name)
+    reference = Image.open(panel).convert("RGB")
+    if not checked(reference, reference):
+        raise ValueError("Inspect the enabled Priority 1 row before reloading")
+    ctypes.windll.user32.SetProcessDPIAware()
+    pilot = gw.open_pilot(False)
+    if not pilot:
+        raise ValueError("Game window unavailable")
+    if not gw.is_foreground(pilot.hwnd):
+        pilot.focus()
+        time.sleep(0.5)
+
+    def guard():
+        if not gw.is_foreground(pilot.hwnd) or gw.find_window() != pilot.hwnd or pilot.size() != reference.size:
+            raise ValueError("Game lost focus, closed or changed size. Stopped.")
+
+    def snapshot(label, expected):
+        guard()
+        frame = pilot.grab()
+        guard()
+        frame.save(out / (label + ".png"))
+        current = profile(name)
+        (out / (label + ".json")).write_text(json.dumps(current, indent=2), encoding="utf-8")
+        verify_state(frame, reference, initial, current, expected)
+        print(f"{label} verified in game and profile", flush=True)
+
+    def press(point):
+        guard()
+        xy = gw.to_screen(*gw.norm(*point, reference.size), pilot.client())
+        pilot._mouse(*xy, gw.MOUSEEVENTF_MOVE)
+        time.sleep(.12)
+        guard()
+        pilot._mouse(*xy, gw.MOUSEEVENTF_LEFTDOWN)
+        try:
+            time.sleep(.10)
+        finally:
+            pilot._mouse(*xy, gw.MOUSEEVENTF_LEFTUP)
+        guard()
+        pilot._mouse(*gw.to_screen(.70, .65, pilot.client()), gw.MOUSEEVENTF_MOVE)
+
+    def toggle(enabled):
+        press(radio(reference))
+        time.sleep(2 if enabled else 1.5)
+
+    LOG.stat()  # fail before any clicks if the retail log is unavailable
+    cycle(snapshot, toggle)
+    offset = LOG.stat().st_size
+    x, _ = radio(reference)
+    press((round(x - 340 * reference.height / 1080), round(23 * reference.height / 1080)))
+    for _ in range(60):
+        time.sleep(.5)
+        guard()
+        with LOG.open("rb") as stream:
+            stream.seek(offset)
+            crc = log_delta(stream.read().decode("utf-8", errors="replace"), name)
+        if crc:
+            break
+    else:
+        raise ValueError("No fresh Data CRC and enabled target in game log. Discard this run.")
+    if profile(name) != initial or builds(root) != hashes:
+        raise ValueError("Profile or data changed during reload. Discard this run.")
+    guard()
+    pilot.shot(str(out / "04-return.png"))
+    record = dict(mod=name, crc=crc, sha256=hashes, runtime_control_required=True)
+    (out / "reload.json").write_text(json.dumps(record, indent=2), encoding="utf-8")
+    print(f"OFF then ON verified for {name}. Fresh Data CRC {crc}. Check the in-game control before scoring.")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="compare installed XML/XMB without screen input")
+    parser.add_argument("--mod", default=REPO.name, help="exact local mod folder name")
+    parser.add_argument("--panel", type=Path, help="reviewed gamewin screenshot of Installed Mods, row 1 enabled")
+    parser.add_argument("--evidence", type=Path, help="new directory outside mods and git")
+    args = parser.parse_args()
+    root = (MODS / "local" / args.mod).resolve()
+    if root.parent != (MODS / "local").resolve() or root.name != args.mod:
+        parser.error("Provide one local mod directory name")
+    hashes = builds(root)
+    print(f"{root.name} verified {len(hashes)//2} installed XML/XMB pairs")
+    if not args.check:
+        if not args.panel or not args.evidence:
+            parser.error("Live reload requires --panel and --evidence")
+        reload_mod(args.mod, root, hashes, args.panel, args.evidence.resolve())
 
 
 if __name__ == "__main__":
-    args = sys.argv[1:]
-    items = stale()
-    if "--check" in args:
-        sys.exit(0 if report_stale(items) else 1)
-    ok = report_stale(items)
-    if not ok and "--no-check" not in args:
-        raise SystemExit("refusing to reload with stale XMBs (pass --no-check to override)")
-    reload_mod()
+    try:
+        main()
+    except (ValueError, OSError, StopIteration, ET.ParseError) as err:
+        raise SystemExit(f"Reload stopped. Inspect the mod state before continuing. {err}")
